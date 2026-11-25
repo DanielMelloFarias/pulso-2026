@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050E18">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>PULSO · Sala de Comando — Piaçabuçu 2027</title>
+  <link rel="icon" href="assets/pulso-mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/pulso-app-icon-180.png">
+  <link rel="preload" href="assets/fonts/inter-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/cormorant-garamond-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="comando-piacabucu.css?v=1">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-cmd" viewBox="0 0 24 24"><path d="M4 19V9M9 19V5M14 19v-7M19 19V8"/><path d="M3 21h18"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/></symbol>
+    <symbol id="i-album" viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></symbol>
+    <symbol id="i-funnel" viewBox="0 0 24 24"><path d="M4 5h16M7 10h10M10 15h4M11 20h2"/></symbol>
+    <symbol id="i-hemi" viewBox="0 0 24 24"><path d="M3 18a9 9 0 0 1 18 0"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="M2 18h20"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3 1.6-4.8A7 7 0 0 1 3 13V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v7Z"/></symbol>
+    <symbol id="i-plan" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3-1.4 4.1L6.5 8.5l4.1 1.4L12 14l1.4-4.1 4.1-1.4-4.1-1.4L12 3Z"/><path d="m5 15-.8 2.2L2 18l2.2.8L5 21l.8-2.2L8 18l-2.2-.8L5 15Z"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+    <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  </svg>
+
+  <!-- ACESSO -->
+  <section class="lock" id="lock" aria-labelledby="lock-title">
+    <div class="lock-card">
+      <div class="lock-mark"><img src="assets/pulso-mark-inverse.svg" alt="">PULSO · Acesso restrito</div>
+      <h1 id="lock-title">Sala de Comando<br><em>Piaçabuçu</em></h1>
+      <p>Inteligência eleitoral e rede de articulação para a eleição suplementar de 10 de janeiro de 2027.</p>
+      <form id="lock-form" autocomplete="off">
+        <label for="lock-code">Código de acesso</label>
+        <div class="lock-row">
+          <input id="lock-code" type="password" inputmode="text" autocomplete="off" spellcheck="false" placeholder="••••••••" required>
+          <button class="btn btn-gold" type="submit">Entrar <svg class="ico"><use href="#i-arrow"/></svg></button>
+        </div>
+        <div class="lock-err" id="lock-err" role="alert"></div>
+      </form>
+      <div class="lock-foot"><i></i>Dados protegidos por criptografia AES-256 · leitura só com o código</div>
+    </div>
+  </section>
+
+  <!-- APP -->
+  <div class="app" id="app" hidden>
+    <aside class="rail" id="rail" aria-label="Navegação">
+      <a class="rail-brand" href="#comando"><img src="assets/pulso-mark-inverse.svg" alt=""><span><b>PULSO</b><small>Sala de Comando</small></span></a>
+      <div class="rail-place"><span>Eleição suplementar</span><strong>Piaçabuçu</strong><em id="rail-d">—</em></div>
+      <div class="rail-cap">Comando</div>
+      <button class="nav-btn" data-view="comando"><svg class="ico"><use href="#i-cmd"/></svg>Visão de comando</button>
+      <div class="rail-cap">Inteligência eleitoral</div>
+      <button class="nav-btn" data-view="territorio"><svg class="ico"><use href="#i-map"/></svg>Território & urnas<span class="tag">44</span></button>
+      <div class="rail-cap">Rede & articulação</div>
+      <button class="nav-btn" data-view="album"><svg class="ico"><use href="#i-album"/></svg>Álbum da rede<span class="tag" id="tag-album">—</span></button>
+      <button class="nav-btn" data-view="articulacao"><svg class="ico"><use href="#i-funnel"/></svg>Funil de articulação</button>
+      <button class="nav-btn" data-view="camara"><svg class="ico"><use href="#i-hemi"/></svg>Câmara & deputados<span class="tag">8×3</span></button>
+      <button class="nav-btn" data-view="whatsapp"><svg class="ico"><use href="#i-chat"/></svg>Entrada via WhatsApp</button>
+      <div class="rail-cap">Operação</div>
+      <button class="nav-btn" data-view="proposta"><svg class="ico"><use href="#i-plan"/></svg>Como operamos</button>
+      <div class="rail-foot">
+        <p>Protótipo de apresentação. Alterações ficam salvas apenas neste navegador.</p>
+        <button class="btn btn-ghost btn-sm" id="btn-reset"><svg class="ico"><use href="#i-reset"/></svg>Restaurar dados originais</button>
+        <button class="btn btn-ghost btn-sm" id="btn-logout"><svg class="ico"><use href="#i-out"/></svg>Sair</button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="btn btn-ghost menu-mobile" id="menu-btn" aria-label="Abrir menu"><svg class="ico"><use href="#i-menu"/></svg></button>
+        <h2 id="top-title">Visão de comando<small>Piaçabuçu · 13ª ZE</small></h2>
+        <div class="spacer"></div>
+        <div class="clock"><span class="live-dot"></span><span>Urna em <b id="top-cd">—</b></span></div>
+        <span class="badge-proto">Protótipo · dados de campo reais</span>
+      </header>
+
+      <!-- 1. COMANDO -->
+      <section class="view" id="view-comando" hidden>
+        <div class="hero">
+          <div class="hero-grid">
+            <div>
+              <span class="eyebrow">Eleição suplementar · Prefeito e vice</span>
+              <h1>Quarenta e poucos dias.<br><em>Uma rede para comandar.</em></h1>
+              <p id="hero-copy">A rede que já existe — vereadores, suplentes, gestão, comércio e lideranças de povoado — organizada em um só lugar, cruzada com o mapa de votos de cada escola.</p>
+            </div>
+            <div class="countdown">
+              <div class="cd-side">
+                <div><strong id="cd-conv">—</strong>dias até as convenções</div>
+                <div><strong id="cd-rua">—</strong>dias de rua com propaganda</div>
+              </div>
+              <div class="cd-main"><span>Até a urna</span><b class="num"><small>D−</small><span id="cd-days">—</span></b></div>
+            </div>
+          </div>
+          <div class="regua" aria-label="Calendário oficial TRE-AL">
+            <div class="regua-track"><div class="regua-fill" id="regua-fill"></div><div class="regua-now" id="regua-now">Hoje</div></div>
+            <div class="regua-marks" id="regua-marks"></div>
+          </div>
+        </div>
+        <div class="grid-kpi" id="kpis"></div>
+        <div class="grid-cmd">
+          <div class="panel">
+            <div class="panel-h"><h3>Prioridades desta semana</h3><span>geradas a partir da rede</span></div>
+            <div class="prio-list" id="prio-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-h"><h3>Cobertura da rede por território</h3><span>lideranças por mil eleitores</span></div>
+            <div id="cov-list"></div>
+            <p class="note" style="margin-top:12px" id="cov-note"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. TERRITÓRIO -->
+      <section class="view" id="view-territorio" hidden>
+        <div class="view-head">
+          <div>
+            <span class="eyebrow">Momento 1 · Inteligência eleitoral</span>
+            <h1>Onde a eleição <em>se ganha</em> — escola por escola.</h1>
+            <p>6 locais de votação, 44 seções. Compare o voto de 2024, a abstenção e onde a nossa rede está presente ou ausente.</p>
+          </div>
+        </div>
+        <div class="grid-terr">
+          <div class="mapbox">
+            <div id="mapa" aria-label="Mapa de Piaçabuçu"></div>
+            <div class="map-ctl" role="group" aria-label="Camada do mapa">
+              <button data-layer="rede" aria-pressed="true">Cobertura da rede</button>
+              <button data-layer="voto" aria-pressed="false">Voto 2024</button>
+              <button data-layer="abst" aria-pressed="false">Abstenção</button>
+            </div>
+            <div class="map-legend" id="map-legend"></div>
+          </div>
+          <aside class="panel insp" id="insp"></aside>
+        </div>
+
+        <div class="sim">
+          <div class="panel">
+            <div class="panel-h"><h3>Simulador da suplementar</h3><span>cenário, não é pesquisa</span></div>
+            <p class="note">Parte do resultado oficial de 2024 (Rymes 5.010 · Kayro 3.627 · Antonino 3.143 · 2.206 abstenções). Com a chapa eleita inelegível, o voto de 2024 precisa ser reconquistado.</p>
+            <div class="slider"><div class="slider-top"><span>Retenção do voto de 2024 da base</span><b id="s1v"></b></div><input type="range" id="s1" min="30" max="100" value="72"><small>Quanto dos 5.010 votos de 2024 a Chapa da Base mantém.</small></div>
+            <div class="slider"><div class="slider-top"><span>Do voto que sai, vai para Kayro</span><b id="s2v"></b></div><input type="range" id="s2" min="0" max="100" value="60"><small>O restante migra para Antonino.</small></div>
+            <div class="slider"><div class="slider-top"><span>Conversão das lideranças “livres p/ conversa”</span><b id="s3v"></b></div><input type="range" id="s3" min="0" max="100" value="50"><small>13 ex-candidatos de 2024 somaram 751 votos nominais — usados como proxy de influência.</small></div>
+            <div class="slider"><div class="slider-top"><span>Abstenção resgatada pela rede</span><b id="s4v"></b></div><input type="range" id="s4" min="0" max="1500" step="50" value="400"><small id="s4n"></small></div>
+            <label class="toggle"><input type="checkbox" id="s5" checked> Antonino disputa a suplementar</label>
+            <div class="slider" id="s6wrap" hidden><div class="slider-top"><span>Sem Antonino, seus votos vão para a base</span><b id="s6v"></b></div><input type="range" id="s6" min="0" max="100" value="45"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-h"><h3>Placar projetado · 10/01/2027</h3><span id="sim-total"></span></div>
+            <div class="placar" id="placar"></div>
+            <div class="veredito" id="veredito"></div>
+            <p class="note" style="margin-top:14px">O simulador ajuda a decidir onde gastar energia: cada ponto de retenção vale ~50 votos; cada liderança livre convertida traz, em média, ~58 votos nominais de 2024.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ÁLBUM -->
+      <section class="view" id="view-album" hidden>
+        <div class="view-head">
+          <div>
+            <span class="eyebrow">Momento 2 · Álbum da rede</span>
+            <h1>Cada pessoa da rede, <em>com rosto e lugar.</em></h1>
+            <p>Planilha da eleição e lista de lideranças unificadas, sem duplicidade. Abra uma ficha para mudar o status, anexar foto, telefone e registrar conversas.</p>
+          </div>
+        </div>
+        <div class="lenses" id="lenses" role="group" aria-label="Recortes"></div>
+        <div class="toolbar">
+          <input class="input" id="q" type="search" placeholder="Buscar por nome, povoado, partido, deputado…" aria-label="Buscar">
+          <select class="select" id="f-pov" aria-label="Povoado"></select>
+          <select class="select" id="f-etapa" aria-label="Status"></select>
+          <select class="select" id="f-sort" aria-label="Ordenar">
+            <option value="votos">Mais votos 2024</option>
+            <option value="nome">Nome A–Z</option>
+            <option value="etapa">Status</option>
+          </select>
+          <span class="count-line" id="count-line"></span>
+        </div>
+        <div class="album" id="album"></div>
+      </section>
+
+      <!-- 4. ARTICULAÇÃO -->
+      <section class="view" id="view-articulacao" hidden>
+        <div class="view-head">
+          <div>
+            <span class="eyebrow">Momento 2 · Funil de articulação</span>
+            <h1>O jogo antes da convenção: <em>fechar a rede.</em></h1>
+            <p>Arraste as fichas entre as colunas. Votos de referência são os nominais de 2024 de quem foi candidato — termômetro de influência, não voto garantido.</p>
+          </div>
+        </div>
+        <div class="window-bar">
+          <div>
+            <span class="cap">Votos de referência já alinhados</span>
+            <div style="display:flex; gap:16px; align-items:baseline; margin-top:6px; flex-wrap:wrap"><b style="font-size:28px; font-weight:600" class="num" id="wb-aligned">—</b><span class="note" id="wb-detail"></span></div>
+            <div class="progress" id="wb-progress"></div>
+          </div>
+          <div class="big"><b id="wb-days">—</b><span>dias até 17/12</span></div>
+        </div>
+        <div class="kanban" id="kanban"></div>
+        <p class="note" style="margin-top:12px" id="kanban-note"></p>
+      </section>
+
+      <!-- 5. CÂMARA -->
+      <section class="view" id="view-camara" hidden>
+        <div class="view-head">
+          <div>
+            <span class="eyebrow">Momento 2 · Câmara & deputados</span>
+            <h1>Oito cadeiras com a base. <em>Três contra.</em></h1>
+            <p>Os 11 vereadores eleitos em 2024, quem está alinhado, e o mapa dos deputados estaduais e federais que cada um carrega.</p>
+          </div>
+        </div>
+        <div class="grid-cam">
+          <div class="panel">
+            <svg class="hemi" id="hemi" viewBox="0 0 400 230" role="img" aria-label="Composição da Câmara"></svg>
+            <div class="hemi-score"><b class="num" id="hemi-score"></b><span id="hemi-sub"></span></div>
+            <div class="deps" id="deps"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-h"><h3>Vereadores 2024</h3><span>votos nominais</span></div>
+            <div class="ver-list" id="ver-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. WHATSAPP -->
+      <section class="view" id="view-whatsapp" hidden>
+        <div class="view-head">
+          <div>
+            <span class="eyebrow">Como a equipe alimenta</span>
+            <h1>A equipe manda no grupo. <em>O PULSO organiza.</em></h1>
+            <p>Ninguém precisa aprender sistema. Foto, áudio, nome e povoado entram no grupo de operação e viram ficha, demanda e tarefa — com revisão humana antes de qualquer ação.</p>
+          </div>
+        </div>
+        <div class="grid-wa">
+          <div class="phone">
+            <div class="phone-in">
+              <div class="wa-top"><img src="assets/pulso-mark-inverse.svg" alt=""><div><b>PULSO · Operação Piaçabuçu</b><span>Coordenação, núcleo e lideranças</span></div></div>
+              <div class="wa-chat" id="wa-chat"></div>
+              <form class="wa-input" id="wa-form"><input id="wa-text" placeholder="Escreva como a equipe escreveria…" autocomplete="off"><button type="submit" aria-label="Enviar"><svg class="ico"><use href="#i-send"/></svg></button></form>
+            </div>
+          </div>
+          <div>
+            <span class="cap">Experimente uma mensagem real de campo</span>
+            <div class="wa-presets" id="wa-presets" style="margin-top:10px"></div>
+            <div class="extract" id="extract"></div>
+            <div class="flow">
+              <div><b>01</b><strong>Campo envia</strong><span>Texto, foto, áudio ou localização no grupo.</span></div>
+              <div><b>02</b><strong>PULSO entende</strong><span>Identifica pessoa, povoado, demanda e compromisso.</span></div>
+              <div><b>03</b><strong>Equipe confirma</strong><span>Revisão humana antes de gravar na rede.</span></div>
+              <div><b>04</b><strong>Comando enxerga</strong><span>Álbum, funil e mapa atualizados na hora.</span></div>
+            </div>
+            <div class="log-list" id="log-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. PROPOSTA -->
+      <section class="view" id="view-proposta" hidden>
+        <div class="view-head">
+          <div>
+            <span class="eyebrow">Como operamos</span>
+            <h1>Da rua à decisão, <em>em 46 dias.</em></h1>
+            <p>Uma operação acompanhada, não um software para a equipe aprender. A campanha continua no WhatsApp; nós transformamos o movimento em comando.</p>
+          </div>
+        </div>
+        <div class="layers">
+          <div class="layer"><div class="n">1</div><h3>Inteligência eleitoral</h3><p>O que os números já dizem antes de ir para a rua.</p>
+            <ul><li>Mapa das 6 escolas e 44 seções com o voto de 2024 e a abstenção</li><li>Simulador da suplementar para decidir onde reconquistar voto</li><li>Leitura de cobertura: onde há rede e onde há deserto</li><li>Plano do Dia D por seção (fiscais, mobilização, transporte legal)</li></ul></div>
+          <div class="layer"><div class="n">2</div><h3>Rede & articulação</h3><p>Quem é quem, onde está, o que precisa e em que pé está a conversa.</p>
+            <ul><li>Álbum vivo: foto, povoado, contato, vínculos e histórico de cada pessoa</li><li>Funil até a convenção: alvos, conversas, compromissos e fechados</li><li>Escuta do eleitor: demandas por povoado viram proposta e retorno</li><li>Briefing diário para a candidata e a coordenação</li></ul></div>
+        </div>
+        <div class="pipe">
+          <div><span>Rua + WhatsApp</span><strong>A equipe registra</strong><p>Um grupo central de operação. Cada um manda do jeito que já manda.</p></div>
+          <div><span>Curadoria PULSO</span><strong>A informação ganha forma</strong><p>IA + revisão humana transformam mensagens em fichas, demandas e tarefas.</p></div>
+          <div><span>Mapa + álbum</span><strong>O território fica visível</strong><p>Cada registro aparece no povoado, na escola e no funil.</p></div>
+          <div><span>Comando</span><strong>Ela sabe onde agir</strong><p>Prioridades do dia, em linguagem direta, no celular.</p></div>
+        </div>
+        <div class="panel roadmap" style="margin-top:16px">
+          <div class="panel-h"><h3>Plano até a urna</h3><span>calendário TRE-AL</span></div>
+          <div class="phase"><b>Semana 1<small>até 02/12</small></b><p><strong>Implantação.</strong> Grupo de operação no ar, base da rede validada (status, telefone e povoado de cada pessoa), fotos das lideranças principais.</p><p>Login individual por coordenador e banco de dados próprio da campanha.</p></div>
+          <div class="phase"><b>Pré-convenção<small>03 → 17/12</small></b><p><strong>Fechar a rede.</strong> Funil diário dos alvos livres e dos compromissos a confirmar; agenda de visitas nos povoados descobertos.</p><p>Briefing noturno: quem avançou, quem travou, onde a candidata precisa ir amanhã.</p></div>
+          <div class="phase"><b>Campanha<small>19/12 → 09/01</small></b><p><strong>Rua com direção.</strong> Escuta de demandas por povoado, retorno ao eleitor e mobilização segmentada por escola.</p><p>Leitura de ritmo por território e alertas de queda de atividade.</p></div>
+          <div class="phase"><b>Dia D<small>10/01/2027</small></b><p><strong>Urna.</strong> Cobertura das 44 seções, coordenação por escola e acompanhamento de comparecimento.</p><p>Painel ao vivo para o comando durante a votação.</p></div>
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <div class="panel-h"><h3>O que existe no mercado — e onde o PULSO é diferente</h3><span>estudo de mercado · nov/2026</span></div>
+          <table class="mkt">
+            <thead><tr><th>Categoria</th><th>Exemplos</th><th>Bom em</th><th>Onde trava na campanha do interior</th></tr></thead>
+            <tbody>
+              <tr><td>CRM político<small>cadastro e gabinete</small></td><td>Politicore · QG Eleitoral (Bitrix24) · Gabinett</td><td>Cadastro estruturado, protocolo de demandas, tarefas.</td><td>Exige formulário e app. Em poucos dias a equipe volta para o WhatsApp e a base para de ser alimentada.</td></tr>
+              <tr><td>Mapa + dados TSE<small>inteligência fria</small></td><td>LideraAI · Campanha Ativa · Comitê Virtual · VotusTec</td><td>Mapas de calor, links rastreáveis, projeções.</td><td>Ótimo para o diagnóstico, fraco para absorver o dia a dia real: foto de reunião, áudio no carro, “fulano está livre”.</td></tr>
+              <tr><td>Mobilização P2P<small>voluntariado</small></td><td>Elector · Qomon</td><td>Porta a porta e militância em capitais.</td><td>Em cidade de 14 mil eleitores o voto passa por liderança, família, comércio e povoado — não por app de voluntário.</td></tr>
+              <tr class="us"><td>PULSO<small>operação acompanhada</small></td><td>Grupo de WhatsApp + curadoria + painel</td><td>Zero atrito para a equipe, rede e território no mesmo lugar, briefing diário.</td><td>Implantação acompanhada pela nossa equipe, com reunião de inteligência semanal — diária na reta final.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tech">
+          <div><strong>Acesso por pessoa</strong><span>Login individual, perfis (candidata, coordenação, núcleo, campo) e registro de quem alterou o quê.</span></div>
+          <div><strong>Banco próprio da campanha</strong><span>Dados em servidor protegido, fotos em armazenamento privado, cópia diária. Nada exposto no navegador.</span></div>
+          <div><strong>LGPD e legislação eleitoral</strong><span>Consentimento para comunicação, sem disparo em massa, sem inferir preferência política de eleitor.</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Ficha da pessoa"></aside>
+  <input type="file" id="photo-input" accept="image/*" hidden>
+  <div class="toast" id="toast" role="status"><i></i><span id="toast-text"></span></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="comando-piacabucu.vault.js?v=1"></script>
+  <script src="comando-piacabucu.js?v=1"></script>
+</body>
+</html>
