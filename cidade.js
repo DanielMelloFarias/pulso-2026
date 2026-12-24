@@ -43,8 +43,9 @@ window.PULSO = (() => {
     return { cor: (x) => (x > 0 ? ramp[i(x)] : "#15283f"), itens: ramp.map((c, k) => [c, rot[k]]).reverse() };
   };
 
-  /* Mapa dos locais de votação. desenha(lista) recebe [{l, raio, cor, tip}] e a escolha volta por aoEscolher(id). */
-  function mapa(el, geo, aoEscolher) {
+  /* Mapa dos locais de votação. desenha(lista) recebe [{l, raio, cor, tip}] e a escolha volta por aoEscolher(id).
+     foco (opcional): locais que enquadram a primeira visão, para cidade com escolas muito próximas. */
+  function mapa(el, geo, aoEscolher, foco) {
     const E = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_";
     const m = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25 });
     L.tileLayer(E + "Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, maxNativeZoom: 16, attribution: "Base © Esri · Malha IBGE · Votos TSE" }).addTo(m);
@@ -54,9 +55,10 @@ window.PULSO = (() => {
     const cidade = () => pts.length && m.fitBounds(L.latLngBounds(pts).pad(0.18), { maxZoom: 16, animate: false });
     const municipio = () => m.fitBounds(forma.getBounds(), { padding: [14, 14], animate: false });
     municipio();
-    new ResizeObserver(() => { m.invalidateSize(); if (!pronto && pts.length) { pronto = true; cidade(); } }).observe($(el));
+    new ResizeObserver(() => { m.invalidateSize(); if (!pronto && pts.length) { pronto = true; foco ? centro(foco) : cidade(); } }).observe($(el));
+    const centro = (ls) => m.fitBounds(L.latLngBounds(ls.map((l) => [l.lat, l.lng])).pad(0.3), { maxZoom: 17, animate: false });
     return {
-      cidade, municipio,
+      cidade, municipio, centro,
       desenha(lista, sel) {
         pinos.clearLayers(); pts = [];
         for (const x of [...lista].sort((a, b) => b.raio - a.raio)) {

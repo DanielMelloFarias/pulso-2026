@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06111D">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="PULSO — Piaçabuçu (AL): resultados oficiais de 2020, 2022, 2024 e 2026 por escola, de vereador a presidente, com marcação de situação e oposição.">
+  <title>PULSO — Piaçabuçu · Resultados oficiais 2020 a 2026</title>
+  <link rel="icon" href="assets/pulso-mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/pulso-app-icon-180.png">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="cidade.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="PULSO — início">
+      <img src="assets/pulso-mark-inverse.svg" alt="">
+      <div><b>PULSO</b><span>Resultados oficiais · Piaçabuçu</span></div>
+    </a>
+    <nav class="nav" aria-label="Seções"><a href="#leituras">Leituras</a><a href="#mapa">Por escola</a><a href="#candidatos">Candidatos e lados</a><a href="piassabucu">Sala de Piaçabuçu</a></nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-name">
+      <div class="hero-inner">
+        <div>
+          <span class="eyebrow"><i></i>Resultados oficiais · TSE</span>
+          <h1 id="hero-name">Piaçabuçu</h1>
+          <div class="role"><span>Alagoas</span><span class="tag" id="tag-zona"></span><span class="tag" id="tag-pop"></span></div>
+          <p class="lede">Todas as votações de <strong>2020, 2022, 2024 e 2026</strong>, escola por escola, de vereador a presidente. A equipe pode marcar cada candidato como situação ou oposição, sem mexer no dado oficial.</p>
+          <p style="margin-top:22px"><a class="btn btn-main" href="piassabucu">← Voltar para a sala de Piaçabuçu</a></p>
+        </div>
+        <div class="kpis" id="hero-kpis"></div>
+      </div>
+    </section>
+
+    <section id="leituras" aria-labelledby="leituras-h">
+      <div class="sec-head"><div><div class="sec-kicker">Leituras PULSO</div><h2 id="leituras-h">O que os números dizem</h2></div></div>
+      <div class="insights" id="insights"></div>
+    </section>
+
+    <section id="mapa" aria-labelledby="mapa-h">
+      <div class="sec-head"><div>
+        <div class="sec-kicker">Resultado por escola</div>
+        <h2 id="mapa-h">Escolha a eleição e o candidato</h2>
+        <p>A escolha vale para a página inteira: mapa, lista de candidatos e lados. Clique em um círculo para abrir a escola. O mapa abre no Centro, onde ficam 5 das 6 escolas; a outra é no Pontal do Peba.</p>
+      </div></div>
+      <div class="controls">
+        <label class="ctl-label" for="sel-el">Eleição</label><select class="sel" id="sel-el"></select>
+        <label class="ctl-label" for="sel-cand">Candidato</label><select class="sel" id="sel-cand"></select>
+      </div>
+      <div class="map-grid">
+        <div class="map-wrap">
+          <div id="map" role="group" aria-label="Mapa dos locais de votação de Piaçabuçu"></div>
+          <div class="map-quick"><button class="btn" id="z-centro">Centro</button><button class="btn" id="z-cidade">Todas as escolas</button></div>
+          <div class="legend" id="legend"></div>
+        </div>
+        <aside class="side">
+          <div class="card card-pad" id="detail" aria-live="polite"></div>
+          <div class="card card-pad"><h3 id="esc-t"></h3><div class="sub" id="esc-s"></div><ol class="rank-list" id="esc"></ol></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="candidatos" aria-labelledby="cand-h">
+      <div class="sec-head"><div>
+        <div class="sec-kicker">Candidatos e lados</div>
+        <h2 id="cand-h"></h2>
+        <p>Partido, votos e resultado são do TSE. A coluna “Lado” é da equipe: fica salva só neste navegador e não altera o dado oficial.</p>
+      </div></div>
+      <div class="lados card card-pad" id="lados" aria-live="polite"></div>
+      <div class="controls" style="margin-top:14px">
+        <input class="search" id="busca" type="search" placeholder="Buscar candidato ou partido" aria-label="Buscar candidato ou partido">
+        <button class="btn" id="copiar">Copiar link com as marcações</button>
+        <button class="btn" id="limpar">Limpar marcações desta eleição</button>
+        <span class="note" id="aviso" role="status" style="margin:0"></span>
+      </div>
+      <div class="tbl-wrap"><table id="tbl"></table></div>
+      <p style="margin-top:12px"><button class="btn" id="mais"></button></p>
+      <p class="note" id="nota"></p>
+    </section>
+  </main>
+
+  <footer>
+    <div><strong>Fontes:</strong> TSE — Dados Abertos (votação por seção, candidaturas e locais de votação) · IBGE — Censo 2022 e malha municipal.<br>
+      % dos válidos = votos do candidato sobre votos nominais e de legenda, sem brancos e nulos. Dados gerados em <span id="upd"></span>.</div>
+    <div><strong>PULSO</strong> · Central de Operação e Inteligência · Transforme Tech</div>
+  </footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="piacabucu-data.js"></script>
+  <script src="cidade.js"></script>
+  <script>
+  (() => {
+    const { N, P, S, esc, key, $, acentua, sit, eleito, noLocal, escala, mapa, raio, legenda, tipo, kpi, insight, clicaveis } = PULSO;
+    const D = window.PIACABUCU_DATA, E = D.eleicoes, M = D.meta, LOC = D.locais;
+    // Nome curto das escolas: o cadastro do TSE vem sem acento
+    const ESCOLA = { "13-1015": "Correia Titara", "13-1066": "Padre Luís Barbosa Leite", "13-1040": "José Gonçalves", "13-1058": "Dep. João Beltrão Siqueira", "13-1031": "Faustino Vitor de Araújo", "13-1023": "Prof. Uilson Ferreira Costa" };
+    const nEsc = (l) => ESCOLA[l.id] || l.nome;
+    const nome = (c) => esc(acentua(c.nome));
+    const topo = (k) => E[k].cands[0];
+    const pct = (c, k) => (c.votos / E[k].validos) * 100;
+
+    /* ---------- Abertura ---------- */
+    const p24 = topo("prefeito2024"), v24 = E.prefeito2024.cands[1], comp26 = E.presidente2026.comparecimento, comp24 = E.prefeito2024.comparecimento;
+    $("upd").textContent = M.atualizado;
+    $("tag-zona").textContent = `${M.zonas.join(", ")}ª Zona Eleitoral`;
+    $("tag-pop").textContent = `${N(M.populacao)} habitantes (Censo 2022)`;
+    $("hero-kpis").innerHTML =
+      kpi("Eleitores aptos em 2026", N(M.aptos2026), `${S(M.aptos2026 - M.aptos2024)} em relação a 2024`, true) +
+      kpi("Foram votar em 2026", P((comp26 / M.aptos2026) * 100), `${N(comp26)} no 1º turno. Em 2024, ${P((comp24 / M.aptos2024) * 100)}`) +
+      kpi("Prefeito mais votado em 2024", nome(p24), `${p24.partido} · ${N(p24.votos)} votos · ${P(pct(p24, "prefeito2024"))}`) +
+      kpi("Diferença para o 2º em 2024", N(p24.votos - v24.votos), `votos sobre ${nome(v24)} (${v24.partido})`);
+    const venceu = LOC.filter((l) => noLocal(E.prefeito2024, l.id).lista[0].nr === p24.nr).length;
+    const mg = LOC.map((l) => { const x = noLocal(E.prefeito2024, l.id); return { l, d: x.de(p24.nr).pct - x.de(v24.nr).pct }; }).sort((a, b) => a.d - b.d)[0];
+    const v20 = E.prefeito2020.cands.find((c) => key(c.nome) === key(v24.nome));
+    const [g1, g2] = E.governador2026.cands, pr1 = topo("presidente2026"), pr2 = topo("presidente2026t2");
+    $("insights").innerHTML =
+      insight("Prefeito 2024", `<strong>${nome(p24)}</strong> foi o mais votado em <strong>${venceu === LOC.length ? `todas as ${venceu}` : `${venceu} das ${LOC.length}`} escolas</strong>. A menor vantagem sobre ${nome(v24)} foi na ${esc(nEsc(mg.l))}: ${P(mg.d).replace("%", " pontos")}.`) +
+      (v20 ? insight("2020 → 2024", `<strong>${nome(v24)}</strong> foi de <strong>${N(v20.votos)}</strong> para <strong>${N(v24.votos)}</strong> votos para prefeito, mas caiu de ${P(pct(v20, "prefeito2020"))} para ${P(pct(v24, "prefeito2024"))} dos válidos, porque mais gente votou.`) : "") +
+      insight("Governador 2026", `Cidade dividida: <strong>${nome(g1)}</strong> teve ${N(g1.votos)} votos e <strong>${nome(g2)}</strong>, ${N(g2.votos)}. Diferença de <strong>${N(g1.votos - g2.votos)} votos</strong>.`) +
+      insight("Presidente 2026", `<strong>${nome(pr2)}</strong> foi de <strong>${P(pct(pr1, "presidente2026"))}</strong> no 1º turno para <strong>${P(pct(pr2, "presidente2026t2"))}</strong> no 2º.`);
+
+    /* ---------- Marcações da equipe (só neste navegador) ---------- */
+    const LADOS = { s: ["Situação", "var(--y26)"], o: ["Oposição", "var(--y22)"] };
+    const CHAVE = "pulso.piacabucu.lados";
+    const valido = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => /^[a-z]+20\d\d:\d{1,5}$/.test(k) && LADOS[v]));
+    let marcas = {};
+    try { marcas = valido(JSON.parse(localStorage.getItem(CHAVE) || "{}")); } catch { marcas = {}; }
+    const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(marcas)); return true; } catch { return false; } };
+    const avisar = (t) => { $("aviso").textContent = t; };
+    // 1º e 2º turno são a mesma candidatura: dividem a marcação
+    const id = (k, nr) => k.replace(/t2$/, "") + ":" + nr;
+    const recebido = new URLSearchParams(location.hash.slice(1)).get("lados");
+    if (recebido) {
+      const novas = valido(Object.fromEntries(recebido.split(",").map((x) => [x.slice(0, -1), x.slice(-1)])));
+      const n = Object.keys(novas).length;
+      if (n && (!Object.keys(marcas).length || confirm(`Este link traz ${n} marcações. Trocar as que estão neste navegador por elas?`))) {
+        marcas = novas; salvar(); avisar(`${n} marcações carregadas do link.`);
+      }
+      history.replaceState(null, "", location.pathname);
+    }
+
+    /* ---------- Eleição, mapa e escola ---------- */
+    const GRUPOS = [
+      ["Municipal 2024", [["Prefeito 2024", "prefeito2024"], ["Vereador 2024", "vereador2024"]]],
+      ["Municipal 2020", [["Prefeito 2020", "prefeito2020"], ["Vereador 2020", "vereador2020"]]],
+      ["Geral 2026", [["Deputado estadual 2026", "estadual2026"], ["Deputado federal 2026", "federal2026"], ["Senador 2026", "senador2026"], ["Governador 2026", "governador2026"], ["Presidente 2026 · 1º turno", "presidente2026"], ["Presidente 2026 · 2º turno", "presidente2026t2"]]],
+      ["Geral 2022", [["Deputado estadual 2022", "estadual2022"], ["Deputado federal 2022", "federal2022"], ["Senador 2022", "senador2022"], ["Governador 2022 · 1º turno", "governador2022"], ["Governador 2022 · 2º turno", "governador2022t2"], ["Presidente 2022 · 1º turno", "presidente2022"], ["Presidente 2022 · 2º turno", "presidente2022t2"]]]];
+    const ROT = Object.fromEntries(GRUPOS.flatMap(([, l]) => l.map(([t, k]) => [k, t])));
+    $("sel-el").innerHTML = GRUPOS.map(([g, l]) => `<optgroup label="${g}">${l.map(([t, k]) => `<option value="${k}">${t}</option>`).join("")}</optgroup>`).join("");
+    const st = { k: "prefeito2024", nr: p24.nr, loc: LOC[0].id, tudo: false };
+    const CENTRO = LOC.filter((l) => l.bairro === "Centro");
+    const mp = mapa("map", D.geo, (i) => { st.loc = i; pintar(); }, CENTRO);
+    $("z-cidade").onclick = mp.cidade; $("z-centro").onclick = () => mp.centro(CENTRO);
+
+    function pintar() {
+      const el = E[st.k], c = el.cands.find((x) => x.nr === st.nr);
+      $("sel-cand").innerHTML = el.cands.map((x) => `<option value="${x.nr}"${x.nr === st.nr ? " selected" : ""}>${nome(x)} · ${esc(x.partido)}</option>`).join("");
+      const res = LOC.map((l) => { const x = noLocal(el, l.id); return { l, x, d: x.de(st.nr) }; });
+      const cor = escala(res.map((r) => r.d.pct), P), max = Math.max(...res.map((r) => r.d.votos));
+      mp.desenha(res.map(({ l, d }) => ({ l, raio: raio(d.votos, max), cor: cor.cor(d.pct),
+        tip: tipo(nEsc(l), l.bairro, [[nome(c), N(d.votos)], ["% dos válidos", P(d.pct)], ["Posição na escola", d.pos ? d.pos + "º" : "—"]]) })), st.loc);
+      $("legend").innerHTML = legenda(`${nome(c)} · % dos válidos`, cor.itens, "Tamanho = votos");
+
+      const { l, x, d } = res.find((r) => r.l.id === st.loc);
+      $("detail").innerHTML = `<div class="det-head"><div class="sec-kicker">Escola selecionada</div><h3>${esc(nEsc(l))}</h3><div class="sub">${esc(l.bairro)} · ${l.secoes26.length} seções · ${N(l.aptos26)} eleitores em 2026</div></div>
+        <div class="det-big"><b class="num">${N(d.votos)}</b><small>votos de ${nome(c)}</small></div>
+        <div class="mini-grid"><div class="mini"><small>% dos válidos</small><b>${P(d.pct)}</b></div><div class="mini"><small>Posição na escola</small><b>${d.pos ? d.pos + "º" : "—"}</b></div></div>
+        <div class="sub" style="margin-bottom:4px">Mais votados aqui · ${ROT[st.k]}</div>
+        ${x.lista.slice(0, 5).filter((r) => r.votos).map((r) => `<div class="tt-r"><span>${nome(r)}</span><b>${N(r.votos)} · ${P((r.votos / x.validos) * 100)}</b></div>`).join("")}`;
+      $("esc-t").textContent = "Escola por escola";
+      $("esc-s").textContent = `${acentua(c.nome)} · ${ROT[st.k]}`;
+      const ord = [...res].sort((a, b) => b.d.pct - a.d.pct), mx = ord[0].d.pct || 1;
+      $("esc").innerHTML = ord.map((r, i) => `<li data-id="${r.l.id}" class="${r.l.id === st.loc ? "on" : ""}"><span class="pos">${i + 1}</span>
+        <div><div class="nm">${esc(nEsc(r.l))}</div><div class="bar off" style="width:${Math.max(2, (r.d.pct / mx) * 100)}%"></div></div>
+        <div class="val num">${P(r.d.pct)}<small>${N(r.d.votos)} votos</small></div></li>`).join("");
+      clicaveis($("esc"), (i) => { st.loc = i; pintar(); });
+      candidatos();
+    }
+
+    /* ---------- Candidatos e lados ---------- */
+    const LIM = 25;
+    const final = (c) => (/^2º turno$/i.test(c.sit) ? "Não eleito" : sit(c.sit) || "—");
+    function lados() {
+      const el = E[st.k], lado = (nr) => marcas[id(st.k, nr)];
+      const conta = (votosDe, validos) => { const t = { s: 0, o: 0 }; for (const c of el.cands) { const m = lado(c.nr); if (m) t[m] += votosDe(c); } return { ...t, x: validos - t.s - t.o, validos }; };
+      const total = conta((c) => c.votos, el.validos);
+      const barra = (t) => `<div class="lb" role="img" aria-label="Situação ${P((t.s / t.validos) * 100)}, oposição ${P((t.o / t.validos) * 100)}, sem lado ${P((t.x / t.validos) * 100)}"><i style="width:${(t.s / t.validos) * 100}%;background:var(--y26)"></i><i style="width:${(t.o / t.validos) * 100}%;background:var(--y22)"></i></div>`;
+      if (total.x === el.validos) {
+        $("lados").innerHTML = `<h3>Situação × oposição</h3><p class="sub" style="margin-top:6px">Marque os candidatos na lista abaixo. A soma de votos de cada lado aparece aqui, na cidade e em cada escola.</p>`;
+        return;
+      }
+      const lin = (t, r) => `<tr><td>${t}</td><td class="lbc">${barra(r)}</td><td class="r num">${N(r.s)} <small>${P((r.s / r.validos) * 100)}</small></td><td class="r num">${N(r.o)} <small>${P((r.o / r.validos) * 100)}</small></td><td class="r num">${N(r.x)} <small>${P((r.x / r.validos) * 100)}</small></td></tr>`;
+      $("lados").innerHTML = `<h3>Situação × oposição · ${ROT[st.k]}</h3><div class="sub">Soma dos votos conforme as marcações da equipe. Não é dado do TSE.</div>
+        <div class="lt-wrap"><table class="lt-tab"><thead><tr><th>Onde</th><th></th><th class="r">Situação</th><th class="r">Oposição</th><th class="r">Sem lado</th></tr></thead><tbody>
+        ${lin("<b>Cidade</b>", total)}${LOC.map((l) => { const x = noLocal(el, l.id), v = el.locais[l.id] || {}; return lin(esc(nEsc(l)), conta((c) => v[c.nr] || 0, x.validos)); }).join("")}</tbody></table></div>`;
+    }
+    function candidatos() {
+      const el = E[st.k], q = key($("busca").value);
+      $("cand-h").textContent = ROT[st.k];
+      const todos = el.cands.map((c, i) => ({ ...c, pos: i + 1 }));
+      const lista = q ? todos.filter((c) => key(c.nome).includes(q) || key(c.partido).includes(q)) : todos;
+      const vis = st.tudo || q ? lista : lista.slice(0, LIM);
+      $("tbl").innerHTML = `<thead><tr><th class="r mh">#</th><th>Candidato</th><th class="r mh">Número</th><th class="mh">Partido</th><th class="r">Votos</th><th class="r mh">% dos válidos</th><th class="mh">Resultado final</th><th>Lado (equipe)</th></tr></thead><tbody>${vis.map((c) => {
+        const m = marcas[id(st.k, c.nr)] || "";
+        return `<tr><td class="r num mh">${c.pos}</td><td><button class="lk" data-nr="${c.nr}" title="Ver no mapa">${nome(c)}</button><small class="mo">${c.pos}º · ${esc(c.partido)} · ${P(pct(c, st.k))} · ${esc(final(c))}</small></td><td class="r num mh">${esc(c.nr)}</td><td class="mh">${esc(c.partido)}</td><td class="r num"><b>${N(c.votos)}</b></td><td class="r num mh">${P(pct(c, st.k))}</td><td class="mh">${eleito(c) ? `<span class="badge-1">${esc(final(c))}</span>` : esc(final(c))}</td>
+        <td><select class="sel lado ${m}" data-m="${c.nr}" aria-label="Lado de ${nome(c)}"><option value="">Sem lado</option>${Object.entries(LADOS).map(([v, [t]]) => `<option value="${v}"${m === v ? " selected" : ""}>${t}</option>`).join("")}</select></td></tr>`;
+      }).join("") || `<tr><td colspan="8">Nenhum candidato encontrado.</td></tr>`}</tbody>`;
+      $("tbl").querySelectorAll("[data-nr]").forEach((b) => (b.onclick = () => { st.nr = b.dataset.nr; pintar(); $("mapa").scrollIntoView({ behavior: "smooth" }); }));
+      $("tbl").querySelectorAll("[data-m]").forEach((s) => (s.onchange = () => {
+        const k = id(st.k, s.dataset.m);
+        if (s.value) marcas[k] = s.value; else delete marcas[k];
+        s.className = "sel lado " + s.value;
+        avisar(salvar() ? "Marcação salva neste navegador." : "Este navegador não deixou salvar. A marcação some ao fechar a página.");
+        lados();
+      }));
+      const falta = lista.length - vis.length;
+      $("mais").hidden = !falta && !(st.tudo && lista.length > LIM && !q);
+      $("mais").textContent = falta ? `Mostrar os outros ${N(falta)} candidatos` : "Mostrar só os primeiros";
+      $("nota").textContent = `${N(el.validos)} votos válidos` + (el.legenda ? `, sendo ${N(el.legenda)} só na legenda do partido` : "") + `, ${N(el.brancos)} brancos e ${N(el.nulos)} nulos. Só aparecem candidatos que tiveram voto em Piaçabuçu.` +
+        (st.k === "senador2026" ? " Em 2026 cada eleitor votou em dois senadores, por isso há mais votos que eleitores." : "");
+      lados();
+    }
+    $("mais").onclick = () => { st.tudo = !st.tudo; candidatos(); };
+    $("busca").oninput = candidatos;
+    $("sel-el").onchange = (e) => { st.k = e.target.value; st.nr = E[st.k].cands[0].nr; st.tudo = false; $("busca").value = ""; avisar(""); pintar(); };
+    $("sel-cand").onchange = (e) => { st.nr = e.target.value; pintar(); };
+    $("limpar").onclick = () => {
+      const pre = id(st.k, ""), ks = Object.keys(marcas).filter((k) => k.startsWith(pre));
+      if (!ks.length) return avisar("Não há marcações nesta eleição.");
+      if (!confirm(`Apagar ${ks.length} marcações de ${ROT[st.k]}?`)) return;
+      ks.forEach((k) => delete marcas[k]); salvar(); avisar("Marcações apagadas."); candidatos();
+    };
+    $("copiar").onclick = async () => {
+      const ks = Object.entries(marcas);
+      if (!ks.length) return avisar("Marque pelo menos um candidato antes de copiar.");
+      const url = location.origin + location.pathname + "#lados=" + ks.map(([k, v]) => k + v).join(",");
+      try { await navigator.clipboard.writeText(url); avisar("Link copiado. Quem abrir vê as mesmas marcações."); } catch { prompt("Copie o link:", url); }
+    };
+    pintar();
+  })();
+  </script>
+</body>
+</html>

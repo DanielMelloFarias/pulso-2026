@@ -24,6 +24,7 @@ for a in ("tse", "municipio", "cd-tse", "ibge", "malha", "saida"):
 ap.add_argument("--populacao", type=int, default=0)
 ap.add_argument("--historico", default="", help="nome civil do vereador acompanhado, para o histórico 2016/2020/2024")
 ap.add_argument("--uf", default="AL")
+ap.add_argument("--completo", action="store_true", help="inclui prefeito 2020 e os votos por local de 2020 e 2022 e presidente 2022 (pede consulta_cand_2020.zip e votacao_secao_2022_BR.zip)")
 A = ap.parse_args()
 
 CARGOS = {"1": "presidente", "3": "governador", "5": "senador", "6": "federal", "7": "estadual", "11": "prefeito", "13": "vereador"}
@@ -69,10 +70,10 @@ def do_municipio(r):
 
 # ---------- candidaturas (nome de urna, partido, situação) ----------
 CAND = {}
-for ano in ("2022", "2024", "2026"):
-    for membro in ([f"_{ano}_{A.uf}."] if ano == "2024" else [f"_{ano}_{A.uf}.", f"_{ano}_BR."]):
+for ano in (("2020",) if A.completo else ()) + ("2022", "2024", "2026"):
+    for membro in ([f"_{ano}_{A.uf}."] if ano in ("2020", "2024") else [f"_{ano}_{A.uf}.", f"_{ano}_BR."]):
         for r in linhas(f"consulta_cand_{ano}.zip", filtro=False, membro=membro):
-            if ano == "2024" and int(r["SG_UE"]) != int(A.cd_tse):
+            if ano in ("2020", "2024") and int(r["SG_UE"]) != int(A.cd_tse):
                 continue
             k = (ano, CARGOS.get(r["CD_CARGO"]), r["NR_CANDIDATO"])
             novo = {"nr": r["NR_CANDIDATO"], "urna": titulo(r["NM_URNA_CANDIDATO"]), "nome": titulo(r["NM_CANDIDATO"]),
@@ -90,6 +91,7 @@ por_secao_hist = collections.defaultdict(lambda: collections.defaultdict(int))
 hist = chave(A.historico)
 nr_hist = {}
 for ano, arq in (("2016", "votacao_secao_2016_{}"), ("2020", "votacao_secao_2020_{}"), ("2022", "votacao_secao_2022_{}"),
+                 *([("2022", "votacao_secao_2022_BR")] if A.completo else []),
                  ("2024", "votacao_secao_2024_{}"), ("2026", "votacao_secao_2026_{}"), ("2026", "votacao_secao_2026_BR")):
     for r in linhas(arq.format(A.uf) + ".zip"):
         if not do_municipio(r) or "ORDIN" not in chave(r["NM_TIPO_ELEICAO"]):
@@ -178,11 +180,11 @@ def eleicao(k):
 el = {}
 for k in sorted(votos):
     ano, turno, cargo = k
-    if ano in ("2016", "2020") and cargo != "vereador":
+    if ano in ("2016", "2020") and cargo != "vereador" and not (A.completo and ano == "2020"):
         continue
     nome = f"{cargo}{ano}" + ("t2" if turno == "2" else "")
     el[nome] = eleicao(k)
-    if ano in ("2016", "2020", "2022"):
+    if ano in (("2016",) if A.completo else ("2016", "2020", "2022")):
         el[nome].pop("locais")
         el[nome]["cands"] = el[nome]["cands"][:40]
 
