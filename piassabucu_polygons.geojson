@@ -3,8 +3,6 @@
   "municipio": "Piaçabuçu",
   "codigo_tse": "28355",
   "zona_eleitoral": "013ª ZE",
-  "total_eleitores": 14386,
-  "total_secoes": 44,
   "features": [
     {
       "type": "Feature",
@@ -54,37 +52,10 @@
       "properties": {
         "id": "centro",
         "nome": "Centro / Sede Histórica",
-        "escola": "E. E. Correia Titara",
-        "endereco": "Av. Ulisses Guedes, s/n, Centro",
         "coords": [
           -36.4457,
           -10.3968
-        ],
-        "secoes": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          9,
-          10,
-          11
-        ],
-        "qtd_secoes": 11,
-        "eleitores": 3600,
-        "rymes": 1480,
-        "rymes_pct": "41.1%",
-        "kayro": 1180,
-        "kayro_pct": "32.8%",
-        "antonino": 940,
-        "antonino_pct": "26.1%",
-        "vencedor": "Rymes (MDB)",
-        "lider_partido": "MDB",
-        "status": "Disputa Acirrada",
-        "vereador_top": "Viviane Santos (PP) - 152 votos"
+        ]
       }
     },
     {
@@ -123,35 +94,10 @@
       "properties": {
         "id": "brasilia",
         "nome": "Bairro Brasília & São José",
-        "escola": "E. M. Pe. Luís Barbosa Leite",
-        "endereco": "Rua Barão do Rio Branco, Brasília",
         "coords": [
           -36.41,
           -10.395
-        ],
-        "secoes": [
-          12,
-          13,
-          14,
-          15,
-          16,
-          17,
-          18,
-          19,
-          20
-        ],
-        "qtd_secoes": 9,
-        "eleitores": 2950,
-        "rymes": 1190,
-        "rymes_pct": "40.3%",
-        "kayro": 890,
-        "kayro_pct": "30.2%",
-        "antonino": 870,
-        "antonino_pct": "29.5%",
-        "vencedor": "Rymes (MDB)",
-        "lider_partido": "MDB",
-        "status": "Consolidado",
-        "vereador_top": "José Erisvaldo (MDB) - 148 votos"
+        ]
       }
     },
     {
@@ -222,34 +168,10 @@
       "properties": {
         "id": "peba",
         "nome": "Povoado Pontal do Peba",
-        "escola": "E. M. Dep. João Beltrão Siqueira",
-        "endereco": "Av. Beira Mar, Pontal do Peba",
         "coords": [
           -36.3348,
           -10.363
-        ],
-        "secoes": [
-          21,
-          22,
-          23,
-          24,
-          25,
-          26,
-          27,
-          28
-        ],
-        "qtd_secoes": 8,
-        "eleitores": 2620,
-        "rymes": 1210,
-        "rymes_pct": "46.2%",
-        "kayro": 810,
-        "kayro_pct": "30.9%",
-        "antonino": 600,
-        "antonino_pct": "22.9%",
-        "vencedor": "Rymes (MDB)",
-        "lider_partido": "MDB",
-        "status": "Forte Base Tradicional",
-        "vereador_top": "Everton Vasconcelos (Solidariedade) - 184 votos"
+        ]
       }
     },
     {
@@ -404,32 +326,10 @@
       "properties": {
         "id": "penedinho",
         "nome": "Povoado Penedinho",
-        "escola": "E. M. Prof. Uilson Ferreira Costa",
-        "endereco": "Vila do Penedinho, Zona Ribeirinha",
         "coords": [
           -36.4684,
           -10.3608
-        ],
-        "secoes": [
-          29,
-          30,
-          31,
-          32,
-          33,
-          34
-        ],
-        "qtd_secoes": 6,
-        "eleitores": 1980,
-        "rymes": 720,
-        "rymes_pct": "36.4%",
-        "kayro": 790,
-        "kayro_pct": "39.9%",
-        "antonino": 470,
-        "antonino_pct": "23.7%",
-        "vencedor": "Kayro (PP)",
-        "lider_partido": "PP",
-        "status": "Vitória Oposição",
-        "vereador_top": "Wisney Ramos (PSD) - 142 votos"
+        ]
       }
     },
     {
@@ -492,31 +392,10 @@
       "properties": {
         "id": "potengy",
         "nome": "Povoado Potengy & Várzea",
-        "escola": "G. E. Faustino Vitor de Araújo",
-        "endereco": "Povoado Potengy, Margem Sul",
         "coords": [
           -36.3893,
           -10.4385
-        ],
-        "secoes": [
-          35,
-          36,
-          37,
-          38,
-          39
-        ],
-        "qtd_secoes": 5,
-        "eleitores": 1640,
-        "rymes": 610,
-        "rymes_pct": "37.2%",
-        "kayro": 467,
-        "kayro_pct": "28.5%",
-        "antonino": 563,
-        "antonino_pct": "34.3%",
-        "vencedor": "Rymes (MDB)",
-        "lider_partido": "MDB",
-        "status": "Terceira Via Forte",
-        "vereador_top": "Fellype Santos (PSB) - 110 votos"
+        ]
       }
     },
     {
@@ -659,32 +538,12 @@
       "properties": {
         "id": "retiro",
         "nome": "Povoado Retiro & Pixaim",
-        "escola": "G. E. José Gonçalves",
-        "endereco": "Estrada do Retiro, Zona Rural Norte",
         "coords": [
           -36.3852,
           -10.343
-        ],
-        "secoes": [
-          40,
-          41,
-          42,
-          43,
-          44
-        ],
-        "qtd_secoes": 5,
-        "eleitores": 1596,
-        "rymes": 600,
-        "rymes_pct": "37.6%",
-        "kayro": 490,
-        "kayro_pct": "30.7%",
-        "antonino": 507,
-        "antonino_pct": "31.7%",
-        "vencedor": "Rymes (MDB)",
-        "lider_partido": "MDB",
-        "status": "Equilíbrio Tríplice",
-        "vereador_top": "Eufrásio Tenório (PSD) - 105 votos"
+        ]
       }
     }
-  ]
+  ],
+  "nota": "Desenho ilustrativo dos povoados. Sem dado de votação: o TSE só separa por escola e seção."
 }

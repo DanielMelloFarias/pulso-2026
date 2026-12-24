@@ -217,6 +217,17 @@ saida = {
     "perfil": {"total": total_perfil, "genero": perfil["DS_GENERO"].most_common(), "idade": sorted(perfil["DS_FAIXA_ETARIA"].items()),
                "escolaridade": perfil["DS_GRAU_ESCOLARIDADE"].most_common()},
 }
+if A.completo:
+    # votação para prefeito e vereador mais votado, urna por urna (2024)
+    urna = collections.defaultdict(collections.Counter)
+    for r in linhas(f"votacao_secao_2024_{A.uf}.zip"):
+        c = CARGOS.get(r["CD_CARGO"])
+        if do_municipio(r) and "ORDIN" in chave(r["NM_TIPO_ELEICAO"]) and r["NR_TURNO"] == "1" and c in ("prefeito", "vereador"):
+            urna[(r["NR_ZONA"], r["NR_SECAO"], c)][r["NR_VOTAVEL"]] += int(r["QT_VOTOS"])
+    saida["secoes2024"] = [
+        {"s": int(s), "local": loc, "aptos": aptos_secao[("2024", z, s)], "comp": sum(urna[(z, s, "prefeito")].values()),
+         "pref": urna[(z, s, "prefeito")], "ver": [x for x in urna[(z, s, "vereador")].most_common() if len(x[0]) == 5][:3]}
+        for (a, z, s), loc in sorted(local_da_secao.items(), key=lambda i: int(i[0][2])) if a == "2024"]
 var = chave(A.municipio).replace(" ", "_") + "_DATA"
 with io.open(A.saida, "w", encoding="utf-8", newline="\n") as f:
     f.write(f"/* PULSO · {titulo(A.municipio)} — gerado de dados oficiais TSE/IBGE em {saida['meta']['atualizado']} (build_cidade.py) */\n")

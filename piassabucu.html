@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#071524">
-  <meta name="description" content="PULSO 2026 — Sala de Situação Eleitoral, Inteligência Territorial e Central de Demandas WhatsApp de Piaçabuçu/AL (13ª ZE).">
+  <meta name="description" content="PULSO 2026 — Sala de Situação Eleitoral, votação de 2024 por escola e por seção, perfil do eleitorado e simulador de Piaçabuçu/AL (13ª ZE). Dados do TSE.">
   <meta name="robots" content="noindex">
   <title>PULSO — Sala de Situação Piaçabuçu (13ª ZE)</title>
   
@@ -500,70 +500,8 @@
     }
 
     /* Marcadores Unificados dos 6 Polos (100% Dentro dos Polígonos) */
-    .govtech-polo-marker {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: rgba(6, 17, 29, 0.94);
-      border: 1.5px solid rgba(56, 189, 248, 0.35);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      padding: 4px 10px 4px 5px;
-      border-radius: 999px;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.7), 0 0 10px rgba(56, 189, 248, 0.15);
-      cursor: pointer;
-      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
-      white-space: nowrap;
-      pointer-events: auto;
-      transform: translate(-50%, -50%);
-    }
-    .govtech-polo-marker:hover {
-      transform: translate(-50%, -50%) scale(1.08);
-      border-color: #38BDF8;
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.85), 0 0 18px rgba(56, 189, 248, 0.45);
-      z-index: 1000 !important;
-    }
-    .govtech-polo-marker.selected {
-      border-color: #FFFFFF;
-      background: rgba(11, 29, 51, 0.98);
-      box-shadow: 0 0 24px rgba(255, 255, 255, 0.75);
-      transform: translate(-50%, -50%) scale(1.12);
-      z-index: 1000 !important;
-    }
-    .polo-pin-icon {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      color: #fff;
-      border: 2px solid #FFFFFF;
-      box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
-      flex-shrink: 0;
-    }
-    .polo-marker-text {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.15;
-      text-align: left;
-    }
-    .polo-marker-title {
-      font-family: var(--font-display);
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      color: #FFFFFF;
-    }
-    .polo-marker-meta {
-      font-size: 0.62rem;
-      color: #94A3B8;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
+    .leaflet-tooltip.tip-escola { background: rgba(6, 17, 29, 0.96); border: 1px solid var(--border-highlight); border-radius: 10px; color: var(--text-main); font-size: 12px; padding: 9px 11px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+    .leaflet-tooltip.tip-escola::before { display: none; }
 
     /* Map Legend Overlay */
     .map-legend-bar {
@@ -1070,12 +1008,13 @@
       .kpi-card { padding: 14px; }
       .kpi-val { font-size: 1.35rem; }
 
-      .map-box { height: 390px; }
+      .map-box { height: auto; }
+      #piacabucu-map { flex: none; min-height: 0; height: 340px; }
       .map-header { padding: 8px 10px; flex-direction: column; align-items: stretch; }
       .map-controls-group { justify-content: space-between; }
       .layer-selector { flex: 1; justify-content: space-between; }
       .layer-btn { padding: 5px 6px; font-size: 0.66rem; }
-      .map-legend-bar { bottom: 8px; left: 8px; right: 8px; max-width: none; padding: 6px 10px; font-size: 0.66rem; gap: 8px; }
+      .map-legend-bar { bottom: 26px; left: 8px; right: 8px; max-width: none; padding: 6px 10px; font-size: 0.66rem; gap: 8px; }
 
       .detail-panel { padding: 14px; gap: 14px; }
       .demands-grid { grid-template-columns: 1fr; }
@@ -1086,6 +1025,10 @@
     }
 
     @media (max-width: 480px) {
+      .brand-badge { display: none; }
+      .section-picker-bar div { flex-wrap: wrap; min-width: 0; }
+      .section-picker-bar .section-chips-scroll, .section-picker-bar #section-chips-container { flex-wrap: nowrap; }
+      .section-select-control { width: 100%; min-width: 0; }
       .kpi-row { grid-template-columns: 1fr; }
       .hero-title h2 { font-size: 1.2rem; }
     }
@@ -1099,7 +1042,7 @@
       <img src="assets/pulso-mark.svg" alt="PULSO Logo" class="brand-logo">
       <div class="brand-text">
         <h1>PULSO <span class="brand-badge">Piaçabuçu · 13ª ZE</span></h1>
-        <div class="brand-sub">Inteligência Territorial & Central de Demandas</div>
+        <div class="brand-sub">Votação por escola e por seção</div>
       </div>
     </a>
     <div class="topbar-actions">
@@ -1126,19 +1069,19 @@
     <div class="module-nav-bar">
       <div class="nav-tabs-group">
         <button class="nav-tab-item active" id="tab-nav-mapa" onclick="switchMainView('mapa')">
-          🗺️ <span>Situação Territorial</span>
+          🗺️ <span>Mapa das Escolas</span>
         </button>
         <a class="nav-tab-item" href="piacabucu-resultados" style="text-decoration:none">
           📊 <span>Resultados Oficiais</span>
         </a>
         <button class="nav-tab-item" id="tab-nav-demandas" onclick="switchMainView('demandas')">
-          📱 <span>Central WhatsApp & Demandas</span>
+          📱 <span>Demandas (exemplo)</span>
         </button>
         <button class="nav-tab-item" id="tab-nav-perfil" onclick="switchMainView('perfil')">
           👥 <span>Perfil do Eleitorado</span>
         </button>
         <button class="nav-tab-item" id="tab-nav-proj2026" onclick="switchMainView('proj2026')">
-          🚀 <span>Projeções 2026</span>
+          🗳️ <span>Eleição 2026</span>
         </button>
         <button class="nav-tab-item" id="tab-nav-simulador" onclick="switchMainView('simulador')">
           ⚖️ <span>Simulador Suplementar</span>
@@ -1146,20 +1089,20 @@
       </div>
       <div class="live-status-pill">
         <span class="pulse-dot"></span>
-        <span id="header-status-pill">100% Apurado · 44 Seções em 6 Polos</span>
+        <span id="header-status-pill">44 seções em 6 escolas · TSE</span>
       </div>
     </div>
 
     <!-- Hero Headline & Context Callout -->
     <div class="hero-banner">
       <div class="hero-title">
-        <h2 id="main-hero-title">Piaçabuçu: Geografia Eleitoral, 44 Seções & Escuta Popular</h2>
-        <p id="main-hero-desc">Raio-X territorial consolidado da 13ª Zona Eleitoral. Compare a votação entre Rymes (MDB), Kayro (PP) e Antonino (PSB), monitore as demandas comunitárias recebidas via WhatsApp e acesse as projeções de inteligência para 2026.</p>
+        <h2 id="main-hero-title">Piaçabuçu: a eleição de 2024, urna por urna</h2>
+        <p id="main-hero-desc">Votação de Rymes (MDB), Kayro (PP) e Antonino (PSB) nas 6 escolas e nas 44 seções da cidade, perfil do eleitorado e simulador da eleição suplementar.</p>
       </div>
       <div class="clarification-callout">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
         <div>
-          <strong>Nota de Inteligência:</strong> Dados de 2024 são 100% oficiais do TSE (Prefeito e Vereadores). As projeções de 2026 são cálculos preditivos do PULSO para Deputado Estadual, Federal, Senador e Governador.
+          <strong>De onde vêm os números:</strong> votos, eleitores e perfil são do TSE. O TSE divide por escola e por seção, não por povoado: 5 das 6 escolas ficam no Centro e 1 no Pontal do Peba. As demandas são um exemplo de uso.
         </div>
       </div>
     </div>
@@ -1184,12 +1127,12 @@
       <div class="kpi-card accent-abstencao">
         <div class="kpi-label">Abstenção · Eleitores Faltantes</div>
         <div class="kpi-val" style="color:var(--color-abstencao);">2.206</div>
-        <div class="kpi-sub highlight">15,33% · Maior que a dif. (1.383)</div>
+        <div class="kpi-sub highlight">15,33% · mais que a diferença entre 1º e 2º (1.383)</div>
       </div>
       <div class="kpi-card accent-demandas">
-        <div class="kpi-label">Central WhatsApp PULSO</div>
-        <div class="kpi-val" style="color:var(--accent-blue);">184</div>
-        <div class="kpi-sub">Demandas · 74 Resolvidas (NPS +72)</div>
+        <div class="kpi-label">Eleitores Aptos em 2026</div>
+        <div class="kpi-val" style="color:var(--accent-blue);" id="kpi-aptos26">—</div>
+        <div class="kpi-sub" id="kpi-aptos26-sub"></div>
       </div>
     </div>
 
@@ -1200,7 +1143,7 @@
         <div class="section-picker-head">
           <div class="section-picker-title">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10M6 10h10"/></svg>
-            <span>Navegação Granular por Seção Eleitoral (1 a 44)</span>
+            <span>Escolha uma das 44 seções (128 a 171)</span>
           </div>
           <div style="display:flex; align-items:center; gap:8px;">
             <select id="section-select-dropdown" class="section-select-control" onchange="onSectionDropdownChange(this.value)">
@@ -1225,54 +1168,51 @@
           <div class="map-header">
             <div class="map-title">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/></svg>
-              <span id="map-header-title">Território & 6 Polos de Piaçabuçu</span>
+              <span id="map-header-title">As 6 escolas de Piaçabuçu</span>
             </div>
             <div class="map-controls-group">
               <div class="layer-selector">
                 <button class="layer-btn active" data-layer="calor" onclick="switchLayer('calor')">Resultado 2024</button>
-                <button class="layer-btn" data-layer="colegios" onclick="switchLayer('colegios')">Escolas & Urnas</button>
+                <button class="layer-btn" data-layer="colegios" onclick="switchLayer('colegios')">Eleitores</button>
                 <button class="layer-btn" data-layer="abstencao" onclick="switchLayer('abstencao')">Abstenção</button>
-                <button class="layer-btn" data-layer="demandas" onclick="switchLayer('demandas')">Demandas WhatsApp</button>
               </div>
-              <button class="btn-reset-map" onclick="fitMapToMunicipality()" title="Re-centralizar o mapa no município">
+              <button class="btn-reset-map" onclick="verEscolas(true)" title="Mostrar também a escola do Pontal do Peba">
+                <span>Ver as 6</span>
+              </button>
+              <button class="btn-reset-map" onclick="fitMapToMunicipality()" title="Voltar ao Centro, onde ficam 5 das 6 escolas">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m12 8 4 4-4 4M8 12h8"/></svg>
-                <span>Centralizar</span>
+                <span>Centro</span>
               </button>
             </div>
           </div>
           
           <div id="piacabucu-map"></div>
 
-          <div class="map-legend-bar" id="map-legend-bar">
-            <div class="legend-item"><div class="legend-color" style="background:#10B981;"></div><span>Rymes (MDB)</span></div>
-            <div class="legend-item"><div class="legend-color" style="background:#2563EB;"></div><span>Kayro (PP)</span></div>
-            <div class="legend-item"><div class="legend-color" style="background:#F59E0B;"></div><span>Antonino (PSB)</span></div>
-            <div class="legend-item"><div class="legend-color" style="background:#38BDF8; border-radius:50%;"></div><span>Polo / Escola</span></div>
-          </div>
+          <div class="map-legend-bar" id="map-legend-bar"></div>
         </div>
 
         <!-- Territory & Section Inspector Sidebar -->
         <aside class="detail-panel" id="detail-panel">
           <div class="panel-title">
-            <span id="inspector-badge-title">Raio-X do Polo</span>
+            <span id="inspector-badge-title">Raio-X da Escola</span>
             <button class="btn-reset-map" onclick="resetToMunicipality()" style="padding:2px 8px; font-size:0.68rem;">Ver Município</button>
           </div>
 
           <div class="povoado-header" id="inspector-header">
-            <div class="povoado-name" id="insp-nome">Povoado Pontal do Peba</div>
-            <div class="povoado-school" id="insp-escola">EMEB Deputado João Beltrão Siqueira</div>
-            <div class="povoado-address" id="insp-endereco">Av. Beira Mar, Pontal do Peba · 8 Seções (21 a 28)</div>
+            <div class="povoado-name" id="insp-nome">—</div>
+            <div class="povoado-school" id="insp-escola"></div>
+            <div class="povoado-address" id="insp-endereco"></div>
           </div>
 
           <!-- Quick Metrics of Selected Territory -->
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
             <div style="background:rgba(255,255,255,0.03); padding:10px; border-radius:8px; border:1px solid rgba(255,255,255,0.06);">
               <div style="font-size:0.7rem; color:var(--text-muted);" id="insp-meta-left-label">Eleitores Aptos</div>
-              <div style="font-size:1.18rem; font-weight:800;" id="insp-eleitores">2.620</div>
+              <div style="font-size:1.18rem; font-weight:800;" id="insp-eleitores">—</div>
             </div>
             <div style="background:rgba(255,255,255,0.03); padding:10px; border-radius:8px; border:1px solid rgba(255,255,255,0.06);">
               <div style="font-size:0.7rem; color:var(--text-muted);" id="insp-meta-right-label">Vencedor Local</div>
-              <div style="font-size:1.18rem; font-weight:800; color:var(--accent-emerald);" id="insp-vencedor">Rymes (46,2%)</div>
+              <div style="font-size:1.18rem; font-weight:800; color:var(--accent-emerald);" id="insp-vencedor">—</div>
             </div>
           </div>
 
@@ -1283,30 +1223,30 @@
               <div class="cand-row">
                 <div class="cand-info">
                   <span>Rymes Marinho (MDB)</span>
-                  <span id="insp-votos-rymes">1.210 votos (46,2%)</span>
+                  <span id="insp-votos-rymes">—</span>
                 </div>
                 <div class="cand-bar-track">
-                  <div class="cand-bar-fill" id="insp-bar-rymes" style="width: 46.2%; background: var(--color-rymes);"></div>
+                  <div class="cand-bar-fill" id="insp-bar-rymes" style="width: 0; background: var(--color-rymes);"></div>
                 </div>
               </div>
 
               <div class="cand-row">
                 <div class="cand-info">
                   <span>Kayro Cristóvão (PP)</span>
-                  <span id="insp-votos-kayro">810 votos (30,9%)</span>
+                  <span id="insp-votos-kayro">—</span>
                 </div>
                 <div class="cand-bar-track">
-                  <div class="cand-bar-fill" id="insp-bar-kayro" style="width: 30.9%; background: var(--color-kayro);"></div>
+                  <div class="cand-bar-fill" id="insp-bar-kayro" style="width: 0; background: var(--color-kayro);"></div>
                 </div>
               </div>
 
               <div class="cand-row">
                 <div class="cand-info">
                   <span>Antonino (PSB)</span>
-                  <span id="insp-votos-antonino">600 votos (22,9%)</span>
+                  <span id="insp-votos-antonino">—</span>
                 </div>
                 <div class="cand-bar-track">
-                  <div class="cand-bar-fill" id="insp-bar-antonino" style="width: 22.9%; background: var(--color-antonino);"></div>
+                  <div class="cand-bar-fill" id="insp-bar-antonino" style="width: 0; background: var(--color-antonino);"></div>
                 </div>
               </div>
             </div>
@@ -1314,26 +1254,15 @@
 
           <!-- Local Council highlight / ranking for this school -->
           <div>
-            <div style="font-size:0.76rem; color:var(--accent-blue); font-weight:700; text-transform:uppercase; margin-bottom:4px;">Vereadores Mais Votados neste Polo</div>
+            <div style="font-size:0.76rem; color:var(--accent-blue); font-weight:700; text-transform:uppercase; margin-bottom:4px;">Vereadores Mais Votados Aqui</div>
             <div class="councilor-pill-list" id="insp-councilors-list">
               <!-- Dynamic items -->
             </div>
           </div>
 
-          <!-- Demandas Locais deste Polo -->
-          <div style="background:rgba(56,189,248,0.05); border:1px solid rgba(56,189,248,0.2); border-radius:10px; padding:12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <span style="font-size:0.74rem; color:var(--accent-blue); font-weight:700; text-transform:uppercase;">Demandas da População (WhatsApp)</span>
-              <span style="font-size:0.7rem; color:var(--text-muted);" id="insp-demand-count">42 chamados</span>
-            </div>
-            <div style="font-size:0.8rem; color:#E2E8F0;" id="insp-demand-desc">
-              Reivindicação prioritária: Câmara frigorífica para a Colônia Z-14 e iluminação da orla turística.
-            </div>
-          </div>
-
           <!-- Seções do Polo Clicáveis -->
           <div>
-            <div style="font-size:0.74rem; color:var(--text-dim); margin-bottom:6px;">Seções que votam nesta escola (clique para isolar a urna):</div>
+            <div style="font-size:0.74rem; color:var(--text-dim); margin-bottom:6px;">Clique para abrir:</div>
             <div style="display:flex; flex-wrap:wrap; gap:4px;" id="insp-secoes-tags">
               <!-- dynamic chips -->
             </div>
@@ -1346,41 +1275,10 @@
     <section id="view-demandas" class="module-container" style="display:none;">
       <div class="module-head">
         <div class="module-title">
-          <h3>📱 Central de Demandas Comunitárias & WhatsApp PULSO</h3>
-          <p>Monitoramento ativo dos chamados populares recebidos via chatbot e lideranças comunitárias nos 6 polos de Piaçabuçu.</p>
+          <h3>📱 Central de Demandas · Exemplo</h3>
+          <p>Mostra como ficariam organizados os pedidos recebidos pelo WhatsApp. <strong style="color:var(--accent-amber);">Os itens abaixo são fictícios</strong>: nenhum veio de atendimento real.</p>
         </div>
-        <div style="display:flex; gap:10px; align-items:center;">
-          <span class="live-status-pill">184 Chamados Coletados</span>
-        </div>
-      </div>
-
-      <!-- Demandas KPI Strip -->
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:20px;">
-        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); padding:12px; border-radius:10px;">
-          <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">Chamados Ativos</div>
-          <div style="font-size:1.35rem; font-weight:800; color:#fff;">184</div>
-          <div style="font-size:0.74rem; color:var(--accent-blue);">Canal WhatsApp PULSO</div>
-        </div>
-        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); padding:12px; border-radius:10px;">
-          <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">Resolvidas / Concluídas</div>
-          <div style="font-size:1.35rem; font-weight:800; color:var(--accent-emerald);">74</div>
-          <div style="font-size:0.74rem; color:var(--text-dim);">40,2% índice de resposta</div>
-        </div>
-        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); padding:12px; border-radius:10px;">
-          <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">Em Tratativa</div>
-          <div style="font-size:1.35rem; font-weight:800; color:var(--accent-amber);">78</div>
-          <div style="font-size:0.74rem; color:var(--text-dim);">Com secretarias e órgãos</div>
-        </div>
-        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); padding:12px; border-radius:10px;">
-          <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">Prioridade Crítica</div>
-          <div style="font-size:1.35rem; font-weight:800; color:var(--accent-rose);">32</div>
-          <div style="font-size:0.74rem; color:var(--text-dim);">Saúde, água e estradas</div>
-        </div>
-        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); padding:12px; border-radius:10px;">
-          <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">NPS de Atendimento</div>
-          <div style="font-size:1.35rem; font-weight:800; color:var(--accent-blue);">+72</div>
-          <div style="font-size:0.74rem; color:var(--accent-emerald);">Zona de Excelência</div>
-        </div>
+        <span class="status-badge status-andamento">Dados de exemplo</span>
       </div>
 
       <!-- Filters Bar -->
@@ -1400,182 +1298,32 @@
       </div>
     </section>
 
-    <!-- VIEW 3: RAIO-X SOCIODEMOGRÁFICO DO ELEITORADO -->
+    <!-- VIEW 3: PERFIL DO ELEITORADO (TSE 2026) -->
     <section id="view-perfil" class="module-container" style="display:none;">
       <div class="module-head">
         <div class="module-title">
-          <h3>👥 Raio-X Sociodemográfico do Eleitorado (TSE / Censo)</h3>
-          <p>Mapeamento de 14.386 eleitores aptos: faixas etárias, gênero, escolaridade e vocação produtiva de cada território.</p>
+          <h3>👥 Perfil do Eleitorado</h3>
+          <p id="perfil-sub"></p>
         </div>
-        <span class="live-status-pill">96,4% Biometrizados</span>
+        <span class="live-status-pill">TSE 2026</span>
       </div>
-
       <div class="demographics-grid">
-        <!-- Card 1: Gênero -->
-        <div class="demo-card">
-          <h4><span>Distribuição por Gênero</span> <span>14.386 Total</span></h4>
-          <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
-            <div>
-              <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:600;">
-                <span>Mulheres</span> <span>50,8% (7.308 eleitoras)</span>
-              </div>
-              <div class="cand-bar-track" style="margin-top:4px;"><div class="cand-bar-fill" style="width:50.8%; background:#EC4899;"></div></div>
-            </div>
-            <div>
-              <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:600;">
-                <span>Homens</span> <span>49,2% (7.078 eleitores)</span>
-              </div>
-              <div class="cand-bar-track" style="margin-top:4px;"><div class="cand-bar-fill" style="width:49.2%; background:#38BDF8;"></div></div>
-            </div>
-          </div>
-          <div style="font-size:0.75rem; color:var(--text-dim); margin-top:14px; line-height:1.4;">
-            💡 <em>Ponto Estratégico:</em> O eleitorado feminino é maioria em todos os colégios urbanos (Centro, Brasília e Peba) e decide pleitos acirrados.
-          </div>
-        </div>
-
-        <!-- Card 2: Faixa Etária -->
-        <div class="demo-card">
-          <h4><span>Composição por Faixa Etária</span> <span>TSE 2024</span></h4>
-          <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">
-            <div>
-              <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
-                <span>16 a 24 anos (Juventude)</span> <span>18,2% (2.618)</span>
-              </div>
-              <div class="cand-bar-track" style="margin-top:3px;"><div class="cand-bar-fill" style="width:18.2%; background:#38BDF8;"></div></div>
-            </div>
-            <div>
-              <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
-                <span>25 a 44 anos (Adultos Produtivos)</span> <span>42,6% (6.128)</span>
-              </div>
-              <div class="cand-bar-track" style="margin-top:3px;"><div class="cand-bar-fill" style="width:42.6%; background:#10B981;"></div></div>
-            </div>
-            <div>
-              <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
-                <span>45 a 59 anos (Meia-idade)</span> <span>23,4% (3.366)</span>
-              </div>
-              <div class="cand-bar-track" style="margin-top:3px;"><div class="cand-bar-fill" style="width:23.4%; background:#F59E0B;"></div></div>
-            </div>
-            <div>
-              <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
-                <span>60+ anos (Melhor Idade)</span> <span>15,8% (2.274)</span>
-              </div>
-              <div class="cand-bar-track" style="margin-top:3px;"><div class="cand-bar-fill" style="width:15.8%; background:#A855F7;"></div></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card 3: Escolaridade -->
-        <div class="demo-card">
-          <h4><span>Grau de Instrução</span> <span>Base Oficial</span></h4>
-          <div style="display:flex; flex-direction:column; gap:8px; margin-top:6px; font-size:0.8rem;">
-            <div>
-              <div style="display:flex; justify-content:space-between;"><span>Fundamental Incompleto</span> <span>44,2% (6.358)</span></div>
-              <div class="cand-bar-track" style="margin-top:2px;"><div class="cand-bar-fill" style="width:44.2%; background:var(--accent-blue);"></div></div>
-            </div>
-            <div>
-              <div style="display:flex; justify-content:space-between;"><span>Médio Completo</span> <span>28,5% (4.100)</span></div>
-              <div class="cand-bar-track" style="margin-top:2px;"><div class="cand-bar-fill" style="width:28.5%; background:var(--accent-emerald);"></div></div>
-            </div>
-            <div>
-              <div style="display:flex; justify-content:space-between;"><span>Fundamental Completo</span> <span>12,8% (1.841)</span></div>
-              <div class="cand-bar-track" style="margin-top:2px;"><div class="cand-bar-fill" style="width:12.8%; background:var(--accent-amber);"></div></div>
-            </div>
-            <div>
-              <div style="display:flex; justify-content:space-between;"><span>Superior Completo/Inc.</span> <span>6,4% (920)</span></div>
-              <div class="cand-bar-track" style="margin-top:2px;"><div class="cand-bar-fill" style="width:6.4%; background:var(--accent-purple);"></div></div>
-            </div>
-            <div>
-              <div style="display:flex; justify-content:space-between;"><span>Lê e Escreve / Analfabeto</span> <span>8,1% (1.167)</span></div>
-              <div class="cand-bar-track" style="margin-top:2px;"><div class="cand-bar-fill" style="width:8.1%; background:var(--text-dim);"></div></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card 4: Matriz Econômica dos Povoados -->
-        <div class="demo-card">
-          <h4><span>Matriz Produtiva Territorial</span> <span>Eixos de Voto</span></h4>
-          <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px; font-size:0.78rem;">
-            <div style="background:rgba(255,255,255,0.03); padding:8px 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.05);">
-              <strong>Pontal do Peba:</strong> Pesca artesanal marítima, camarão e turismo costeiro (~2.400 eleitores direta ou indiretamente vinculados).
-            </div>
-            <div style="background:rgba(255,255,255,0.03); padding:8px 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.05);">
-              <strong>Potengy & Penedinho:</strong> Rizicultura irrigada na várzea do Velho Chico e agricultura de subsistência (~2.100 eleitores).
-            </div>
-            <div style="background:rgba(255,255,255,0.03); padding:8px 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.05);">
-              <strong>Centro & Brasília:</strong> Comércio de rua, funcionalismo público municipal, serviços e pequenas oficinas (~3.800 eleitores).
-            </div>
-          </div>
-        </div>
+        <div class="demo-card"><h4><span>Gênero</span></h4><div id="perfil-genero"></div></div>
+        <div class="demo-card"><h4><span>Idade</span></h4><div id="perfil-idade"></div></div>
+        <div class="demo-card"><h4><span>Escolaridade</span> <span>Declarada no cadastro</span></h4><div id="perfil-escolaridade"></div></div>
       </div>
     </section>
 
-    <!-- VIEW 4: PROJEÇÕES 2026 (INTELIGÊNCIA PREDITIVA) -->
+    <!-- VIEW 4: RESULTADO DE 2026 -->
     <section id="view-proj2026" class="module-container" style="display:none;">
       <div class="module-head">
         <div class="module-title">
-          <h3>🚀 Projeções Estratégicas 2026 (PULSO Inteligência)</h3>
-          <p>Cenário analítico para Deputado Federal, Estadual, Senador e Governador em Piaçabuçu, calculando o impacto do resultado de 2024 e das forças políticas estaduais.</p>
+          <h3>🗳️ Eleição 2026 em Piaçabuçu</h3>
+          <p>Os mais votados na cidade em cada cargo. Resultado oficial do TSE, no lugar das projeções que estavam aqui.</p>
         </div>
-        <span class="live-status-pill">Algoritmo Territorial PULSO</span>
+        <a class="btn-action btn-primary" href="piacabucu-resultados" style="text-decoration:none">Ver todos, escola por escola</a>
       </div>
-
-      <div class="proj-grid">
-        <div class="proj-card">
-          <h4><span>Deputado Federal</span> <span style="font-size:0.75rem; color:#94A3B8;">11.800 válidos est.</span></h4>
-          <div style="display:flex; flex-direction:column; gap:10px; font-size:0.82rem;">
-            <div>
-              <div style="display:flex; justify-content:space-between;"><strong>Rafael Brito / MDB</strong> <span>39,7% (4.600)</span></div>
-              <div class="cand-bar-track" style="margin-top:3px;"><div class="cand-bar-fill" style="width:39.7%; background:var(--color-rymes);"></div></div>
-            </div>
-            <div>
-              <div style="display:flex; justify-content:space-between;"><strong>Arthur Lira / PP</strong> <span>35,3% (4.100)</span></div>
-              <div class="cand-bar-track" style="margin-top:3px;"><div class="cand-bar-fill" style="width:35.3%; background:var(--color-kayro);"></div></div>
-            </div>
-            <div>
-              <div style="display:flex; justify-content:space-between;"><strong>Luciano Amaral / Fed.</strong> <span>25,0% (2.900)</span></div>
-              <div class="cand-bar-track" style="margin-top:3px;"><div class="cand-bar-fill" style="width:25%; background:var(--accent-amber);"></div></div>
-            </div>
-          </div>
-          <div style="font-size:0.72rem; color:var(--text-dim); margin-top:8px;">
-            Apoiado pelo prefeito Rymes, Rafael Brito lidera na sede e no Peba. Arthur Lira tem força em Penedinho e Retiro.
-          </div>
-        </div>
-
-        <div class="proj-card">
-          <h4><span>Senador</span> <span style="font-size:0.75rem; color:#94A3B8;">Projeção 2 Vagas</span></h4>
-          <div style="display:flex; flex-direction:column; gap:10px; font-size:0.82rem;">
-            <div>
-              <div style="display:flex; justify-content:space-between;"><strong>Renan Filho (MDB)</strong> <span>54,2% (6.400)</span></div>
-              <div class="cand-bar-track" style="margin-top:3px;"><div class="cand-bar-fill" style="width:54.2%; background:var(--accent-emerald);"></div></div>
-            </div>
-            <div>
-              <div style="display:flex; justify-content:space-between;"><strong>JHC / Frente PP-PL</strong> <span>45,8% (5.400)</span></div>
-              <div class="cand-bar-track" style="margin-top:3px;"><div class="cand-bar-fill" style="width:45.8%; background:var(--accent-blue);"></div></div>
-            </div>
-          </div>
-          <div style="font-size:0.72rem; color:var(--text-dim); margin-top:8px;">
-            O legado de obras de infraestrutura viária no Litoral Sul consolida Renan Filho no Pontal do Peba e Centro.
-          </div>
-        </div>
-
-        <div class="proj-card">
-          <h4><span>Deputado Estadual</span> <span style="font-size:0.75rem; color:#94A3B8;">Base Municipal</span></h4>
-          <div style="display:flex; flex-direction:column; gap:10px; font-size:0.82rem;">
-            <div>
-              <div style="display:flex; justify-content:space-between;"><strong>Candidato Base Rymes (MDB)</strong> <span>41,8% (4.850)</span></div>
-              <div class="cand-bar-track" style="margin-top:3px;"><div class="cand-bar-fill" style="width:41.8%; background:var(--color-rymes);"></div></div>
-            </div>
-            <div>
-              <div style="display:flex; justify-content:space-between;"><strong>Candidato Oposição Kayro (PP)</strong> <span>33,6% (3.900)</span></div>
-              <div class="cand-bar-track" style="margin-top:3px;"><div class="cand-bar-fill" style="width:33.6%; background:var(--color-kayro);"></div></div>
-            </div>
-            <div>
-              <div style="display:flex; justify-content:space-between;"><strong>Candidato Antonino (PSB)</strong> <span>24,6% (2.850)</span></div>
-              <div class="cand-bar-track" style="margin-top:3px;"><div class="cand-bar-fill" style="width:24.6%; background:var(--accent-amber);"></div></div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <div class="proj-grid" id="res2026"></div>
     </section>
 
     <!-- VIEW 5: SIMULADOR DE ELEIÇÃO SUPLEMENTAR -->
@@ -1586,7 +1334,7 @@
             <h3 style="font-size:1rem; font-weight:700;">Simulador de Eleição Suplementar</h3>
             <span class="brand-badge">Cenário Jurídico</span>
           </div>
-          <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">Com recursos no TRE/TSE e possibilidade de novo pleito direto entre Kayro e Rymes, simule a migração dos <strong>3.143 votos de Antonino (PSB)</strong> e a mobilização da abstenção (2.206 faltantes).</p>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">Com recursos no TRE/TSE e possibilidade de novo pleito direto entre Kayro e Rymes, simule a migração dos <strong>3.143 votos de Antonino (PSB)</strong> e a mobilização da abstenção (2.206 faltantes). O simulador supõe que 55% de quem volta a votar escolhe Kayro e 45%, Rymes.</p>
 
           <div class="sim-slider-row">
             <div class="sim-slider-label">
@@ -1619,23 +1367,21 @@
               <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:6px;">
                 <div>
                   <div style="font-size:0.8rem; color:var(--color-rymes); font-weight:700;">Rymes (MDB)</div>
-                  <div style="font-size:1.5rem; font-weight:800;" id="sim-votos-rymes">6.781</div>
-                  <div style="font-size:0.75rem; color:var(--text-dim);" id="sim-pct-rymes">53,2%</div>
+                  <div style="font-size:1.5rem; font-weight:800;" id="sim-votos-rymes">—</div>
+                  <div style="font-size:0.75rem; color:var(--text-dim);" id="sim-pct-rymes"></div>
                 </div>
                 <div style="font-size:1.1rem; font-weight:700; color:var(--text-dim); padding-bottom:8px;">VS</div>
                 <div style="text-align:right;">
                   <div style="font-size:0.8rem; color:var(--color-kayro); font-weight:700;">Kayro (PP)</div>
-                  <div style="font-size:1.5rem; font-weight:800;" id="sim-votos-kayro">5.968</div>
-                  <div style="font-size:0.75rem; color:var(--text-dim);" id="sim-pct-kayro">46,8%</div>
+                  <div style="font-size:1.5rem; font-weight:800;" id="sim-votos-kayro">—</div>
+                  <div style="font-size:0.75rem; color:var(--text-dim);" id="sim-pct-kayro"></div>
                 </div>
               </div>
             </div>
-            <div id="sim-veredicto" style="font-size:0.84rem; padding:10px; border-radius:8px; background:rgba(16,185,129,0.15); border:1px solid #10B981; color:#34D399;">
-              Vitória de Rymes mantida com margem de 813 votos.
-            </div>
+            <div id="sim-veredicto" style="font-size:0.84rem; padding:10px; border-radius:8px; background:rgba(16,185,129,0.15); border:1px solid #10B981; color:#34D399;"></div>
           </div>
           <div style="font-size:0.74rem; color:var(--text-dim); margin-top:14px;">
-            💡 <em>Ponto de Inflexão:</em> Kayro necessita capturar ao menos <strong>72,5% do eleitorado de Antonino</strong> ou mobilizar mais de 700 abstenções em Penedinho e Brasília para virar a eleição.
+            💡 <em>Ponto de virada:</em> <span id="sim-virada"></span>
           </div>
         </div>
       </div>
@@ -1645,19 +1391,18 @@
     <section class="query-section">
       <div class="query-head">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-blue)" stroke-width="2"><path d="m12 3-1.4 4.1L6.5 8.5l4.1 1.4L12 14l1.4-4.1 4.1-1.4-4.1-1.4L12 3Z"/><path d="m5 15-.8 2.2L2 18l2.2.8L5 21l.8-2.2L8 18l-2.2-.8L5 15Z"/></svg>
-        <h3>Pergunte ao Agente PULSO sobre Piaçabuçu</h3>
+        <h3>Perguntas rápidas sobre Piaçabuçu</h3>
       </div>
       <div class="query-pills">
         <button class="query-pill" onclick="askPulso('onde-kayro-ganhou')">📍 Onde Kayro ganhou?</button>
         <button class="query-pill" onclick="askPulso('votos-peba')">🏖️ Quantos votos teve o Pontal do Peba?</button>
-        <button class="query-pill" onclick="askPulso('demandas-populares')">📱 Quais as maiores demandas da população?</button>
-        <button class="query-pill" onclick="askPulso('proj-2026')">🚀 Como fica a projeção para 2026?</button>
+        <button class="query-pill" onclick="askPulso('proj-2026')">🗳️ Quem venceu na cidade em 2026?</button>
         <button class="query-pill" onclick="askPulso('top-vereadores')">🎖️ Vereadores mais votados</button>
         <button class="query-pill" onclick="askPulso('suplementar-virada')">⚡ O que define a eleição suplementar?</button>
         <button class="query-pill" onclick="askPulso('secoes-titara')">🏫 Quantas seções tem o Correia Titara?</button>
       </div>
       <div class="query-box">
-        <input type="text" class="query-input" id="custom-query-input" placeholder="Digite sua dúvida (ex: 'Quais as demandas do Peba?', 'Onde fica a seção 21?', 'Quem venceu no Penedinho?')..." onkeydown="if(event.key==='Enter') executeCustomQuery()">
+        <input type="text" class="query-input" id="custom-query-input" placeholder="Ex.: seção 152, Correia Titara, vereadores, suplementar" aria-label="Pergunta" onkeydown="if(event.key==='Enter') executeCustomQuery()">
         <button class="btn-action btn-primary" onclick="executeCustomQuery()">Perguntar</button>
       </div>
       <div class="query-response" id="query-response-box"></div>
@@ -1668,7 +1413,7 @@
       <div class="table-controls">
         <div>
           <h3 style="font-size:1.1rem; font-weight:800;">Câmara Municipal de Piaçabuçu — 11 Eleitos (2024)</h3>
-          <p style="font-size:0.78rem; color:var(--text-muted);">Resultados oficiais validados pelo TSE (13ª Zona Eleitoral). Filtre por candidato ou partido.</p>
+          <p style="font-size:0.78rem; color:var(--text-muted);">Resultado oficial do TSE. A escola mais forte é onde o vereador teve a maior fatia dos votos válidos.</p>
         </div>
         <input type="text" class="search-box" id="search-vereadores" placeholder="Buscar por nome, partido ou número..." oninput="filterVereadores()">
       </div>
@@ -1682,7 +1427,7 @@
               <th>Partido</th>
               <th>Votos Nominais</th>
               <th>% Válidos</th>
-              <th>Polo de Maior Força</th>
+              <th>Escola Mais Forte</th>
               <th>Status</th>
             </tr>
           </thead>
@@ -1698,407 +1443,180 @@
   <!-- Leaflet JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <!-- Load Master Data -->
+  <script src="piacabucu-data.js"></script>
+  <script src="cidade.js"></script>
   <script src="piassabucu_master_data.js"></script>
 
   <script>
     // =========================================================
     // DADOS MESTRES (DA BASE OFICIAL)
     // =========================================================
-    const POLOS = PIACABUCU_MASTER.polos;
-    const VEREADORES = PIACABUCU_MASTER.vereadores_eleitos_2024;
-    const SECOES = SECOES_DETALHADAS;
-    const DEMANDAS = PIACABUCU_MASTER.central_demandas.itens;
-    const ROTULOS = PIACABUCU_MASTER.territorio_rotulos;
+    const { polos: POLOS, secoes: SECOES, vereadores: VEREADORES, cidade: CIDADE, D: DADOS, E: ELEICOES } = PIACABUCU_MASTER;
+    const DEMANDAS = DEMANDAS_EXEMPLO;
+    const { N, P, S, esc, acentua } = PULSO;
+    const el = (id) => document.getElementById(id);
 
-    let map, geojsonLayer, markersLayer, labelsLayer, demandsLayer;
+    let map, markersLayer;
     let currentLayerMode = 'calor';
-    let geojsonData = null;
     let selectedPoloId = null;
     let selectedSecaoNum = null;
 
     // =========================================================
-    // MAPA LEAFLET & TILES LIMPOS ESRI DARK GRAY
+    // MAPA: limite do município (IBGE) e as 6 escolas nas coordenadas do TSE
     // =========================================================
     function initMap() {
-      map = L.map('piacabucu-map', {
-        center: [-10.3880, -36.4020],
-        zoom: 11.5,
-        zoomSnap: 0.1,
-        zoomDelta: 0.5,
-        zoomControl: false,
-        attributionControl: false
-      });
-
+      map = L.map('piacabucu-map', { center: [-10.4073, -36.4306], zoom: 16, zoomSnap: 0.25, zoomControl: false, scrollWheelZoom: false });
       L.control.zoom({ position: 'topright' }).addTo(map);
-
-      // Tile Layer Esri World Dark Gray Base: Sem API Key e Sem Marca D'água
       L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 16,
-        subdomains: ['server', 'services'],
-        attribution: 'Esri Canvas & OSM'
+        maxZoom: 18, maxNativeZoom: 16, attribution: 'Base © Esri · Malha IBGE · Votos TSE'
       }).addTo(map);
-
+      L.geoJSON(DADOS.geo, { interactive: false, style: { color: '#38BDF8', weight: 2, fillColor: '#38BDF8', fillOpacity: 0.05, dashArray: '6 5' } }).addTo(map);
       markersLayer = L.layerGroup().addTo(map);
-
-      // Carregar Polígonos de Piaçabuçu
-      fetch('piassabucu_polygons.geojson')
-        .then(r => r.json())
-        .then(data => {
-          geojsonData = data;
-          renderPolygons();
-          renderPoloMarkers();
-          fitMapToMunicipality();
-        })
-        .catch(err => {
-          console.warn('Erro ao carregar GeoJSON, usando marcadores diretos:', err);
-          renderPoloMarkers();
-        });
+      renderPoloMarkers();
+      fitMapToMunicipality();
     }
 
-    function fitMapToMunicipality() {
-      if (geojsonLayer) {
-        map.fitBounds(geojsonLayer.getBounds(), { padding: [15, 15] });
-      } else {
-        map.setView([-10.3880, -36.4020], 11.5);
-      }
+    // 5 das 6 escolas ficam a poucas quadras uma da outra: a visão inicial é o Centro
+    function verEscolas(todas) {
+      const pts = POLOS.filter(p => todas || p.bairro === 'Centro').map(p => p.coords);
+      map.fitBounds(L.latLngBounds(pts), { maxZoom: 17, animate: false, paddingTopLeft: [30, 30], paddingBottomRight: [30, (document.querySelector(".map-legend-bar")?.offsetHeight || 0) + 36] });
     }
+    function fitMapToMunicipality() { verEscolas(false); }
 
-    // Cores limpas e sem confusão com tons arroxeados
-    function getFeatureColor(p) {
-      if (currentLayerMode === 'calor') {
-        return p.id === 'penedinho' ? '#2563EB' : '#10B981'; // PP Azul Real vs MDB Verde Esmeralda
-      } else if (currentLayerMode === 'abstencao') {
-        return p.eleitores > 2500 ? '#F43F5E' : '#F59E0B'; // Destaque para onde faltou mais gente
-      } else if (currentLayerMode === 'demandas') {
-        return p.id === 'penedinho' || p.id === 'centro' ? '#38BDF8' : '#0284C7';
-      } else {
-        return '#38BDF8';
-      }
-    }
+    // Escala da abstenção: fatia de aptos que não votou
+    const abst = (p) => (p.abstencao / p.eleitores) * 100;
+    const mediaAbst = abst(CIDADE);
+    const corAbst = (p) => (abst(p) > mediaAbst ? '#F43F5E' : '#F59E0B');
 
-    function renderPolygons() {
-      if (!geojsonData) return;
-      if (geojsonLayer) map.removeLayer(geojsonLayer);
-
-      geojsonLayer = L.geoJSON(geojsonData, {
-        style: function(feat) {
-          const p = feat.properties;
-          const isSelected = selectedPoloId === p.id;
-          const color = getFeatureColor(p);
-          return {
-            color: isSelected ? '#FFFFFF' : color,
-            weight: isSelected ? 3 : 2,
-            opacity: isSelected ? 1 : 0.8,
-            fillColor: color,
-            fillOpacity: isSelected ? 0.58 : (currentLayerMode === 'colegios' ? 0.12 : 0.38)
-          };
-        },
-        onEachFeature: function(feat, layer) {
-          layer.on({
-            mouseover: function(e) {
-              const l = e.target;
-              if (selectedPoloId !== feat.properties.id) {
-                l.setStyle({ fillOpacity: 0.65, weight: 3 });
-              }
-            },
-            mouseout: function(e) {
-              if (selectedPoloId !== feat.properties.id) {
-                geojsonLayer.resetStyle(e.target);
-              }
-            },
-            click: function() {
-              selectPolo(feat.properties.id);
-            }
-          });
-        }
-      }).addTo(map);
-    }
-
-    // Marcador Unificado dos 6 Polos (100% Dentro dos Polígonos - Detalhe Fino GovTech)
     function renderPoloMarkers() {
       markersLayer.clearLayers();
-
-      const SHORT_NAMES = {
-        peba: 'PONTAL DO PEBA',
-        centro: 'CENTRO HISTÓRICO',
-        brasilia: 'BAIRRO BRASÍLIA',
-        penedinho: 'PENEDINHO',
-        potengy: 'POTENGY & VÁRZEA',
-        retiro: 'RETIRO & PIXAIM'
-      };
-
+      const maior = Math.max(...POLOS.map(p => p.eleitores));
       POLOS.forEach(p => {
-        const isSelected = selectedPoloId === p.id;
-        const displayName = SHORT_NAMES[p.id] || p.nome.toUpperCase();
-        
-        let metaHtml = '';
-        if (currentLayerMode === 'calor') {
-          const isKayro = p.vencedor.includes('Kayro');
-          const pct = isKayro ? p.kayro_pct : p.rymes_pct;
-          const color = isKayro ? '#93C5FD' : '#34D399';
-          metaHtml = `<span>${p.secoes.length} Seções</span> · <span style="color:${color}; font-weight:700;">🏆 ${p.vencedor.split(' ')[0]} ${pct}%</span>`;
-        } else if (currentLayerMode === 'abstencao') {
-          const abstPct = ((p.abstencao / p.eleitores) * 100).toFixed(1);
-          metaHtml = `<span>${p.secoes.length} Seções</span> · <span style="color:#FB7185; font-weight:700;">⚠️ ${abstPct}% abst.</span>`;
-        } else if (currentLayerMode === 'demandas') {
-          metaHtml = `<span>${p.secoes.length} Seções</span> · <span style="color:#38BDF8; font-weight:700;">💬 ${p.total_demandas} chamados</span>`;
-        } else {
-          metaHtml = `<span>${p.secoes.length} Seções</span> · <span style="color:#FCD34D; font-weight:700;">👥 ${p.eleitores.toLocaleString('pt-BR')} aptos</span>`;
-        }
-
-        const markerHtml = `
-          <div class="govtech-polo-marker ${isSelected ? 'selected' : ''}" onclick="selectPolo('${p.id}')">
-            <div class="polo-pin-icon" style="background:${p.color};">
-              🏛️
-            </div>
-            <div class="polo-marker-text">
-              <span class="polo-marker-title">${displayName}</span>
-              <span class="polo-marker-meta">${metaHtml}</span>
-            </div>
-          </div>
-        `;
-
-        const customIcon = L.divIcon({
-          className: 'leaflet-custom-polo-marker',
-          html: markerHtml,
-          iconSize: [0, 0],
-          iconAnchor: [0, 0]
-        });
-
-        const marker = L.marker(p.coords, { icon: customIcon }).addTo(markersLayer);
-        marker.on('click', () => {
-          selectPolo(p.id);
-        });
-        marker.bindPopup(`
-          <div style="padding:6px; max-width:240px;">
-            <strong style="color:#38BDF8; font-size:13px;">${p.escola}</strong><br>
-            <span style="font-size:11px; color:#94A3B8;">${p.nome}</span><br>
-            <div style="margin-top:6px; font-size:11px; line-height:1.45;">
-              <strong>${p.eleitores.toLocaleString('pt-BR')}</strong> aptos em <strong>${p.secoes.length} seções</strong><br>
-              🏆 <strong>${p.vencedor}</strong> (${p.vencedor.includes('Kayro') ? p.kayro_pct : p.rymes_pct}%)<br>
-              📱 Demandas WhatsApp: <strong>${p.total_demandas} chamados</strong><br>
-              ⭐ Top Vereador: ${p.vereadores_locais[0].nome} (${p.vereadores_locais[0].votos}v)
-            </div>
-            <button onclick="selectPolo('${p.id}')" style="margin-top:8px; width:100%; background:#38BDF8; color:#04121F; border:none; padding:5px 8px; border-radius:5px; font-weight:700; font-size:11px; cursor:pointer;">
-              Examinar Polo Completo
-            </button>
-          </div>
-        `);
-        marker.on('click', () => selectPolo(p.id));
+        const on = selectedPoloId === p.id;
+        const cor = currentLayerMode === 'abstencao' ? corAbst(p) : currentLayerMode === 'colegios' ? '#38BDF8' : p.color;
+        const linhas = [['Rymes (MDB)', 'rymes'], ['Kayro (PP)', 'kayro'], ['Antonino (PSB)', 'antonino']]
+          .map(([t, k]) => `<div style="display:flex; justify-content:space-between; gap:14px;"><span>${t}</span><strong>${N(p[k])} · ${P(p.pct[k])}</strong></div>`).join('');
+        L.circleMarker(p.coords, { radius: 8 + 12 * Math.sqrt(p.eleitores / maior), color: on ? '#FFFFFF' : '#06111D', weight: on ? 3 : 2, fillColor: cor, fillOpacity: 0.9 })
+          .bindTooltip(`<strong>${esc(p.nome)}</strong><div style="color:#94A3B8; font-size:11px; margin-bottom:4px;">${esc(p.bairro)} · ${p.secoes.length} seções · ${N(p.eleitores)} aptos · ${P(abst(p))} não votaram</div>${linhas}`,
+            { className: 'tip-escola', direction: 'top', offset: [0, -8], opacity: 1 })
+          .on('click', () => selectPolo(p.id))
+          .addTo(markersLayer);
       });
+      renderLegenda();
+    }
+
+    function renderLegenda() {
+      const item = (cor, t) => `<div class="legend-item"><div class="legend-color" style="background:${cor}; border-radius:50%;"></div><span>${t}</span></div>`;
+      el('map-legend-bar').innerHTML = (currentLayerMode === 'abstencao'
+        ? item('#F43F5E', `Acima da média da cidade (${P(mediaAbst)})`) + item('#F59E0B', 'Abaixo da média')
+        : currentLayerMode === 'colegios' ? item('#38BDF8', 'Escola')
+        : item('#10B981', 'Rymes (MDB) venceu em todas as 6 escolas')) + '<div class="legend-item"><span>Tamanho = eleitores aptos</span></div>';
     }
 
     function switchLayer(mode) {
       currentLayerMode = mode;
-      document.querySelectorAll('.layer-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.layer === mode);
-      });
-      renderPolygons();
+      document.querySelectorAll('.layer-btn').forEach(b => b.classList.toggle('active', b.dataset.layer === mode));
       renderPoloMarkers();
-
-      const legend = document.getElementById('map-legend-bar');
-      if (mode === 'abstencao') {
-        legend.innerHTML = `
-          <div class="legend-item"><div class="legend-color" style="background:#F43F5E;"></div><span>Alta Abstenção (>400 faltantes)</span></div>
-          <div class="legend-item"><div class="legend-color" style="background:#F59E0B;"></div><span>Média Abstenção (<400 faltantes)</span></div>
-          <div class="legend-item"><div class="legend-color" style="background:#38BDF8; border-radius:50%;"></div><span>Polo de Votação</span></div>
-        `;
-      } else if (mode === 'demandas') {
-        legend.innerHTML = `
-          <div class="legend-item"><div class="legend-color" style="background:#38BDF8;"></div><span>Polo com Demandas Coletadas</span></div>
-          <div class="legend-item"><div class="legend-color" style="background:#10B981;"></div><span>Demandas Atendidas</span></div>
-          <div class="legend-item"><div class="legend-color" style="background:#F43F5E;"></div><span>Demandas Críticas (WhatsApp)</span></div>
-        `;
-      } else {
-        legend.innerHTML = `
-          <div class="legend-item"><div class="legend-color" style="background:#10B981;"></div><span>Rymes (MDB)</span></div>
-          <div class="legend-item"><div class="legend-color" style="background:#2563EB;"></div><span>Kayro (PP)</span></div>
-          <div class="legend-item"><div class="legend-color" style="background:#F59E0B;"></div><span>Antonino (PSB)</span></div>
-          <div class="legend-item"><div class="legend-color" style="background:#38BDF8; border-radius:50%;"></div><span>Escola / Polo</span></div>
-        `;
-      }
     }
 
     // =========================================================
-    // NAVEGAÇÃO DE POLOS E SEÇÕES ELEITORAIS
+    // PAINEL LATERAL: cidade, escola ou seção
     // =========================================================
+    function mostrar({ selo, nome, sub, endereco, rotuloAptos, x, rotuloVencedor, vereadores }) {
+      el('inspector-badge-title').innerText = selo;
+      el('insp-nome').innerText = nome;
+      el('insp-escola').innerText = sub;
+      el('insp-endereco').innerText = endereco;
+      el('insp-meta-left-label').innerText = rotuloAptos;
+      el('insp-eleitores').innerText = N(x.eleitores ?? x.aptos);
+      el('insp-meta-right-label').innerText = rotuloVencedor;
+      el('insp-vencedor').innerText = `${x.vencedor} · ${P(x.liderPct)}`;
+      el('insp-vencedor').style.color = x.lider === 'kayro' ? '#93C5FD' : x.lider === 'rymes' ? 'var(--accent-emerald)' : 'var(--text-main)';
+      for (const k of ['rymes', 'kayro', 'antonino']) {
+        el(`insp-votos-${k}`).innerText = `${N(x[k])} votos (${P(x.pct[k])})`;
+        el(`insp-bar-${k}`).style.width = `${x.pct[k]}%`;
+      }
+      el('insp-councilors-list').innerHTML = vereadores.map(v => `
+        <div class="councilor-item">
+          <span><strong>${esc(v.nome)}</strong> (${esc(v.partido)})</span>
+          <span style="color:var(--accent-blue); font-weight:700;">${N(v.votos)} votos</span>
+        </div>`).join('');
+    }
+    const presenca = (x) => `Votaram ${N(x.comparecimento)} · faltaram ${N(x.abstencao)} (${P((x.abstencao / (x.eleitores ?? x.aptos)) * 100)})`;
+    const botoesSecao = (p, atual) => p.secoes.map(s => `<button class="section-chip ${s === atual ? 'active' : ''}" data-secao="${s}" onclick="selectSection(${s})" style="font-size:0.72rem; padding:3px 8px;">Seção ${s}</button>`).join('');
+
     function selectPolo(id) {
       const p = POLOS.find(x => x.id === id);
       if (!p) return;
-
       selectedPoloId = id;
       selectedSecaoNum = null;
-
-      document.getElementById('section-select-dropdown').value = 'all';
+      el('section-select-dropdown').value = 'all';
+      mostrar({ selo: 'Raio-X da Escola', nome: p.nome, sub: `${p.endereco}`, endereco: `Seções ${p.secoes[0]} a ${p.secoes[p.secoes.length - 1]} · ${presenca(p)}`,
+        rotuloAptos: 'Eleitores Aptos em 2024', x: p, rotuloVencedor: 'Mais Votado Aqui', vereadores: p.vereadores_locais });
+      el('insp-secoes-tags').innerHTML = botoesSecao(p, null);
       updateChipsHighlight(null);
-
-      // Atualiza Inspector Sidebar
-      document.getElementById('inspector-badge-title').innerText = 'Raio-X do Polo (Local de Votação)';
-      document.getElementById('insp-nome').innerText = p.nome;
-      document.getElementById('insp-escola').innerText = p.escola;
-      document.getElementById('insp-endereco').innerText = `${p.endereco} · ${p.secoes.length} Seções (${p.secoes[0]} a ${p.secoes[p.secoes.length-1]})`;
-      
-      document.getElementById('insp-meta-left-label').innerText = 'Eleitores Aptos';
-      document.getElementById('insp-eleitores').innerText = p.eleitores.toLocaleString('pt-BR');
-      
-      document.getElementById('insp-meta-right-label').innerText = 'Vencedor Local';
-      document.getElementById('insp-vencedor').innerText = `${p.vencedor} (${p.vencedor.includes('Kayro') ? p.kayro_pct : p.rymes_pct}%)`;
-
-      document.getElementById('insp-votos-rymes').innerText = `${p.rymes.toLocaleString('pt-BR')} votos (${p.rymes_pct}%)`;
-      document.getElementById('insp-bar-rymes').style.width = `${p.rymes_pct}%`;
-
-      document.getElementById('insp-votos-kayro').innerText = `${p.kayro.toLocaleString('pt-BR')} votos (${p.kayro_pct}%)`;
-      document.getElementById('insp-bar-kayro').style.width = `${p.kayro_pct}%`;
-
-      document.getElementById('insp-votos-antonino').innerText = `${p.antonino.toLocaleString('pt-BR')} votos (${p.antonino_pct}%)`;
-      document.getElementById('insp-bar-antonino').style.width = `${p.antonino_pct}%`;
-
-      // Vereadores do Polo
-      document.getElementById('insp-councilors-list').innerHTML = p.vereadores_locais.map(v => `
-        <div class="councilor-item">
-          <span><strong>${v.nome}</strong> (${v.partido})</span>
-          <span style="color:var(--accent-blue); font-weight:700;">${v.votos} votos</span>
-        </div>
-      `).join('');
-
-      // Demandas Locais
-      document.getElementById('insp-demand-count').innerText = `${p.total_demandas} chamados WhatsApp`;
-      const demPolo = DEMANDAS.filter(d => d.polo_id === p.id);
-      if (demPolo.length > 0) {
-        document.getElementById('insp-demand-desc').innerHTML = `
-          <strong>Principal Demanda:</strong> ${demPolo[0].titulo} (${demPolo[0].status})<br>
-          <span style="font-size:0.75rem; color:var(--text-muted);">${demPolo[0].descricao}</span>
-        `;
-      } else {
-        document.getElementById('insp-demand-desc').innerText = 'Demandas rotineiras de manutenção e zeladoria pública em andamento.';
-      }
-
-      // Seções Tags
-      document.getElementById('insp-secoes-tags').innerHTML = p.secoes.map(s => `
-        <button class="section-chip" onclick="selectSection(${s})" style="font-size:0.72rem; padding:3px 8px;">
-          Seção ${s}
-        </button>
-      `).join('');
-
-      renderPolygons();
       renderPoloMarkers();
-      map.flyTo(p.coords, 13, { duration: 0.8 });
+      if (!map.getBounds().contains(p.coords)) map.setView(p.coords, 15, { animate: false });
     }
 
     function selectSection(num) {
       const s = SECOES.find(x => x.secao === parseInt(num));
       if (!s) return;
-
+      const p = POLOS.find(x => x.id === s.polo_id);
       selectedSecaoNum = s.secao;
       selectedPoloId = s.polo_id;
-
-      document.getElementById('section-select-dropdown').value = s.secao;
+      el('section-select-dropdown').value = s.secao;
+      mostrar({ selo: `Seção ${s.secao}`, nome: `Seção ${s.secao}`, sub: s.escola, endereco: presenca(s),
+        rotuloAptos: 'Eleitores Aptos em 2024', x: s, rotuloVencedor: 'Mais Votado na Urna', vereadores: s.vereadores });
+      el('insp-secoes-tags').innerHTML = botoesSecao(p, s.secao);
       updateChipsHighlight(s.secao);
-
-      const totalValidos = s.rymes + s.kayro + s.antonino;
-      const rymesPct = ((s.rymes / totalValidos) * 100).toFixed(1);
-      const kayroPct = ((s.kayro / totalValidos) * 100).toFixed(1);
-      const antoninoPct = ((s.antonino / totalValidos) * 100).toFixed(1);
-
-      document.getElementById('inspector-badge-title').innerText = `Seção ${s.secao} · Urna Individual`;
-      document.getElementById('insp-nome').innerText = `Seção Eleitoral ${s.secao}`;
-      document.getElementById('insp-escola').innerText = `${s.escola} (${s.polo_nome})`;
-      document.getElementById('insp-endereco').innerText = `Urna da 13ª ZE · Comparecimento: ${s.comparecimento} | Abstenção: ${s.abstencao}`;
-
-      document.getElementById('insp-meta-left-label').innerText = 'Aptos nesta Urna';
-      document.getElementById('insp-eleitores').innerText = s.aptos.toLocaleString('pt-BR');
-
-      document.getElementById('insp-meta-right-label').innerText = 'Vencedor na Urna';
-      document.getElementById('insp-vencedor').innerText = `${s.vencedor_secao} (${s.vencedor_secao.includes('Kayro') ? kayroPct : rymesPct}%)`;
-
-      document.getElementById('insp-votos-rymes').innerText = `${s.rymes} votos (${rymesPct}%)`;
-      document.getElementById('insp-bar-rymes').style.width = `${rymesPct}%`;
-
-      document.getElementById('insp-votos-kayro').innerText = `${s.kayro} votos (${kayroPct}%)`;
-      document.getElementById('insp-bar-kayro').style.width = `${kayroPct}%`;
-
-      document.getElementById('insp-votos-antonino').innerText = `${s.antonino} votos (${antoninoPct}%)`;
-      document.getElementById('insp-bar-antonino').style.width = `${antoninoPct}%`;
-
-      document.getElementById('insp-councilors-list').innerHTML = `
-        <div class="councilor-item">
-          <span>🏆 Mais votado nesta seção: <strong>${s.vereador_mais_votado}</strong></span>
-        </div>
-      `;
-
-      const polo = POLOS.find(p => p.id === s.polo_id);
-      if (polo) {
-        document.getElementById('insp-demand-count').innerText = `${polo.total_demandas} chamados no polo`;
-        document.getElementById('insp-secoes-tags').innerHTML = polo.secoes.map(secNum => `
-          <button class="section-chip ${secNum === s.secao ? 'active' : ''}" onclick="selectSection(${secNum})" style="font-size:0.72rem; padding:3px 8px;">
-            Seção ${secNum}
-          </button>
-        `).join('');
-        map.flyTo(polo.coords, 14, { duration: 0.8 });
-      }
-
-      renderPolygons();
       renderPoloMarkers();
+      if (!map.getBounds().contains(p.coords)) map.setView(p.coords, 15, { animate: false });
     }
 
     function resetToMunicipality() {
       selectedPoloId = null;
       selectedSecaoNum = null;
-      document.getElementById('section-select-dropdown').value = 'all';
+      el('section-select-dropdown').value = 'all';
+      mostrar({ selo: 'Cidade Toda', nome: 'Piaçabuçu', sub: '13ª Zona Eleitoral de Alagoas · 6 escolas · 44 seções', endereco: presenca(CIDADE),
+        rotuloAptos: 'Eleitores Aptos em 2024', x: CIDADE, rotuloVencedor: 'Mais Votado', vereadores: VEREADORES.slice(0, 3) });
+      el('insp-secoes-tags').innerHTML = POLOS.map(p => `<button class="section-chip" onclick="selectPolo('${p.id}')" style="font-size:0.72rem; padding:3px 8px;">${esc(p.nome)} (${p.secoes.length} seções)</button>`).join('');
       updateChipsHighlight(null);
-
-      document.getElementById('inspector-badge-title').innerText = 'Visão Geral do Município';
-      document.getElementById('insp-nome').innerText = 'Piaçabuçu (Totalidade Municipal)';
-      document.getElementById('insp-escola').innerText = '13ª Zona Eleitoral de Alagoas';
-      document.getElementById('insp-endereco').innerText = '6 Polos de Votação · 44 Seções Eleitorais no Total';
-
-      document.getElementById('insp-meta-left-label').innerText = 'Eleitorado Total';
-      document.getElementById('insp-eleitores').innerText = '14.386';
-
-      document.getElementById('insp-meta-right-label').innerText = 'Prefeito Eleito';
-      document.getElementById('insp-vencedor').innerText = 'Rymes (42,53%)';
-
-      document.getElementById('insp-votos-rymes').innerText = '5.010 votos (42,53%)';
-      document.getElementById('insp-bar-rymes').style.width = '42.53%';
-
-      document.getElementById('insp-votos-kayro').innerText = '3.627 votos (30,79%)';
-      document.getElementById('insp-bar-kayro').style.width = '30.79%';
-
-      document.getElementById('insp-votos-antonino').innerText = '3.143 votos (26,68%)';
-      document.getElementById('insp-bar-antonino').style.width = '26.68%';
-
-      document.getElementById('insp-councilors-list').innerHTML = `
-        <div class="councilor-item"><span>1º Viviane Santos (PP)</span><span style="color:var(--accent-blue); font-weight:700;">471 votos</span></div>
-        <div class="councilor-item"><span>2º Everton Vasconcelos (SD)</span><span style="color:var(--accent-blue); font-weight:700;">466 votos</span></div>
-        <div class="councilor-item"><span>3º Wisney Ramos (PSD)</span><span style="color:var(--accent-blue); font-weight:700;">464 votos</span></div>
-      `;
-
-      document.getElementById('insp-demand-count').innerText = '184 chamados no município';
-      document.getElementById('insp-demand-desc').innerHTML = 'Saneamento na sede, apoio aos pescadores no Peba e saúde na vila ribeirinha de Penedinho são os três maiores eixos de demandas.';
-
-      document.getElementById('insp-secoes-tags').innerHTML = POLOS.map(p => `
-        <button class="section-chip" onclick="selectPolo('${p.id}')" style="font-size:0.72rem; padding:3px 8px;">
-          ${p.nome.split('/')[0]} (${p.secoes.length} seções)
-        </button>
-      `).join('');
-
-      renderPolygons();
       renderPoloMarkers();
       fitMapToMunicipality();
     }
 
     function onSectionDropdownChange(val) {
-      if (val === 'all') {
-        resetToMunicipality();
-      } else {
-        selectSection(parseInt(val));
-      }
+      if (val === 'all') resetToMunicipality(); else selectSection(parseInt(val));
     }
 
     function updateChipsHighlight(num) {
-      document.querySelectorAll('.section-chip').forEach(c => {
-        c.classList.toggle('active', c.dataset.secao === String(num));
-      });
+      const alvo = num === null ? 'all' : String(num);
+      document.querySelectorAll('.section-chip[data-secao]').forEach(c => c.classList.toggle('active', c.dataset.secao === alvo));
+    }
+
+    // =========================================================
+    // PERFIL DO ELEITORADO E RESULTADO DE 2026
+    // =========================================================
+    const linhaBarra = (t, valor, pct, cor) => `<div style="margin-top:9px;">
+      <div style="display:flex; justify-content:space-between; gap:10px; font-size:0.82rem;"><span>${t}</span> <span><strong>${P(pct)}</strong> (${N(valor)})</span></div>
+      <div class="cand-bar-track" style="margin-top:3px;"><div class="cand-bar-fill" style="width:${pct}%; background:${cor};"></div></div></div>`;
+
+    function renderPerfil() {
+      const pf = DADOS.perfil, por = (lista) => lista.map(([t, v]) => linhaBarra(t, v, (v / pf.total) * 100, 'var(--accent-blue)')).join('');
+      el('perfil-sub').textContent = `${N(pf.total)} eleitores no perfil por seção de 2026.`;
+      el('perfil-genero').innerHTML = por(pf.genero.map(([t, v]) => [t === 'FEMININO' ? 'Mulheres' : t === 'MASCULINO' ? 'Homens' : 'Não informado', v]));
+      const faixa = (a, b) => pf.idade.reduce((s, [f, v]) => { const i = parseInt(f, 10); return s + (i >= a && i <= b ? v : 0); }, 0);
+      el('perfil-idade').innerHTML = por([['16 a 24 anos', faixa(16, 24)], ['25 a 44 anos', faixa(25, 44)], ['45 a 59 anos', faixa(45, 59)], ['60 anos ou mais', faixa(60, 200)]]);
+      el('perfil-escolaridade').innerHTML = por(pf.escolaridade.map(([t, v]) => [t.charAt(0) + t.slice(1).toLowerCase(), v]));
+    }
+
+    function render2026() {
+      const CARGOS = [['Presidente · 2º turno', 'presidente2026t2'], ['Governador', 'governador2026'], ['Senador · 2 votos por eleitor', 'senador2026'], ['Deputado federal', 'federal2026'], ['Deputado estadual', 'estadual2026']];
+      el('res2026').innerHTML = CARGOS.map(([t, k]) => `<div class="proj-card"><h4><span>${t}</span> <span style="font-size:0.75rem; color:#94A3B8;">${N(ELEICOES[k].validos)} válidos</span></h4>
+        ${ELEICOES[k].cands.slice(0, 5).filter(c => c.votos / ELEICOES[k].validos > 0.01).map(c => linhaBarra(`<strong>${esc(acentua(c.nome))}</strong> (${esc(c.partido)})`, c.votos, (c.votos / ELEICOES[k].validos) * 100, 'var(--accent-blue)')).join('')}</div>`).join('');
+      el('kpi-aptos26').textContent = N(DADOS.meta.aptos2026);
+      el('kpi-aptos26-sub').textContent = `${S(DADOS.meta.aptos2026 - DADOS.meta.aptos2024)} em relação a 2024`;
     }
 
     // =========================================================
@@ -2119,7 +1637,7 @@
 
       // Se for o mapa, garante que o Leaflet recalcula o tamanho
       if (viewId === 'mapa' && map) {
-        setTimeout(() => { map.invalidateSize(); }, 150);
+        setTimeout(() => { map.invalidateSize(); if (!selectedPoloId) fitMapToMunicipality(); }, 150);
       }
     }
 
@@ -2151,7 +1669,6 @@
               </div>
               <div style="display:flex; align-items:center; gap:8px;">
                 <span style="color:var(--accent-blue); font-weight:700;">💬 ${d.chamados_whatsapp} chamados</span>
-                <button class="btn-action" style="padding:2px 8px; font-size:0.68rem;" onclick="switchMainView('mapa'); selectPolo('${d.polo_id}');">Ver no Mapa</button>
               </div>
             </div>
           </div>
@@ -2192,17 +1709,22 @@
       const totalKayro = 3627 + votosAntoninoParaKayro + novosKayro;
       const totalValidos = totalRymes + totalKayro;
 
-      const pctRymes = ((totalRymes / totalValidos) * 100).toFixed(1);
-      const pctKayro = ((totalKayro / totalValidos) * 100).toFixed(1);
+      const pctRymes = (totalRymes / totalValidos) * 100;
+      const pctKayro = (totalKayro / totalValidos) * 100;
 
       document.getElementById('sim-votos-rymes').innerText = totalRymes.toLocaleString('pt-BR');
-      document.getElementById('sim-pct-rymes').innerText = `${pctRymes}%`;
+      document.getElementById('sim-pct-rymes').innerText = PULSO.P(pctRymes);
 
       document.getElementById('sim-votos-kayro').innerText = totalKayro.toLocaleString('pt-BR');
-      document.getElementById('sim-pct-kayro').innerText = `${pctKayro}%`;
+      document.getElementById('sim-pct-kayro').innerText = PULSO.P(pctKayro);
 
       const veredicto = document.getElementById('sim-veredicto');
-      if (totalKayro > totalRymes) {
+      if (totalKayro === totalRymes) {
+        veredicto.style.background = 'rgba(148, 163, 184, 0.15)';
+        veredicto.style.borderColor = '#94A3B8';
+        veredicto.style.color = '#E2E8F0';
+        veredicto.innerHTML = '<strong>Empate</strong> neste cenário.';
+      } else if (totalKayro > totalRymes) {
         const dif = totalKayro - totalRymes;
         veredicto.style.background = 'rgba(37, 99, 235, 0.2)';
         veredicto.style.borderColor = '#2563EB';
@@ -2220,20 +1742,35 @@
     // =========================================================
     // INTELIGÊNCIA ARTIFICIAL: PERGUNTE AO PULSO
     // =========================================================
-    const AI_PRE_ANSWERS = {
-      'onde-kayro-ganhou': `<strong>Bastião de Kayro Cristóvão (PP):</strong> Kayro venceu no <strong>Povoado Penedinho</strong>, na <em>E. M. Prof. Uilson Ferreira Costa</em> (seções 29 a 34), obtendo <strong>790 votos (39,9%)</strong> contra 720 votos (36,4%) de Rymes e 470 de Antonino.<br><button class="btn-action" style="margin-top:6px; font-size:0.75rem;" onclick="switchMainView('mapa'); selectPolo('penedinho');">🔍 Focar Penedinho no Mapa</button>`,
-      'votos-peba': `<strong>Raio-X Pontal do Peba:</strong> O maior polo costeiro e turístico votou na <em>EMEB Dep. João Beltrão Siqueira</em> (8 seções: 21 a 28). Rymes (MDB) venceu com <strong>1.210 votos (46,2%)</strong>, Kayro (PP) obteve <strong>810 (30,9%)</strong> e Antonino (PSB) <strong>600 (22,9%)</strong>. Everton Vasconcelos foi o vereador mais votado (184 votos).<br><button class="btn-action" style="margin-top:6px; font-size:0.75rem;" onclick="switchMainView('mapa'); selectPolo('peba');">🏖️ Focar Pontal do Peba no Mapa</button>`,
-      'demandas-populares': `<strong>Demandas Mais Urgentes da População (WhatsApp PULSO):</strong><br>1º <strong>Penedinho:</strong> Médico residente 24h na UBS e recuperação da estrada da ribeira (67 chamados).<br>2º <strong>Centro:</strong> Regularização do abastecimento de água da Casal e reforma do Mercado Público (61 chamados).<br>3º <strong>Brasília:</strong> Drenagem pluvial contra alagamentos e creche integral (58 chamados).<br>4º <strong>Peba:</strong> Câmara frigorífica para os pescadores da Z-14 e orla (42 chamados).<br><button class="btn-action" style="margin-top:6px; font-size:0.75rem;" onclick="switchMainView('demandas');">📱 Abrir Central de Demandas</button>`,
-      'proj-2026': `<strong>Projeção PULSO 2026 para Piaçabuçu:</strong><br>• <strong>Senador:</strong> Renan Filho lidera projeção com <strong>54,2% (6.400 votos)</strong> puxado pelo legado da infraestrutura e apoio de Rymes.<br>• <strong>Deputado Federal:</strong> Disputa renhida entre Rafael Brito (MDB, ~39,7%) e o indicado do PP/Arthur Lira (~35,3%).<br>• <strong>Deputado Estadual:</strong> Grupo governista de Rymes projeta ~41,8% dos votos nominais.<br><button class="btn-action" style="margin-top:6px; font-size:0.75rem;" onclick="switchMainView('proj2026');">🚀 Ver Detalhes de 2026</button>`,
-      'top-vereadores': `<strong>Top 3 Vereadores Mais Votados de Piaçabuçu:</strong><br>1º <strong>Viviane Santos (PP)</strong> — 471 votos (3,96%)<br>2º <strong>Everton Vasconcelos (Solidariedade)</strong> — 466 votos (3,92%)<br>3º <strong>Wisney Luiz Ramos (PSD)</strong> — 464 votos (3,90%)<br>A Câmara de 11 vagas ficou fragmentada entre PP, MDB, Solidariedade e PSD.`,
-      'suplementar-virada': `<strong>Matemática da Eleição Suplementar:</strong> A diferença de Rymes sobre Kayro foi de <strong>1.383 votos</strong>. Antonino teve <strong>3.143 votos</strong> e <strong>2.206 eleitores faltaram</strong>. Para virar, Kayro precisa atrair pelo menos <strong>72,5% dos eleitores de Antonino</strong> ou resgatar 700 abstenções em Penedinho e Brasília.<br><button class="btn-action" style="margin-top:6px; font-size:0.75rem;" onclick="switchMainView('simulador');">⚖️ Abrir Simulador</button>`,
-      'secoes-titara': `<strong>E. E. Correia Titara (Centro):</strong> É o maior colégio de Piaçabuçu, abrigando <strong>11 seções (1 a 11)</strong> e <strong>3.600 eleitores aptos</strong>. Rymes venceu com 1.480 votos (41,1%) contra 1.180 de Kayro.<br><button class="btn-action" style="margin-top:6px; font-size:0.75rem;" onclick="switchMainView('mapa'); selectPolo('centro');">🏛️ Focar Centro no Mapa</button>`
+    const forte = (l, k) => [...l].sort((a, b) => b.pct[k] - a.pct[k])[0];
+    const placarTxt = (x) => `Rymes <strong>${N(x.rymes)}</strong> (${P(x.pct.rymes)}), Kayro <strong>${N(x.kayro)}</strong> (${P(x.pct.kayro)}) e Antonino <strong>${N(x.antonino)}</strong> (${P(x.pct.antonino)})`;
+    const botao = (acao, t) => `<br><button class="btn-action" style="margin-top:6px; font-size:0.75rem;" onclick="${acao}">${t}</button>`;
+    const doisLados = CIDADE.rymes - CIDADE.kayro;
+    // Sem abstenção: parte dos votos de Antonino que Kayro precisa para empatar
+    const viradaPct = ((doisLados + CIDADE.antonino) / (2 * CIDADE.antonino)) * 100;
+    const viradaTxt = `sem mexer na abstenção, Kayro precisa de mais de <strong>${P(viradaPct)}</strong> dos ${N(CIDADE.antonino)} votos de Antonino. Se eles se dividirem ao meio, precisa tirar mais de <strong>${N(doisLados)}</strong> votos de vantagem entre os ${N(CIDADE.abstencao)} que faltaram.`;
+
+    const RESPOSTAS = {
+      'onde-kayro-ganhou': () => {
+        const g = SECOES.filter(s => s.lider === 'kayro'), e = SECOES.filter(s => s.lider === 'empate'), m = forte(POLOS, 'kayro');
+        return `<strong>Kayro (PP) não venceu em nenhuma das 6 escolas.</strong> Por seção, foi o mais votado em ${g.map(s => `<strong>${s.secao}</strong> (${esc(s.escola)}, ${s.kayro} a ${s.rymes} de Rymes)`).join(', ')}` +
+          (e.length ? ` e houve empate na ${e.map(s => `<strong>${s.secao}</strong> (${esc(s.vencedor.replace('Empate ', ''))})`).join(', ')}` : '') +
+          `. A escola em que teve a maior fatia foi a <strong>${esc(m.nome)}</strong>, com ${P(m.pct.kayro)}.` + (g[0] ? botao(`switchMainView('mapa'); selectSection(${g[0].secao});`, `🔍 Abrir a seção ${g[0].secao}`) : '');
+      },
+      'votos-peba': () => { const p = POLOS.find(x => x.bairro !== 'Centro');
+        return `<strong>Pontal do Peba, escola ${esc(p.nome)}</strong> (${p.secoes.length} seções, ${p.secoes[0]} a ${p.secoes[p.secoes.length - 1]}): ${placarTxt(p)}. Vereador mais votado: ${esc(p.vereadores_locais[0].nome)} (${p.vereadores_locais[0].votos} votos).` + botao(`switchMainView('mapa'); selectPolo('${p.id}');`, '🏖️ Ver no mapa'); },
+      'proj-2026': () => `<strong>Mais votados em Piaçabuçu em 2026:</strong><br>` + [['Presidente (2º turno)', 'presidente2026t2'], ['Governador', 'governador2026'], ['Senador', 'senador2026'], ['Deputado federal', 'federal2026'], ['Deputado estadual', 'estadual2026']]
+        .map(([t, k]) => { const c = ELEICOES[k].cands[0]; return `• <strong>${t}:</strong> ${esc(acentua(c.nome))} (${esc(c.partido)}), ${N(c.votos)} votos`; }).join('<br>') + botao(`switchMainView('proj2026');`, '🗳️ Ver a eleição de 2026'),
+      'top-vereadores': () => `<strong>Vereadores mais votados em 2024:</strong><br>` + VEREADORES.slice(0, 3).map((v, i) => `${i + 1}º <strong>${esc(v.nome)}</strong> (${esc(v.partido)}), ${N(v.votos)} votos, mais forte na ${esc(v.escola_forte)}`).join('<br>'),
+      'suplementar-virada': () => `<strong>A conta da eleição suplementar:</strong> ${viradaTxt}` + botao(`switchMainView('simulador');`, '⚖️ Abrir o simulador'),
+      'secoes-titara': () => { const p = POLOS[0];
+        return `<strong>${esc(p.nome)} (${esc(p.bairro)})</strong> é o maior local de votação: <strong>${p.secoes.length} seções</strong> (${p.secoes[0]} a ${p.secoes[p.secoes.length - 1]}) e <strong>${N(p.eleitores)} eleitores</strong> em 2024. ${placarTxt(p)}.` + botao(`switchMainView('mapa'); selectPolo('${p.id}');`, '🏫 Ver no mapa'); }
     };
 
     function askPulso(key) {
       const respBox = document.getElementById('query-response-box');
       respBox.style.display = 'block';
-      respBox.innerHTML = AI_PRE_ANSWERS[key] || 'Processando consulta eleitoral...';
+      respBox.innerHTML = RESPOSTAS[key]();
       respBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
@@ -2243,22 +1780,35 @@
       respBox.style.display = 'block';
 
       // Detecta menção a seções numéricas: "secao 23", "seção 5", etc.
-      const matchSecao = q.match(/se[cç][aã]o\s*(\d+)/i) || q.match(/urna\s*(\d+)/i) || q.match(/^(\d{1,2})$/);
+      const matchSecao = q.match(/se[cç][aã]o\s*(\d+)/i) || q.match(/urna\s*(\d+)/i) || q.match(/^(\d{1,3})$/);
       if (matchSecao) {
         const sNum = parseInt(matchSecao[1]);
-        if (sNum >= 1 && sNum <= 44) {
+        const s = SECOES.find(x => x.secao === sNum);
+        if (s) {
           switchMainView('mapa');
           selectSection(sNum);
-          respBox.innerHTML = `<strong>Localizada a Seção ${sNum}:</strong> Carregada no mapa e no painel lateral. Ela funciona no polo correspondente. Votos nominais e presença detalhados acima.`;
-          return;
+          respBox.innerHTML = `<strong>Seção ${sNum} (${esc(s.escola)}):</strong> ${placarTxt(s)}. ${presenca(s)}.`;
+        } else {
+          respBox.innerHTML = `Não existe a seção ${sNum} em Piaçabuçu. As seções vão de ${SECOES[0].secao} a ${SECOES[SECOES.length - 1].secao}.`;
         }
+        return;
+      }
+      const semAcento = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const escola = POLOS.find(p => semAcento(p.nome).split(' ').some(w => w.length > 5 && semAcento(q).split(/[^a-z]+/).includes(w)));
+      if (escola) {
+        switchMainView('mapa');
+        selectPolo(escola.id);
+        respBox.innerHTML = `<strong>${esc(escola.nome)} (${esc(escola.bairro)}):</strong> ${placarTxt(escola)}. ${presenca(escola)}.`;
+        return;
+      }
+      if (/penedinho|potengy|retiro|pixaim|bras[ií]lia|povoado/.test(q)) {
+        respBox.innerHTML = 'O TSE não separa votos por povoado, só por escola e por seção. Das 6 escolas, 5 ficam no Centro e 1 no Pontal do Peba. Pergunte pelo nome da escola ou pelo número da seção.';
+        return;
       }
 
-      if (q.includes('demanda') || q.includes('whatsapp') || q.includes('problema') || q.includes('reclam')) {
-        askPulso('demandas-populares');
-      } else if (q.includes('kayro') || q.includes('penedinho') || q.includes('ganhou') || q.includes('venceu')) {
+      if (q.includes('kayro') || q.includes('ganhou') || q.includes('venceu')) {
         askPulso('onde-kayro-ganhou');
-      } else if (q.includes('peba') || q.includes('praia') || q.includes('beltrão')) {
+      } else if (q.includes('peba') || q.includes('praia')) {
         askPulso('votos-peba');
       } else if (q.includes('2026') || q.includes('federal') || q.includes('senador') || q.includes('lira') || q.includes('renan')) {
         askPulso('proj-2026');
@@ -2266,10 +1816,10 @@
         askPulso('top-vereadores');
       } else if (q.includes('suplementar') || q.includes('virada') || q.includes('julgamento') || q.includes('tre') || q.includes('tse')) {
         askPulso('suplementar-virada');
-      } else if (q.includes('titara') || q.includes('centro') || q.includes('sede')) {
+      } else if (q.includes('maior escola') || q.includes('centro') || q.includes('sede')) {
         askPulso('secoes-titara');
       } else {
-        respBox.innerHTML = `<strong>Análise PULSO:</strong> Em Piaçabuçu (13ª ZE), o eleitorado de 14.386 pessoas é distribuído em 6 escolas (44 seções). Você pode navegar pelo mapa interativo, consultar as demandas populares do WhatsApp, conferir o perfil demográfico ou testar as projeções de 2026 nos menus de navegação acima.`;
+        respBox.innerHTML = 'Não tenho resposta pronta para isso. Tente uma escola, o número de uma seção (128 a 171), vereadores, Kayro, Peba, 2026 ou suplementar.';
       }
     }
 
@@ -2280,12 +1830,12 @@
       const tbody = document.getElementById('tbody-vereadores');
       tbody.innerHTML = list.map(v => `
         <tr>
-          <td><strong>${v.nome}</strong></td>
+          <td><strong>${esc(v.nome)}</strong></td>
           <td style="color:var(--accent-blue); font-weight:700;">${v.num}</td>
           <td><span style="background:rgba(255,255,255,0.06); padding:2px 8px; border-radius:4px;">${v.partido}</span></td>
           <td><strong>${v.votos}</strong></td>
-          <td>${v.pct}</td>
-          <td style="color:var(--text-dim);">${v.polo_forte || 'Geral'}</td>
+          <td>${P(v.pct)}</td>
+          <td style="color:var(--text-dim);">${esc(v.escola_forte)} (${N(v.forte_votos)} votos, ${P(v.forte_pct)})</td>
           <td><span class="tag-eleito">★ Eleito</span></td>
         </tr>
       `).join('');
@@ -2310,7 +1860,7 @@
       SECOES.forEach(s => {
         const opt = document.createElement('option');
         opt.value = s.secao;
-        opt.textContent = `Seção ${String(s.secao).padStart(2, '0')} — ${s.escola}`;
+        opt.textContent = `Seção ${s.secao} · ${s.escola}`;
         dropdown.appendChild(opt);
 
         const btn = document.createElement('button');
@@ -2331,6 +1881,9 @@
       renderVereadores(VEREADORES);
       renderDemandasCards(DEMANDAS);
       resetToMunicipality();
+      renderPerfil();
+      render2026();
+      el('sim-virada').innerHTML = viradaTxt;
       runSimulation();
     });
   </script>
