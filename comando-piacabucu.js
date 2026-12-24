@@ -47,6 +47,11 @@
     "linear-gradient(145deg, #1F3229, #0E1915)"
   ];
 
+  // Votos, eleitores e abstenção: sempre do TSE, por escola (piacabucu-data.js).
+  // O cofre guarda só a rede de pessoas e os povoados.
+  const TSE = PIACABUCU_MASTER;
+  const ESCOLAS = TSE.polos;
+
   let DATA = null;
   let EDITS = loadEdits();
   let currentView = "comando";
@@ -58,9 +63,11 @@
   let map = null;
   let geojsonData = null;
   let geojsonLayer = null;
+  let limiteLayer = null;
   let markersLayer = null;
   let mapLayerMode = "rede";
-  let selectedPoloId = null;
+  let selTerr = null;   // território (rede)
+  let selEscola = null; // escola (TSE)
 
   // WhatsApp state
   let waPendingExtract = null;
@@ -284,50 +291,28 @@
     return { daysToUrna, daysToConv, daysToConvEnd, ruaDays, nowPct };
   }
 
+  const TERRITORIOS = [
+    { id: "sede", nome: "Sede & Brasília", poligonos: ["centro", "brasilia"], pos: [-10.3968, -36.4457] },
+    { id: "peba", nome: "Pontal do Peba", poligonos: ["peba"], pos: [-10.363, -36.3348] },
+    { id: "penedinho", nome: "Penedinho & Marituba", poligonos: ["penedinho"], pos: [-10.3608, -36.4684] },
+    { id: "potengy", nome: "Potengy, Bonito & Céu", poligonos: ["potengy"], pos: [-10.4385, -36.3893] },
+    { id: "retiro", nome: "Retiro, Paciência & Lagoa", poligonos: ["retiro"], pos: [-10.343, -36.3852] }
+  ];
+  const terrDoPoligono = (id) => TERRITORIOS.find((u) => u.poligonos.includes(id));
+
+  // Só conta pessoas. O TSE não informa eleitores por povoado, então não há taxa por mil.
   function computeCoverage(rede) {
-    const povToUnit = {};
-    DATA.povoados.forEach((pv) => { povToUnit[pv.nome] = pv.unidade; });
-
-    const units = {
-      sede: { id: "sede", nome: "Sede & Brasília", eleitores: 0, liderancas: 0, votosBase: 0, poloMain: "centro", povoados: [] },
-      peba: { id: "peba", nome: "Pontal do Peba", eleitores: 0, liderancas: 0, votosBase: 0, poloMain: "peba", povoados: [] },
-      penedinho: { id: "penedinho", nome: "Penedinho & Marituba", eleitores: 0, liderancas: 0, votosBase: 0, poloMain: "penedinho", povoados: [] },
-      potengy: { id: "potengy", nome: "Potengy, Bonito & Céu", eleitores: 0, liderancas: 0, votosBase: 0, poloMain: "potengy", povoados: [] },
-      retiro: { id: "retiro", nome: "Retiro, Paciência & Lagoa", eleitores: 0, liderancas: 0, votosBase: 0, poloMain: "retiro", povoados: [] }
-    };
-
-    DATA.polos.forEach((p) => {
-      if (units[p.unidade]) {
-        units[p.unidade].eleitores += p.eleitores;
-        units[p.unidade].votosBase += p.rymes;
-      }
+    const ativos = rede.filter((p) => p.etapa !== "inativo" && p.etapa !== "adversario");
+    const units = TERRITORIOS.map((u) => {
+      const povoados = DATA.povoados.filter((pv) => pv.unidade === u.id)
+        .map((pv) => ({ ...pv, liderancas: ativos.filter((p) => p.povoado === pv.nome).length }));
+      return { ...u, povoados, liderancas: povoados.reduce((a, pv) => a + pv.liderancas, 0) };
     });
-
-    DATA.povoados.forEach((pv) => {
-      if (units[pv.unidade]) units[pv.unidade].povoados.push(pv);
-    });
-
-    rede.forEach((p) => {
-      if (p.etapa === "inativo" || p.etapa === "adversario") return;
-      const u = povToUnit[p.povoado];
-      if (u && units[u]) units[u].liderancas += 1;
-    });
-
-    return Object.values(units).map((u) => {
-      const rate = u.eleitores ? (u.liderancas / (u.eleitores / 1000)) : 0;
-      let level = "ok";
-      let color = "var(--mangue)";
-      let hex = "#52B68D";
-      if (rate < 6) {
-        level = "critico";
-        color = "var(--barro)";
-        hex = "#E58462";
-      } else if (rate < 12) {
-        level = "atencao";
-        color = "var(--ouro)";
-        hex = "#D8B46A";
-      }
-      return { ...u, rate, level, color, hex };
+    const media = units.reduce((a, u) => a + u.liderancas, 0) / units.length;
+    return units.map((u) => {
+      if (u.liderancas < media / 2) return { ...u, media, color: "var(--barro)", hex: "#E58462" };
+      if (u.liderancas < media) return { ...u, media, color: "var(--ouro)", hex: "#D8B46A" };
+      return { ...u, media, color: "var(--mangue)", hex: "#52B68D" };
     });
   }
 
@@ -352,7 +337,7 @@
 
     if (viewId === "comando") renderComando();
     if (viewId === "territorio") {
-      renderTerritorio(opts.poloId);
+      renderTerritorio(opts.terr);
     }
     if (viewId === "album") {
       populateAlbumFilters();
@@ -463,8 +448,10 @@
 
     // Prioridades
     const alvosLivres = countBy((p) => p.etapa === "alvo");
-    const cov = computeCoverage(rede).sort((a, b) => a.rate - b.rate);
+    const cov = computeCoverage(rede).sort((a, b) => a.liderancas - b.liderancas);
     const worstCov = cov[0];
+    const semLider = worstCov.povoados.filter((pv) => !pv.liderancas).map((pv) => pv.nome);
+    const apertada = ESCOLAS.slice().sort((a, b) => (a.pct.rymes - a.pct.kayro) - (b.pct.rymes - b.pct.kayro))[0];
 
     const prios = [
       {
@@ -483,10 +470,10 @@
       },
       {
         n: "3",
-        title: `Reforçar cobertura em ${worstCov.nome} (${worstCov.rate.toFixed(1)} lid./mil)`,
-        desc: "Penedinho foi o único polo onde Kayro venceu em 2024 (39,9%); Céu, Marituba e Lagoa Redonda têm cobertura mínima.",
+        title: `Reforçar a rede em ${worstCov.nome} (${worstCov.liderancas} lideranças)`,
+        desc: `É o território com menos gente da rede${semLider.length ? `; sem ninguém em ${semLider.join(", ")}` : ""}. Na urna, a escola mais apertada de 2024 foi a ${apertada.nome}: base ${fmt(apertada.rymes)} a ${fmt(apertada.kayro)} de Kayro.`,
         cta: "Ver no mapa",
-        action: () => switchView("territorio", { poloId: "penedinho" })
+        action: () => switchView("territorio", { terr: worstCov.id })
       },
       {
         n: "4",
@@ -510,17 +497,17 @@
     });
 
     // Coverage bars
-    const maxRate = Math.max(18, ...cov.map((c) => c.rate));
+    const maxLid = Math.max(1, ...cov.map((c) => c.liderancas));
     const covEl = $("#cov-list");
     covEl.innerHTML = cov.map((c) => `
-      <button class="cov-row" data-polo="${c.poloMain}" style="width:100%; text-align:left; cursor:pointer;">
+      <button class="cov-row" data-terr="${c.id}" style="width:100%; text-align:left; cursor:pointer;">
         <span>${esc(c.nome)}</span>
-        <span class="bar"><i style="width:${Math.min(100, (c.rate / maxRate) * 100).toFixed(1)}%; background:${c.color}"></i></span>
-        <b>${c.liderancas} lid.<small>${c.rate.toFixed(1)} / mil eleit.</small></b>
+        <span class="bar"><i style="width:${Math.min(100, (c.liderancas / maxLid) * 100).toFixed(1)}%; background:${c.color}"></i></span>
+        <b>${c.liderancas} lid.<small>${c.povoados.length} ${c.povoados.length === 1 ? "localidade" : "localidades"}</small></b>
       </button>
     `).join("");
     $$(".cov-row", covEl).forEach((btn) => {
-      btn.addEventListener("click", () => switchView("territorio", { poloId: btn.dataset.polo }));
+      btn.addEventListener("click", () => switchView("territorio", { terr: btn.dataset.terr }));
     });
 
     const semPov = rede.filter((p) => !p.povoado && p.etapa !== "inativo").length;
@@ -528,16 +515,47 @@
   }
 
   // ---------- View 2: Território & urnas ----------
-  function renderTerritorio(focusPoloId) {
-    if (focusPoloId) selectedPoloId = focusPoloId;
+  function renderTerritorio(terr) {
+    if (terr) { selTerr = terr; selEscola = null; mapLayerMode = "rede"; }
     if (!map) {
       initMap();
     } else {
-      setTimeout(() => map.invalidateSize(), 120);
+      setTimeout(() => { map.invalidateSize(); enquadrar(); }, 120);
       updateMapStyles();
     }
+    marcarCamada();
     renderInspector();
     renderSim();
+  }
+
+  function marcarCamada() {
+    $$(".map-ctl button[data-layer]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.layer === mapLayerMode)));
+  }
+
+  // Rede: município inteiro. Voto e abstenção: a escola escolhida ou as do Centro.
+  function enquadrar() {
+    if (!map) return;
+    const pad = { paddingTopLeft: [40, 64], paddingBottomRight: [40, $("#map-legend").offsetHeight + 36], animate: false };
+    if (mapLayerMode === "rede") {
+      if (geojsonLayer) map.fitBounds(geojsonLayer.getBounds(), pad);
+      return;
+    }
+    const alvo = ESCOLAS.find((e) => e.id === selEscola);
+    if (alvo && alvo.bairro !== "Centro") { map.setView(alvo.coords, 15, { animate: false }); return; }
+    map.fitBounds(L.latLngBounds(ESCOLAS.filter((e) => e.bairro === "Centro").map((e) => e.coords)), { ...pad, maxZoom: 17 });
+  }
+
+  function escolher(tipo, id) {
+    if (tipo === "terr") { selTerr = selTerr === id ? null : id; selEscola = null; }
+    if (tipo === "escola") {
+      selEscola = selEscola === id ? null : id;
+      selTerr = null;
+      if (mapLayerMode === "rede") { mapLayerMode = "voto"; marcarCamada(); }
+    }
+    if (tipo === "cidade") { selTerr = null; selEscola = null; }
+    updateMapStyles();
+    enquadrar();
+    renderInspector();
   }
 
   function initMap() {
@@ -551,8 +569,8 @@
     });
     L.control.zoom({ position: "topright" }).addTo(map);
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
-      maxZoom: 16,
-      subdomains: ["server", "services"]
+      maxNativeZoom: 16,
+      maxZoom: 18
     }).addTo(map);
 
     markersLayer = L.layerGroup().addTo(map);
@@ -562,7 +580,7 @@
       .then((gj) => {
         geojsonData = gj;
         drawGeoAndMarkers();
-        if (geojsonLayer) map.fitBounds(geojsonLayer.getBounds(), { padding: [22, 22] });
+        enquadrar();
       })
       .catch(() => {
         drawGeoAndMarkers();
@@ -571,233 +589,199 @@
     $$(".map-ctl button[data-layer]").forEach((btn) => {
       btn.addEventListener("click", () => {
         mapLayerMode = btn.dataset.layer;
-        $$(".map-ctl button[data-layer]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        if (mapLayerMode === "rede") selEscola = null; else selTerr = null;
+        marcarCamada();
         updateMapStyles();
-      });
-    });
-  }
-
-  function getPoloColor(polo) {
-    const cov = computeCoverage(getRede());
-    const unit = cov.find((c) => c.id === polo.unidade);
-    if (mapLayerMode === "rede") {
-      return unit ? unit.hex : "#D8B46A";
-    }
-    if (mapLayerMode === "voto") {
-      return polo.kayro > polo.rymes ? "#5B8DEF" : "#52B68D";
-    }
-    const abstPct = (polo.abst / polo.eleitores) * 100;
-    if (abstPct >= 16.5) return "#E58462";
-    if (abstPct >= 15.0) return "#D8B46A";
-    return "#6FA8DC";
-  }
-
-  function drawGeoAndMarkers() {
-    if (!map) return;
-    if (geojsonLayer) map.removeLayer(geojsonLayer);
-
-    if (geojsonData) {
-      geojsonLayer = L.geoJSON(geojsonData, {
-        style: (feat) => {
-          const polo = DATA.polos.find((p) => p.id === feat.properties.id) || DATA.polos[0];
-          const sel = selectedPoloId === polo.id;
-          const col = getPoloColor(polo);
-          return {
-            color: sel ? "#F3EFE6" : col,
-            weight: sel ? 2.5 : 1.5,
-            opacity: sel ? 1 : 0.85,
-            fillColor: col,
-            fillOpacity: sel ? 0.45 : 0.24
-          };
-        },
-        onEachFeature: (feat, layer) => {
-          layer.on({
-            click: () => {
-              selectedPoloId = selectedPoloId === feat.properties.id ? null : feat.properties.id;
-              updateMapStyles();
-              renderInspector();
-            }
-          });
-        }
-      }).addTo(map);
-    }
-    renderMapChips();
-    renderMapLegend();
-  }
-
-  function renderMapChips() {
-    if (!markersLayer) return;
-    markersLayer.clearLayers();
-    const cov = computeCoverage(getRede());
-
-    const coordsMap = {};
-    if (geojsonData) {
-      geojsonData.features.forEach((f) => {
-        if (f.properties && f.properties.coords) {
-          // GeoJSON coords are [lng, lat]
-          coordsMap[f.properties.id] = [f.properties.coords[1], f.properties.coords[0]];
-        }
-      });
-    }
-
-    const FALLBACK = {
-      centro: [-10.3968, -36.4457],
-      brasilia: [-10.395, -36.41],
-      peba: [-10.363, -36.3348],
-      penedinho: [-10.3608, -36.4684],
-      potengy: [-10.4385, -36.3893],
-      retiro: [-10.343, -36.3852]
-    };
-
-    DATA.polos.forEach((polo) => {
-      const unit = cov.find((c) => c.id === polo.unidade);
-      const validos = polo.rymes + polo.kayro + polo.antonino;
-      let sub = "";
-      if (mapLayerMode === "rede") {
-        sub = unit ? `${unit.liderancas} lid. · ${unit.rate.toFixed(1)}/mil` : "";
-      } else if (mapLayerMode === "voto") {
-        const win = polo.kayro > polo.rymes ? `Kayro ${((polo.kayro / validos) * 100).toFixed(1)}%` : `Base ${((polo.rymes / validos) * 100).toFixed(1)}%`;
-        sub = `${win} · ${polo.nSecoes} seç.`;
-      } else {
-        sub = `${polo.abst} falt. (${((polo.abst / polo.eleitores) * 100).toFixed(1)}%)`;
-      }
-
-      const sel = selectedPoloId === polo.id;
-      const icon = L.divIcon({
-        className: "polo-label",
-        html: `<div class="polo-chip ${sel ? "sel" : ""}"><b>${esc(polo.nome)}</b><span>${esc(sub)}</span></div>`,
-        iconSize: [0, 0],
-        iconAnchor: [0, 0]
-      });
-
-      const m = L.marker(coordsMap[polo.id] || FALLBACK[polo.id], { icon }).addTo(markersLayer);
-      m.on("click", () => {
-        selectedPoloId = selectedPoloId === polo.id ? null : polo.id;
-        updateMapStyles();
+        enquadrar();
         renderInspector();
       });
     });
   }
 
+  const CORES_VOTO = { rymes: "#52B68D", kayro: "#5B8DEF", antonino: "#D8B46A", empate: "#8A97A8" };
+  const ROTULO_VOTO = { rymes: "Base", kayro: "Kayro", antonino: "Antonino", empate: "Empate" };
+  const pctAbst = (e) => (e.abstencao / e.eleitores) * 100;
+  const br1 = (n) => n.toFixed(1).replace(".", ",") + "%";
+
+  function corEscola(e) {
+    if (mapLayerMode === "voto") return CORES_VOTO[e.lider];
+    const a = pctAbst(e);
+    return a >= 16.5 ? "#E58462" : a >= 15 ? "#D8B46A" : "#6FA8DC";
+  }
+
+  function estiloPoligono(feat, cov) {
+    const u = terrDoPoligono(feat.properties.id);
+    const col = (cov.find((c) => u && c.id === u.id) || {}).hex || "#8A97A8";
+    const sel = u && selTerr === u.id;
+    return { color: sel ? "#F3EFE6" : col, weight: sel ? 2.5 : 1.5, opacity: sel ? 1 : 0.85, fillColor: col, fillOpacity: sel ? 0.45 : 0.24 };
+  }
+
+  function drawGeoAndMarkers() {
+    if (!map) return;
+    if (geojsonLayer) map.removeLayer(geojsonLayer);
+    geojsonLayer = null;
+    if (!limiteLayer) {
+      limiteLayer = L.geoJSON(TSE.D.geo, { interactive: false, style: { color: "#E9DFC9", weight: 1, opacity: 0.35, fill: false } }).addTo(map);
+    }
+    if (geojsonData) {
+      const cov = computeCoverage(getRede());
+      geojsonLayer = L.geoJSON(geojsonData, {
+        style: (feat) => estiloPoligono(feat, cov),
+        onEachFeature: (feat, layer) => layer.on("click", () => {
+          const u = terrDoPoligono(feat.properties.id);
+          if (u) escolher("terr", u.id);
+        })
+      });
+    }
+    updateMapStyles();
+  }
+
+  function renderMarkers(cov) {
+    if (!markersLayer) return;
+    markersLayer.clearLayers();
+
+    if (mapLayerMode === "rede") {
+      cov.forEach((u) => {
+        const icon = L.divIcon({
+          className: "polo-label",
+          html: `<div class="polo-chip ${selTerr === u.id ? "sel" : ""}"><b>${esc(u.nome)}</b><span>${u.liderancas} lideranças</span></div>`,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0]
+        });
+        L.marker(u.pos, { icon }).on("click", () => escolher("terr", u.id)).addTo(markersLayer);
+      });
+      return;
+    }
+
+    ESCOLAS.forEach((e) => {
+      const sel = selEscola === e.id;
+      const linha = mapLayerMode === "voto"
+        ? `${ROTULO_VOTO[e.lider]} ${br1(e.liderPct)} · ${e.secoes.length} seções`
+        : `${fmt(e.abstencao)} faltaram (${br1(pctAbst(e))})`;
+      L.circleMarker(e.coords, {
+        radius: 9 + Math.sqrt(e.eleitores) / 7,
+        color: sel ? "#F3EFE6" : "#050E18",
+        weight: sel ? 3 : 2,
+        fillColor: corEscola(e),
+        fillOpacity: 0.92
+      })
+        .bindTooltip(`<b>${esc(e.nome)}</b><br>${esc(linha)}`, { direction: "top" })
+        .on("click", () => escolher("escola", e.id))
+        .addTo(markersLayer);
+    });
+  }
+
   function renderMapLegend() {
+    const item = (cor, txt) => `<span><i style="background:${cor}"></i>${txt}</span>`;
     const leg = $("#map-legend");
     if (mapLayerMode === "rede") {
-      leg.innerHTML = `
-        <span><i style="background:#52B68D"></i>Cobertura alta (≥ 12/mil)</span>
-        <span><i style="background:#D8B46A"></i>Atenção (6–12/mil)</span>
-        <span><i style="background:#E58462"></i>Lacuna (&lt; 6/mil)</span>
-      `;
+      leg.innerHTML = item("#52B68D", "Acima da média da rede") + item("#D8B46A", "Abaixo da média") +
+        item("#E58462", "Menos da metade") + "<span>Áreas ilustrativas</span>";
     } else if (mapLayerMode === "voto") {
-      leg.innerHTML = `
-        <span><i style="background:#52B68D"></i>Maioria da base (2024)</span>
-        <span><i style="background:#5B8DEF"></i>Maioria Kayro (PP · 2024)</span>
-      `;
+      const lideres = [...new Set(ESCOLAS.map((e) => e.lider))];
+      leg.innerHTML = lideres.map((k) => item(CORES_VOTO[k], `${ROTULO_VOTO[k]} na frente em ${ESCOLAS.filter((e) => e.lider === k).length} de ${ESCOLAS.length} escolas`)).join("") +
+        "<span>Tamanho = eleitores</span>";
     } else {
-      leg.innerHTML = `
-        <span><i style="background:#E58462"></i>Abstenção ≥ 16,5%</span>
-        <span><i style="background:#D8B46A"></i>Abstenção 15–16,5%</span>
-        <span><i style="background:#6FA8DC"></i>Abstenção &lt; 15%</span>
-      `;
+      leg.innerHTML = item("#E58462", "Abstenção ≥ 16,5%") + item("#D8B46A", "15 a 16,5%") + item("#6FA8DC", "Menos de 15%");
     }
   }
 
   function updateMapStyles() {
     if (!map) return;
+    const cov = computeCoverage(getRede());
     if (geojsonLayer) {
-      geojsonLayer.setStyle((feat) => {
-        const polo = DATA.polos.find((p) => p.id === feat.properties.id) || DATA.polos[0];
-        const sel = selectedPoloId === polo.id;
-        const col = getPoloColor(polo);
-        return {
-          color: sel ? "#F3EFE6" : col,
-          weight: sel ? 2.5 : 1.5,
-          opacity: sel ? 1 : 0.85,
-          fillColor: col,
-          fillOpacity: sel ? 0.45 : 0.24
-        };
-      });
+      geojsonLayer.setStyle((feat) => estiloPoligono(feat, cov));
+      if (mapLayerMode === "rede") geojsonLayer.addTo(map); else map.removeLayer(geojsonLayer);
     }
-    renderMapChips();
+    renderMarkers(cov);
     renderMapLegend();
+  }
+
+  // Barras de voto de uma escola ou da cidade (mesma forma nos dois)
+  function barrasVoto(v) {
+    return [["Base 2024 (Rymes)", "rymes", "--base"], ["Kayro (PP)", "kayro", "--kayro"], ["Antonino (PSB)", "antonino", "--antonino"]].map(([nome, k, cor]) => `
+      <div class="vbar">
+        <div class="vbar-top"><span>${nome}</span><b>${fmt(v[k])} (${br1(v.pct[k])})</b></div>
+        <div class="vbar-track"><i style="width:${v.pct[k]}%; background:var(${cor})"></i></div>
+      </div>`).join("");
   }
 
   function renderInspector() {
     const el = $("#insp");
     const rede = getRede();
-    const polo = selectedPoloId ? DATA.polos.find((p) => p.id === selectedPoloId) : null;
+    const escola = ESCOLAS.find((e) => e.id === selEscola);
+    const terr = selTerr && computeCoverage(rede).find((u) => u.id === selTerr);
+    const topo = (cap) => `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px">
+        <span class="cap">${cap}</span>
+        <button class="btn btn-ghost btn-sm" id="insp-all">Ver município todo</button>
+      </div>`;
 
-    if (!polo) {
-      const b = DATA.base2024;
+    if (escola) {
+      const s = escola.secoes;
+      el.innerHTML = `
+        ${topo(`Seções ${s[0]} a ${s[s.length - 1]} (${s.length})`)}
+        <h4>${esc(escola.nome)}</h4>
+        <div class="sub">${esc(escola.endereco)}</div>
+        <div class="insp-stats">
+          <div><b>${fmt(escola.eleitores)}</b><span>Eleitores em 2024</span></div>
+          <div><b>${fmt(escola.abstencao)}</b><span>Faltaram (${br1(pctAbst(escola))})</span></div>
+          <div><b>${fmt(escola.rymes - escola.kayro)}</b><span>Base menos Kayro</span></div>
+        </div>
+        <div class="cap" style="margin-bottom:8px">Prefeito 2024 nesta escola</div>
+        ${barrasVoto(escola)}
+        <p class="note" style="margin-top:16px">Fonte: TSE. O TSE não informa de qual povoado é cada eleitor.</p>
+      `;
+    } else if (terr) {
+      const nomes = new Set(terr.povoados.map((pv) => pv.nome));
+      const pessoas = rede.filter((p) => nomes.has(p.povoado) && p.etapa !== "inativo");
+      el.innerHTML = `
+        ${topo("Território da rede")}
+        <h4>${esc(terr.nome)}</h4>
+        <div class="insp-stats">
+          <div><b>${terr.liderancas}</b><span>Lideranças</span></div>
+          <div><b>${terr.povoados.length}</b><span>Localidades</span></div>
+          <div><b>${terr.povoados.filter((pv) => !pv.liderancas).length}</b><span>Sem ninguém</span></div>
+        </div>
+        <div class="cap">Localidades e lideranças</div>
+        <p class="note" style="margin-top:4px">${terr.povoados.map((pv) => `${esc(pv.nome)}: ${pv.liderancas}${pv.validar ? " <em>(validar)</em>" : ""}`).join(" · ")}</p>
+        <div class="cap" style="margin-top:14px">Pessoas da rede neste território</div>
+        <div class="mini-people">
+          ${pessoas.slice(0, 12).map((p) => {
+            const et = ETAPAS[p.etapa] || ETAPAS.validar;
+            return `<button data-open-id="${esc(p.id)}"><span class="avatar" style="width:22px;height:22px;font-size:10px;background:${avatarBg(p.nome)}">${p.photo ? `<img src="${p.photo}" alt="">` : esc(initials(p.nome))}</span>${esc(p.nome)}<i style="width:6px;height:6px;border-radius:50%;background:${et.hex}"></i></button>`;
+          }).join("") || `<span class="note">Nenhuma liderança vinculada ainda.</span>`}
+        </div>
+        ${terr.povoados.length ? `<div style="margin-top:14px"><button class="btn btn-sm" id="insp-album">Abrir ${esc(terr.povoados[0].nome)} no álbum</button></div>` : ""}
+        <p class="note" style="margin-top:16px">Sem voto por território: o TSE só separa por escola e seção.</p>
+      `;
+    } else {
+      const c = TSE.cidade;
       el.innerHTML = `
         <span class="cap">Município inteiro · 13ª ZE</span>
         <h4>Piaçabuçu</h4>
-        <div class="sub">6 escolas · 44 seções eleitorais · clique em um polo no mapa</div>
+        <div class="sub">${ESCOLAS.length} escolas · ${TSE.secoes.length} seções eleitorais · fonte: TSE</div>
         <div class="insp-stats">
-          <div><b>${fmt(b.eleitorado)}</b><span>Eleitores</span></div>
-          <div><b>${fmt(b.abstencao)}</b><span>Abstenção</span></div>
+          <div><b>${fmt(c.eleitores)}</b><span>Eleitores em 2024</span></div>
+          <div><b>${fmt(c.abstencao)}</b><span>Abstenção</span></div>
           <div><b>${rede.filter((p) => p.povoado && p.etapa !== "inativo").length}</b><span>Na rede local</span></div>
         </div>
         <div class="cap" style="margin-bottom:8px">Votação 2024 (Prefeito)</div>
-        ${b.prefeito.map((c) => {
-          const col = c.id === "rymes" ? "var(--base)" : c.id === "kayro" ? "var(--kayro)" : "var(--antonino)";
-          return `
-            <div class="vbar">
-              <div class="vbar-top"><span>${esc(c.nome)} (${esc(c.partido)})</span><b>${fmt(c.votos)} (${c.pct.toFixed(1)}%)</b></div>
-              <div class="vbar-track"><i style="width:${c.pct}%; background:${col}"></i></div>
-            </div>
-          `;
-        }).join("")}
-        <p class="note" style="margin-top:16px">A diferença de 2024 foi de <strong>1.383 votos</strong>, menor que a abstenção (2.206) e os 3.143 votos da terceira via.</p>
-        <div style="margin-top:16px; display:flex; gap:8px; flex-wrap:wrap">
-          <button class="btn btn-sm" id="insp-penedinho">Focar Penedinho</button>
-          <button class="btn btn-sm" id="insp-peba">Focar Pontal do Peba</button>
+        ${barrasVoto(c)}
+        <p class="note" style="margin-top:16px">A diferença de 2024 foi de <strong>${fmt(c.rymes - c.kayro)} votos</strong>, menor que a abstenção (${fmt(c.abstencao)}) e os ${fmt(c.antonino)} votos da terceira via.</p>
+        <div class="cap" style="margin:16px 0 8px">Escolas · base x Kayro</div>
+        <div style="display:grid; gap:6px">
+          ${ESCOLAS.map((e) => `<button class="btn btn-sm" data-escola="${esc(e.id)}" style="display:flex; justify-content:space-between; gap:10px; width:100%; height:auto; min-height:34px; text-align:left; white-space:normal"><span>${esc(e.nome)}</span><b class="num" style="white-space:nowrap">${fmt(e.rymes)} x ${fmt(e.kayro)}</b></button>`).join("")}
         </div>
       `;
-      $("#insp-penedinho", el).addEventListener("click", () => { selectedPoloId = "penedinho"; updateMapStyles(); renderInspector(); });
-      $("#insp-peba", el).addEventListener("click", () => { selectedPoloId = "peba"; updateMapStyles(); renderInspector(); });
-      return;
     }
 
-    const povNames = DATA.povoados.filter((pv) => pv.unidade === polo.unidade);
-    const povSet = new Set(povNames.map((pv) => pv.nome));
-    const localPeople = rede.filter((p) => povSet.has(p.povoado) && p.etapa !== "inativo");
-    const validos = polo.rymes + polo.kayro + polo.antonino;
-    const pR = (polo.rymes / validos) * 100;
-    const pK = (polo.kayro / validos) * 100;
-    const pA = (polo.antonino / validos) * 100;
-
-    el.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px">
-        <span class="cap">Seções ${esc(polo.secoes)} (${polo.nSecoes})</span>
-        <button class="btn btn-ghost btn-sm" id="insp-all">Ver município todo</button>
-      </div>
-      <h4>${esc(polo.nome)}</h4>
-      <div class="sub">${esc(polo.escola)}</div>
-      <div class="insp-stats">
-        <div><b>${fmt(polo.eleitores)}</b><span>Eleitores</span></div>
-        <div><b>${fmt(polo.abst)}</b><span>Abstenção (${((polo.abst / polo.eleitores) * 100).toFixed(1)}%)</span></div>
-        <div><b>${localPeople.length}</b><span>Lideranças</span></div>
-      </div>
-      <div class="cap" style="margin-bottom:8px">Urnas de 2024 neste polo</div>
-      <div class="vbar"><div class="vbar-top"><span>Base 2024 (Rymes)</span><b>${fmt(polo.rymes)} (${pR.toFixed(1)}%)</b></div><div class="vbar-track"><i style="width:${pR}%; background:var(--base)"></i></div></div>
-      <div class="vbar"><div class="vbar-top"><span>Kayro (PP)</span><b>${fmt(polo.kayro)} (${pK.toFixed(1)}%)</b></div><div class="vbar-track"><i style="width:${pK}%; background:var(--kayro)"></i></div></div>
-      <div class="vbar"><div class="vbar-top"><span>Antonino (PSB)</span><b>${fmt(polo.antonino)} (${pA.toFixed(1)}%)</b></div><div class="vbar-track"><i style="width:${pA}%; background:var(--antonino)"></i></div></div>
-      <div class="cap" style="margin-top:16px">Povoados vinculados</div>
-      <p class="note" style="margin-top:4px">${povNames.map((pv) => `${esc(pv.nome)}${pv.validar ? " <em>(validar)</em>" : ""}`).join(" · ")}</p>
-      <div class="cap" style="margin-top:14px">Pessoas da rede neste território</div>
-      <div class="mini-people">
-        ${localPeople.slice(0, 12).map((p) => {
-          const et = ETAPAS[p.etapa] || ETAPAS.validar;
-          return `<button data-open-id="${p.id}"><span class="avatar" style="width:22px;height:22px;font-size:10px;background:${avatarBg(p.nome)}">${p.photo ? `<img src="${p.photo}" alt="">` : esc(initials(p.nome))}</span>${esc(p.nome)}<i style="width:6px;height:6px;border-radius:50%;background:${et.color}"></i></button>`;
-        }).join("") || `<span class="note">Nenhuma liderança vinculada ainda.</span>`}
-      </div>
-      ${povNames.length ? `<div style="margin-top:14px"><button class="btn btn-sm" id="insp-album">Abrir ${esc(povNames[0].nome)} no álbum</button></div>` : ""}
-    `;
-
-    $("#insp-all", el).addEventListener("click", () => { selectedPoloId = null; updateMapStyles(); renderInspector(); });
+    const all = $("#insp-all", el);
+    if (all) all.addEventListener("click", () => escolher("cidade"));
+    $$("[data-escola]", el).forEach((b) => b.addEventListener("click", () => escolher("escola", b.dataset.escola)));
     $$("[data-open-id]", el).forEach((b) => b.addEventListener("click", () => openDrawer(b.dataset.openId)));
     const albBtn = $("#insp-album", el);
-    if (albBtn) albBtn.addEventListener("click", () => switchView("album", { lens: "todos", pov: povNames[0].nome, etapa: "" }));
+    if (albBtn) albBtn.addEventListener("click", () => switchView("album", { lens: "todos", pov: terr.povoados[0].nome, etapa: "" }));
   }
 
   function renderSim() {
