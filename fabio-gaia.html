@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06111D">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="PULSO — Fábio Gaia, vereador de Murici (AL): votação de 2016, 2020 e 2024 por local e seção, e a Câmara do biênio 2027-2028. Dados oficiais.">
+  <title>PULSO — Fábio Gaia · Ambiente do mandato</title>
+  <link rel="icon" href="assets/pulso-mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/pulso-app-icon-180.png">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="cidade.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="PULSO — início">
+      <img src="assets/pulso-mark-inverse.svg" alt="">
+      <div><b>PULSO</b><span>Ambiente do mandato · Murici</span></div>
+    </a>
+    <nav class="nav" aria-label="Seções"><a href="#leituras">Leituras</a><a href="#mapa">Base eleitoral</a><a href="#locais">Escola por escola</a><a href="#camara">Câmara 2027-2028</a><a href="murici">Murici</a></nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-name">
+      <div class="hero-inner">
+        <div>
+          <span class="eyebrow"><i></i>Ambiente do mandato · Dados oficiais</span>
+          <h1 id="hero-name">Fábio Gaia</h1>
+          <div class="role"><span>Vereador de Murici · eleito presidente da Câmara para 2027-2028</span><span class="tag" id="tag-p"></span></div>
+          <p class="lede" id="hero-lede"></p>
+          <div class="timeline tl3" id="linha"></div>
+        </div>
+        <div class="kpis" id="hero-kpis"></div>
+      </div>
+    </section>
+
+    <section id="leituras" aria-labelledby="leituras-h">
+      <div class="sec-head"><div><div class="sec-kicker">Leituras PULSO</div><h2 id="leituras-h">O que os números dizem</h2></div></div>
+      <div class="insights" id="insights"></div>
+    </section>
+
+    <section id="mapa" aria-labelledby="mapa-h">
+      <div class="sec-head"><div>
+        <div class="sec-kicker">Base eleitoral</div>
+        <h2 id="mapa-h">De onde vêm os votos</h2>
+        <p>Votação para vereador em cada escola. Clique em um círculo ou na lista para abrir o detalhe.</p>
+      </div></div>
+      <div class="controls">
+        <span class="ctl-label">Mostrar</span>
+        <div class="seg" id="seg" role="group" aria-label="Indicador do mapa">
+          <button data-v="pct" aria-pressed="true">% dos válidos em 2024</button>
+          <button data-v="votos" aria-pressed="false">Votos em 2024</button>
+          <button data-v="ganho" aria-pressed="false">Votos ganhos desde 2020</button>
+        </div>
+      </div>
+      <div class="map-grid">
+        <div class="map-wrap">
+          <div id="map" role="group" aria-label="Mapa dos locais de votação com o desempenho de Fábio Gaia"></div>
+          <div class="map-quick"><button class="btn" id="z-cidade">Área urbana</button><button class="btn" id="z-mun">Município</button></div>
+          <div class="legend" id="legend"></div>
+        </div>
+        <aside class="side">
+          <div class="card card-pad" id="detail" aria-live="polite"></div>
+          <div class="card card-pad"><h3 id="rank-t"></h3><div class="sub">Clique para destacar no mapa</div><ol class="rank-list" id="rank"></ol></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="locais" aria-labelledby="loc-h">
+      <div class="sec-head"><div><div class="sec-kicker">Três eleições</div><h2 id="loc-h">Escola por escola</h2>
+        <p>O percentual é a comparação mais justa: o número de seções e de eleitores mudou de uma eleição para outra.</p></div></div>
+      <div class="tbl-wrap"><table id="tbl"></table></div>
+      <p class="note">“Fatia” é a variação do % dos votos válidos, em pontos percentuais. “Para a média” mostra quantos votos a mais ele teria em 2024 se repetisse ali a própria média na cidade. Não é previsão.<br>
+      As 5 seções hoje na Prof. Cícero Calheiros de Mello votaram na Escola Astolfo Lopes em 2024. O mapa usa o endereço de 2026.</p>
+      <div class="two-col">
+        <div class="card card-pad"><h3>Seções mais fortes em 2024</h3><div class="sub">% dos eleitores que votaram na seção</div><div class="cand-bars" id="sec-top"></div></div>
+        <div class="card card-pad"><h3>Seções mais fracas em 2024</h3><div class="sub">% dos eleitores que votaram na seção</div><div class="cand-bars" id="sec-low"></div></div>
+      </div>
+    </section>
+
+    <section id="camara" aria-labelledby="cam-h">
+      <div class="sec-head"><div><div class="sec-kicker">Presidência 2027-2028</div><h2 id="cam-h">A Câmara que ele vai presidir</h2>
+        <p>Mesa eleita em 01/01/2025, no dia da posse, para o segundo biênio da legislatura.</p></div></div>
+      <div class="mesa">
+        <div class="card me"><small>Presidente</small><b>Fábio Gaia</b><span>vice-presidente em 2025-2026</span></div>
+        <div class="card"><small>Vice-presidente</small><b>Janine Tenório</b><span>1ª secretária em 2025-2026</span></div>
+        <div class="card"><small>1º secretário</small><b>Toinho Dentista</b><span>2º secretário em 2025-2026</span></div>
+        <div class="card"><small>2º secretário</small><b>Anderson Morais</b><span>presidente em 2025-2026</span></div>
+      </div>
+      <p class="src">Fonte: <a href="https://www.murici.al.gov.br/Site/Noticias/noticia-010120251348122594-Prefeito-eleito-Remi-Filho-vice-e-vereadores-tomam-posse-em-Murici" target="_blank" rel="noopener">Prefeitura de Murici, 01/01/2025</a>.</p>
+      <div class="two-col">
+        <div class="card card-pad"><h3>Os vereadores eleitos em 2024</h3><div class="sub" id="cam-sub"></div><div class="cand-bars" id="cam"></div></div>
+        <div>
+          <div class="card card-pad"><h3>Atuação no mandato</h3>
+            <ul class="facts">
+              <li><b>Programa de apoio a pacientes renais crônicos</b> e suas famílias. Projeto de Lei 34/2026, aprovado em 03/12/2026.<small>Seguiu para sanção do prefeito · <a href="https://www.murici.al.leg.br/pages/noticia.php?id=42" target="_blank" rel="noopener">notícia da Câmara, 10/12/2026</a></small></li>
+              <li><b>Voto único na escolha do Conselho Tutelar.</b> Projeto de Lei 5/2026, aprovado em 19/03/2026.</li>
+              <li><b>Comissão de Finanças e Orçamento:</b> presidente.</li>
+              <li><b>Comissão de Legislação, Justiça e Redação:</b> vice-presidente.</li>
+              <li><b>Comissão de Ética e Decoro Parlamentar:</b> vice-presidente.</li>
+            </ul>
+            <p class="src">Fonte: <a href="https://cmv.camaraweb.app/murici/api.php?v=vereador&amp;id=14" target="_blank" rel="noopener">portal da Câmara</a>, consultado em 24/12/2026.</p>
+          </div>
+          <div class="card card-pad" style="margin-top:14px"><h3>Cidade completa</h3><div class="sub" style="margin:4px 0 12px">Prefeito, deputados, governador e presidente em cada escola, e o perfil do eleitorado.</div>
+            <a class="btn btn-main" href="murici">Abrir o raio-X de Murici →</a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div><strong>Fontes:</strong> TSE — Dados Abertos (votação por seção, candidaturas e locais de votação) · Câmara e Prefeitura de Murici · IBGE — malha municipal.<br>
+      % dos válidos = votos do candidato sobre votos nominais e de legenda, sem brancos e nulos. Dados gerados em <span id="upd"></span>.</div>
+    <div><strong>PULSO</strong> · Central de Operação e Inteligência · Transforme Tech</div>
+  </footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="murici-data.js"></script>
+  <script src="cidade.js"></script>
+  <script>
+  (() => {
+    const { N, P, S, SP, esc, $, acentua, escola, sit, eleito, noLocal, escala, mapa, raio, legenda, tipo, kpi, insight, seg, clicaveis, lideres26 } = PULSO;
+    const D = window.MURICI_DATA, E = D.eleicoes, H = D.historico, ver = E.vereador2024;
+    const ANOS = ["2016", "2020", "2024"], NR = H["2024"].nr;
+    const eu = ver.cands.find((c) => c.nr === NR), eleitos = ver.cands.filter(eleito);
+    const media = (eu.votos / ver.validos) * 100;
+    const nome = (c) => esc(acentua(c.nome));
+
+    /* Uma linha por escola, com as três eleições lado a lado */
+    const LOC = D.locais.map((l) => {
+      const x = noLocal(ver, l.id), d = x.de(NR), r = { l, id: l.id, nome: escola(l.nome), x, votos: d.votos, pct: d.pct, pos: d.pos, h: {} };
+      for (const a of ANOS) { const v = H[a].secoes.filter((s) => s.local === l.id).reduce((s, q) => s + q.votos, 0); r.h[a] = { v, p: (v / H[a].validos_local[l.id]) * 100 }; }
+      r.ganho = r.h["2024"].v - r.h["2020"].v;
+      r.dp = r.h["2024"].p - r.h["2020"].p;
+      r.falta = Math.max(0, Math.round((media / 100) * x.validos - d.votos));
+      return r;
+    }).sort((a, b) => b.pct - a.pct);
+    const melhor = LOC[0], pior = LOC[LOC.length - 1], porVotos = [...LOC].sort((a, b) => b.votos - a.votos);
+    const cresc = (a, b) => (H[b].votos / H[a].votos - 1) * 100;
+
+    $("upd").textContent = D.meta.atualizado;
+    $("tag-p").textContent = `${eu.partido} · ${NR}`;
+    $("hero-lede").innerHTML = `Cresce de eleição em eleição desde 2016. Em 2024 fez <strong>${N(eu.votos)} votos</strong>, a <strong>${H["2024"].posicao}ª maior votação</strong> da cidade para vereador.`;
+    $("linha").innerHTML = ANOS.map((a) => `<div class="tl-step"><small>${a}</small><b class="num">${N(H[a].votos)}</b><span>${H[a].posicao}º mais votado</span></div>`).join("");
+    $("hero-kpis").innerHTML =
+      kpi("Crescimento 2020 → 2024", `${SP(cresc("2020", "2024"))}%`, `${S(H["2024"].votos - H["2020"].votos)} votos`, true) +
+      kpi("% dos votos válidos", P(media), `${N(ver.validos)} válidos na cidade`) +
+      kpi("Melhor escola", P(melhor.pct), `${esc(melhor.nome)} · ${melhor.pos}º no local`) +
+      kpi("Escola a recuperar", P(pior.pct), `${esc(pior.nome)} · ${pior.pos}º no local`);
+
+    const caiu = LOC.filter((r) => r.dp < 0), subiu = LOC.filter((r) => r.ganho > 0), falta = LOC.filter((r) => r.falta > 0);
+    const lider = ver.cands[0], tres = porVotos.slice(0, 3);
+    const lista = (v) => v.map((r) => `<strong>${esc(r.nome)}</strong>`).join(" e ");
+    $("insights").innerHTML =
+      insight("Reduto", `Em <strong>${esc(melhor.nome)}</strong>, no ${esc(melhor.l.bairro)}, foi de ${P(melhor.h["2020"].p)} para <strong>${P(melhor.pct)}</strong> dos válidos: ${N(melhor.h["2020"].v)} votos em 2020, ${N(melhor.votos)} em 2024.`) +
+      insight("Sinal de atenção", caiu.length ? `Ganhou votos em ${subiu.length === LOC.length ? "todas as" : subiu.length + " das"} ${LOC.length} escolas, mas a fatia dele nos votos válidos encolheu em ${lista(caiu)}: ali o total de votos cresceu mais que os dele.` : `A fatia dele nos votos válidos cresceu em todas as ${LOC.length} escolas.`) +
+      insight("Voto espalhado", `As três escolas com mais votos dele somam <strong>${P((tres.reduce((s, r) => s + r.votos, 0) / eu.votos) * 100)}</strong> do total. Tem voto em todas as ${LOC.length}, sem depender de um só lugar.`) +
+      insight("Distância para o topo", `Faltaram <strong>${N(lider.votos - eu.votos)}</strong> votos para ser o mais votado (${nome(lider)}, ${N(lider.votos)}). Só alcançar a própria média onde está abaixo dela renderia <strong>${N(falta.reduce((s, r) => s + r.falta, 0))}</strong>.`);
+
+    /* ---------- Mapa ---------- */
+    const MET = { pct: ["% dos válidos em 2024", (r) => r.pct, P], votos: ["Votos em 2024", (r) => r.votos, N], ganho: ["Votos ganhos desde 2020", (r) => r.ganho, S] };
+    const st = { m: "pct", loc: melhor.id };
+    const mp = mapa("map", D.geo, (id) => { st.loc = id; tudo(); });
+    $("z-cidade").onclick = mp.cidade; $("z-mun").onclick = mp.municipio;
+    function tudo() {
+      const [rot, val, f] = MET[st.m], sc = escala(LOC.map(val), f), mxv = porVotos[0].votos;
+      mp.desenha(LOC.map((r) => ({ l: r.l, raio: raio(r.votos, mxv), cor: sc.cor(val(r)),
+        tip: tipo(r.nome, r.l.bairro, [["Votos em 2024", N(r.votos)], ["% dos válidos", P(r.pct)], ["Posição no local", r.pos + "º"], ["Votos em 2020", N(r.h["2020"].v)]]) })), st.loc);
+      $("legend").innerHTML = legenda(rot, sc.itens, "Tamanho = votos em 2024");
+      const r = LOC.find((x) => x.id === st.loc), top = r.x.lista[0];
+      $("detail").innerHTML = `<div class="det-head"><div class="sec-kicker">Local selecionado</div><h3>${esc(r.nome)}</h3><div class="sub">${esc(r.l.bairro)} · ${N(r.l.aptos26)} eleitores em 2026</div></div>
+        <div class="det-big"><b class="num">${N(r.votos)}</b><small>votos em 2024</small><div class="det-cmp">2020: ${N(r.h["2020"].v)} · <span class="${r.ganho >= 0 ? "up" : "down"}">${S(r.ganho)}</span></div></div>
+        <div class="mini-grid"><div class="mini"><small>% dos válidos</small><b>${P(r.pct)}</b></div><div class="mini"><small>Posição no local</small><b>${r.pos}º</b></div></div>
+        ${r.pos === 1 ? `<div class="leader win">Foi o mais votado para vereador neste local.</div>` : `<div class="leader">Mais votado aqui: <strong>${nome(top)}</strong> (${esc(top.partido)}), com ${N(top.votos)} votos. Diferença: ${N(top.votos - r.votos)}.</div>`}
+        <div class="sub" style="margin:14px 0 4px">Quem venceu aqui em 2026</div>${lideres26(D, r.id)}`;
+      const ord = [...LOC].sort((a, b) => val(b) - val(a)), mx = val(ord[0]);
+      $("rank-t").textContent = rot;
+      $("rank").innerHTML = ord.map((q, i) => `<li data-id="${q.id}" class="${q.id === st.loc ? "on" : ""}"><span class="pos">${i + 1}</span><div><div class="nm">${esc(q.nome)}</div><div class="bar off" style="width:${Math.max(2, (val(q) / mx) * 100)}%"></div></div><div class="val num">${f(val(q))}</div></li>`).join("");
+      clicaveis($("rank"), (id) => { st.loc = id; tudo(); });
+    }
+    seg("seg", (v) => { st.m = v; tudo(); });
+    tudo();
+
+    /* ---------- Escola por escola ---------- */
+    const par = (h) => `${N(h.v)} <span style="color:var(--muted)">${P(h.p)}</span>`;
+    $("tbl").innerHTML = `<thead><tr><th>Local</th><th class="r">2016</th><th class="r">2020</th><th class="r">2024</th><th class="r">Votos 20→24</th><th class="r">Fatia 20→24</th><th class="r">Posição 2024</th><th class="r">Para a média</th></tr></thead><tbody>${LOC.map((r) => `
+      <tr class="click" data-id="${r.id}"><td title="${esc(r.l.end)}"><b>${esc(r.nome)}</b></td><td class="r num">${par(r.h["2016"])}</td><td class="r num">${par(r.h["2020"])}</td><td class="r num"><b>${N(r.votos)}</b> <span style="color:var(--muted)">${P(r.pct)}</span></td>
+      <td class="r num ${r.ganho >= 0 ? "up" : "down"}">${S(r.ganho)}</td><td class="r num ${r.dp >= 0 ? "up" : "down"}">${SP(r.dp)} p.p.</td><td class="r num">${r.pos}º</td><td class="r num">${r.falta ? "+" + N(r.falta) : "acima"}</td></tr>`).join("")}</tbody>`;
+    clicaveis($("tbl"), (id) => { st.loc = id; tudo(); $("mapa").scrollIntoView({ behavior: "smooth" }); });
+
+    // Seção sem voto dele não aparece no histórico: completa com zero a partir do cadastro
+    const comVoto = new Map(H["2024"].secoes.map((s) => [s.s, s]));
+    const secs = LOC.flatMap((r) => r.l.secoes24.map((s) => ({ s, r, votos: comVoto.get(s)?.votos ?? 0, comp: comVoto.get(s)?.comp ?? null })))
+      .map((q) => ({ ...q, p: q.comp ? (q.votos / q.comp) * 100 : 0 })).sort((a, b) => b.p - a.p);
+    const secBar = (q) => `<div class="cbar me"><div><div class="nm"><span>Seção ${q.s}</span><small>${esc(q.r.nome)}</small></div><div class="t" style="width:${Math.max(0.5, (q.p / secs[0].p) * 100)}%"></div></div><div class="v num">${P(q.p)}<br><small style="color:var(--muted);font-weight:500">${N(q.votos)} ${q.votos === 1 ? "voto" : "votos"}</small></div></div>`;
+    $("sec-top").innerHTML = secs.slice(0, 8).map(secBar).join("");
+    $("sec-low").innerHTML = secs.slice(-8).reverse().map(secBar).join("");
+
+    /* ---------- Câmara ---------- */
+    const pp = {}; eleitos.forEach((c) => (pp[c.partido] = (pp[c.partido] || 0) + 1));
+    $("cam-sub").textContent = Object.entries(pp).sort((a, b) => b[1] - a[1]).map(([p, n]) => `${n} ${p}`).join(" · ");
+    $("cam").innerHTML = eleitos.map((c) => `<div class="cbar ${c.nr === NR ? "me" : ""}"><div><div class="nm"><span>${nome(c)}</span><small>${esc(c.partido)}</small></div><div class="t" style="width:${(c.votos / eleitos[0].votos) * 100}%"></div></div><div class="v num">${N(c.votos)}</div></div>`).join("");
+  })();
+  </script>
+</body>
+</html>
