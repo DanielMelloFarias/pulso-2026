@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050E18">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>PULSO · Sala de Comando — Murici</title>
+  <link rel="icon" href="assets/pulso-mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/pulso-app-icon-180.png">
+  <link rel="preload" href="assets/fonts/inter-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/cormorant-garamond-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="comando-piacabucu.css?v=1">
+  <link rel="stylesheet" href="comando-sala.css?v=5">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-cmd" viewBox="0 0 24 24"><path d="M4 19V9M9 19V5M14 19v-7M19 19V8"/><path d="M3 21h18"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/></symbol>
+    <symbol id="i-album" viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></symbol>
+    <symbol id="i-funnel" viewBox="0 0 24 24"><path d="M4 5h16M7 10h10M10 15h4M11 20h2"/></symbol>
+    <symbol id="i-hemi" viewBox="0 0 24 24"><path d="M3 18a9 9 0 0 1 18 0"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="M2 18h20"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  </svg>
+
+  <!-- ACESSO -->
+  <section class="lock" id="lock" aria-labelledby="lock-title">
+    <div class="lock-card">
+      <div class="lock-mark"><img src="assets/pulso-mark-inverse.svg" alt="">PULSO · Acesso restrito</div>
+      <h1 id="lock-title">Sala de Comando<br><em>Murici</em></h1>
+      <p id="lock-texto">Lideranças, votos por escola e articulação do mandato de Fábio Gaia.</p>
+      <form id="form-login">
+        <div class="campo"><label for="lg-email">E-mail</label><input id="lg-email" type="email" autocomplete="username" inputmode="email" required></div>
+        <div class="campo"><label for="lg-senha">Senha</label><input id="lg-senha" type="password" autocomplete="current-password" required></div>
+        <button class="btn btn-gold" type="submit">Entrar <svg class="ico"><use href="#i-arrow"/></svg></button>
+        <button class="lock-link" type="button" id="lg-esqueci">Esqueci a senha</button>
+      </form>
+      <form id="form-senha" hidden>
+        <input id="ns-email" type="email" autocomplete="username" hidden>
+        <div class="campo"><label for="ns-1">Crie sua senha (10 letras ou números, no mínimo)</label><input id="ns-1" type="password" autocomplete="new-password" minlength="10" required></div>
+        <div class="campo"><label for="ns-2">Repita a senha</label><input id="ns-2" type="password" autocomplete="new-password" minlength="10" required></div>
+        <button class="btn btn-gold" type="submit">Salvar e entrar</button>
+      </form>
+      <div class="lock-err" id="lock-err" role="alert"></div>
+      <div class="lock-foot"><i></i>Cada pessoa entra com a própria conta</div>
+    </div>
+  </section>
+
+  <!-- APP -->
+  <div class="app" id="app" hidden>
+    <aside class="rail" id="rail" aria-label="Navegação">
+      <a class="rail-brand" href="#comando"><img src="assets/pulso-mark-inverse.svg" alt=""><span><b>PULSO</b><small>Sala de Comando</small></span></a>
+      <div class="rail-place"><span>Câmara Municipal</span><strong>Murici</strong><em>Vereador Fábio Gaia</em></div>
+      <button class="nav-btn" data-view="comando"><svg class="ico"><use href="#i-cmd"/></svg>Visão de comando</button>
+      <button class="nav-btn" data-view="album"><svg class="ico"><use href="#i-album"/></svg>Lideranças<span class="tag" id="tag-album"></span></button>
+      <button class="nav-btn" data-view="articulacao"><svg class="ico"><use href="#i-funnel"/></svg>Funil de articulação</button>
+      <button class="nav-btn" data-view="territorio"><svg class="ico"><use href="#i-map"/></svg>Mapa das escolas<span class="tag" id="tag-escolas"></span></button>
+      <button class="nav-btn" data-view="camara"><svg class="ico"><use href="#i-hemi"/></svg>Câmara e deputados</button>
+      <div class="rail-foot">
+        <div class="rail-user" id="rail-user"></div>
+        <button class="btn btn-ghost btn-sm" id="btn-sair"><svg class="ico"><use href="#i-out"/></svg>Sair</button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="btn btn-ghost menu-mobile" id="menu-btn" aria-label="Abrir menu"><svg class="ico"><use href="#i-menu"/></svg></button>
+        <h2 id="top-title"></h2>
+        <div class="spacer"></div>
+        <button class="btn btn-gold" id="btn-nova" aria-label="Nova liderança"><svg class="ico"><use href="#i-plus"/></svg><span>Nova liderança</span></button>
+      </header>
+
+      <!-- COMANDO -->
+      <section class="view" id="view-comando" hidden>
+        <div class="hero">
+          <div class="hero-grid">
+            <div>
+              <span class="eyebrow">Presidência da Câmara · 2027-2028</span>
+              <h1>A rede de Fábio Gaia, <em>escola por escola.</em></h1>
+              <p id="hero-texto"></p>
+            </div>
+            <div class="countdown"><div class="cd-main"><span>Votos para vereador em 2024</span><b class="num" id="hero-votos"></b><em id="hero-pos"></em></div></div>
+          </div>
+        </div>
+        <div class="grid-kpi" id="kpis"></div>
+        <div class="grid-cmd">
+          <div class="panel">
+            <div class="panel-h"><h3>O que fazer agora</h3><span>calculado a partir da rede</span></div>
+            <div class="prio-list" id="prio-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-h"><h3>Lideranças por escola</h3><span>toque para ver no mapa</span></div>
+            <div id="cov-list"></div>
+            <p class="note" style="margin-top:12px" id="cov-note"></p>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <div class="panel-h"><h3>Quem tem acesso a esta sala</h3><span id="equipe-n"></span></div>
+          <div class="equipe" id="equipe"></div>
+        </div>
+      </section>
+
+      <!-- LIDERANÇAS -->
+      <section class="view" id="view-album" hidden>
+        <div class="view-head"><div>
+          <span class="eyebrow">Rede</span>
+          <h1>Cada pessoa da rede, <em>com rosto e lugar.</em></h1>
+          <p>A lista começa com os 43 candidatos a vereador de 2024 e os votos oficiais do TSE. Toque numa ficha para mudar a situação, pôr foto, telefone e anotar conversas.</p>
+        </div></div>
+        <div class="lenses" id="lenses" role="group" aria-label="Recortes"></div>
+        <div class="toolbar">
+          <input class="input" id="q" type="search" placeholder="Buscar por nome, bairro, partido, deputado…" aria-label="Buscar">
+          <select class="select" id="f-escola" aria-label="Escola"></select>
+          <select class="select" id="f-sort" aria-label="Ordenar">
+            <option value="votos">Mais votos em 2024</option>
+            <option value="nome">Nome de A a Z</option>
+            <option value="recente">Mexidos por último</option>
+          </select>
+          <span class="count-line" id="count-line" role="status"></span>
+        </div>
+        <div class="album" id="album"></div>
+      </section>
+
+      <!-- FUNIL -->
+      <section class="view" id="view-articulacao" hidden>
+        <div class="view-head"><div>
+          <span class="eyebrow">Articulação</span>
+          <h1>De alvo livre <em>a fechado.</em></h1>
+          <p>No computador, arraste a ficha de uma coluna para outra. No celular, toque na ficha e mude a situação. Os votos são os de 2024 de quem foi candidato: servem de referência, não são voto garantido.</p>
+        </div></div>
+        <div class="window-bar" style="grid-template-columns:1fr"><div>
+          <span class="cap">Votos de referência já fechados</span>
+          <div style="display:flex; gap:16px; align-items:baseline; margin-top:6px; flex-wrap:wrap"><b style="font-size:28px; font-weight:600" class="num" id="wb-aligned"></b><span class="note" id="wb-detail"></span></div>
+          <div class="progress" id="wb-progress"></div>
+        </div></div>
+        <div class="kanban" id="kanban"></div>
+        <p class="note" style="margin-top:12px" id="kanban-note"></p>
+      </section>
+
+      <!-- MAPA -->
+      <section class="view" id="view-territorio" hidden>
+        <div class="view-head"><div>
+          <span class="eyebrow">Território</span>
+          <h1>Onde está o voto <em>e onde falta gente.</em></h1>
+          <p>Os 8 locais de votação de Murici, com o resultado oficial do TSE e as lideranças ligadas a cada escola.</p>
+        </div></div>
+        <div class="map-barra">
+          <div class="map-ctl" role="group" aria-label="O que o mapa mostra">
+            <button data-layer="rede" aria-pressed="true">Lideranças</button>
+            <button data-layer="voto" aria-pressed="false">Votos</button>
+            <button data-layer="abst" aria-pressed="false">Quem faltou</button>
+          </div>
+          <select class="select" id="voto-cand" aria-label="Candidato mostrado no mapa" hidden></select>
+        </div>
+        <div class="grid-terr">
+          <div class="mapbox"><div id="mapa" aria-label="Mapa das escolas de Murici"></div><div class="map-legend" id="map-legend"></div></div>
+          <aside class="panel insp" id="insp"></aside>
+        </div>
+      </section>
+
+      <!-- CÂMARA -->
+      <section class="view" id="view-camara" hidden>
+        <div class="view-head"><div>
+          <span class="eyebrow">Câmara</span>
+          <h1>Onze cadeiras. <em>Quem está com quem.</em></h1>
+          <p>Os 11 vereadores eleitos em 2024. A cor segue a situação marcada na ficha de cada um.</p>
+        </div></div>
+        <div class="grid-cam">
+          <div class="panel">
+            <svg class="hemi" id="hemi" viewBox="0 0 400 230" role="img" aria-label="Situação dos 11 vereadores"></svg>
+            <div class="hemi-score"><b class="num" id="hemi-score"></b><span id="hemi-sub"></span></div>
+            <div class="hemi-legenda" id="hemi-legenda"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-h"><h3>Vereadores eleitos em 2024</h3><span>votos · TSE</span></div>
+            <div class="ver-list" id="ver-list"></div>
+          </div>
+        </div>
+        <div class="deps" id="deps"></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Ficha da pessoa" tabindex="-1"></aside>
+  <input type="file" id="photo-input" accept="image/*" hidden>
+  <div class="toast" id="toast" role="status"><i></i><span id="toast-text"></span></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="pulso-config.js?v=2"></script>
+  <script src="murici-data.js?v=1"></script>
+  <script src="cidade.js?v=2"></script>
+  <script src="comando-murici.js?v=2"></script>
+</body>
+</html>
