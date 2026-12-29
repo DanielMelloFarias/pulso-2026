@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06111D">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Um corredor com as quatro votações de Francelino Amaro em União dos Palmares (AL), de 2012 a 2024: cada lâmpada é um voto. Dados oficiais do TSE.">
+  <title>Francelino Amaro: o corredor das quatro eleições | PULSO</title>
+  <link rel="icon" href="assets/pulso-mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/pulso-app-icon-180.png">
+  <link rel="preload" href="assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/francelino-v2/corredor.css">
+  <script type="importmap">{ "imports": { "three": "./assets/vendor/three-0.187.0/three.module.js", "three/addons/": "./assets/vendor/three-0.187.0/addons/" } }</script>
+</head>
+<body>
+  <a class="pular" href="#contas">Pular a caminhada e ir para as contas</a>
+  <main>
+    <section id="caminhada" aria-label="O corredor das quatro eleições">
+      <div id="palco">
+        <picture class="poster"><source media="(max-width:819px)" srcset="assets/francelino-v2/poster-celular.webp"><img src="assets/francelino-v2/poster-desktop.webp" alt="" fetchpriority="high"></picture>
+        <canvas id="tela" role="img" tabindex="-1" aria-label="Corredor ilustrativo à noite. Em cada sala, um painel com uma lâmpada por voto e quadros com a votação por escola. No fim, uma sala com 15 cadeiras."></canvas>
+        <div class="veu" aria-hidden="true"></div>
+        <header class="alto">
+          <a class="marca" href="/" aria-label="PULSO, início"><img src="assets/pulso-mark-inverse.svg" alt="" width="30" height="30"><b>PULSO</b></a>
+          <a class="salta" href="#contas">Ir para as contas</a>
+        </header>
+        <div id="legendas"></div>
+        <div id="rotulos" aria-hidden="true"></div>
+        <div id="etiqueta" hidden aria-live="polite"></div>
+        <aside id="folha" role="dialog" aria-label="Detalhe" hidden></aside>
+        <nav class="passos" aria-label="Paradas do corredor">
+          <a href="#p1" data-vai="1" data-p="1">2012</a><a href="#p2" data-vai="2" data-p="2,3">2016</a><a href="#p4" data-vai="4" data-p="4,5">2020</a><a href="#p6" data-vai="6" data-p="6,7">2024</a><a href="#p8" data-vai="8" data-p="8,9,10">A sala</a>
+        </nav>
+      </div>
+    </section>
+
+    <div id="contas" class="depois" tabindex="-1">
+      <section class="sala" id="conta" aria-labelledby="t-conta"></section>
+      <section class="sala" id="mudou" aria-labelledby="t-mudou"></section>
+      <section class="sala" id="escolas" aria-labelledby="t-escolas"></section>
+      <section class="sala" id="trajetoria" aria-labelledby="t-traj"></section>
+      <section class="sala saida" aria-labelledby="t-saida"></section>
+    </div>
+  </main>
+  <footer id="rodape"></footer>
+  <noscript><p class="sem-js">Esta página precisa de JavaScript para mostrar os números. A tabela completa está em <a href="francelino-amaro">francelino-amaro</a>.</p></noscript>
+  <script src="uniao-dos-palmares-data.js"></script>
+  <script src="cidade.js"></script>
+  <script src="francelino-amaro-dados.js"></script>
+  <script src="assets/francelino-v2/textos.js"></script>
+  <script type="module" src="assets/francelino-v2/corredor.js"></script>
+</body>
+</html>
