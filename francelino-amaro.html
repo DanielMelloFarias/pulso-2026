@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06111D">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="PULSO — Francelino Amaro, União dos Palmares (AL): votação para vereador de 2012 a 2024, escola por escola, e a conta da cadeira na Câmara. Dados oficiais do TSE.">
+  <title>PULSO — Francelino Amaro · União dos Palmares</title>
+  <link rel="icon" href="assets/pulso-mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/pulso-app-icon-180.png">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="cidade.css">
+  <style>
+    .conta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .conta .card { padding: 22px; }
+    .conta small { color: var(--accent); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+    .conta b.big { display: block; font-family: var(--display); font-size: 2.3rem; font-weight: 800; letter-spacing: -.03em; margin: 6px 0 4px; }
+    .conta p { font-size: .9rem; color: #CBD5E1; }
+    .conta p strong { color: var(--text); }
+    .seg { flex-wrap: wrap; }
+    @media (max-width: 900px) { .conta { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .seg { display: flex; } .seg button { flex: 1 1 45%; white-space: normal; } .tl3 .tl-step span { font-size: .7rem; } }
+    /* No computador o mapa cabe na tela e acompanha a rolagem da coluna ao lado */
+    @media (min-width: 1101px) {
+      .map-wrap { position: sticky; top: 76px; align-self: start; height: clamp(480px, calc(100vh - 96px), 860px); }
+      .map-wrap #map { min-height: 0; }
+      .legend { left: auto; right: 12px; bottom: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="PULSO — início">
+      <img src="assets/pulso-mark-inverse.svg" alt="">
+      <div><b>PULSO</b><span>Ambiente político · União dos Palmares</span></div>
+    </a>
+    <nav class="nav" aria-label="Seções"><a href="#leituras">Leituras</a><a href="#conta">A conta da cadeira</a><a href="#mapa">Base eleitoral</a><a href="#locais">Escola por escola</a><a href="#cenario">Cenário</a><a href="uniao-dos-palmares">União dos Palmares</a></nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-name">
+      <div class="hero-inner">
+        <div>
+          <span class="eyebrow"><i></i>Ambiente político · Dados oficiais TSE</span>
+          <h1 id="hero-name">Francelino Amaro</h1>
+          <div class="role"><span id="papel"></span><span class="tag" id="tag-p"></span></div>
+          <p class="lede" id="hero-lede"></p>
+          <div class="timeline tl3" id="linha"></div>
+        </div>
+        <div class="kpis" id="hero-kpis"></div>
+      </div>
+    </section>
+
+    <section id="leituras" aria-labelledby="leituras-h">
+      <div class="sec-head"><div><div class="sec-kicker">Leituras PULSO</div><h2 id="leituras-h">O que os números dizem</h2></div></div>
+      <div class="insights" id="insights"></div>
+    </section>
+
+    <section id="conta" aria-labelledby="conta-h">
+      <div class="sec-head"><div><div class="sec-kicker">Eleição de 2024</div><h2 id="conta-h">A conta da cadeira</h2>
+        <p>O que teria faltado em 2024 para entrar na Câmara, com os votos e as regras daquela eleição.</p></div></div>
+      <div class="conta" id="conta-cards"></div>
+      <p class="note" id="conta-nota"></p>
+    </section>
+
+    <section id="mapa" aria-labelledby="mapa-h">
+      <div class="sec-head"><div>
+        <div class="sec-kicker">Base eleitoral</div>
+        <h2 id="mapa-h">De onde vêm os votos</h2>
+        <p>Escolha o indicador. Clique em um círculo ou na lista para abrir a escola.</p>
+      </div></div>
+      <div class="controls">
+        <span class="ctl-label">Mostrar</span>
+        <div class="seg" id="seg" role="group" aria-label="Indicador do mapa">
+          <button data-v="votos" aria-pressed="true">Votos em 2024</button>
+          <button data-v="pct" aria-pressed="false">% dos válidos em 2024</button>
+          <button data-v="v20" aria-pressed="false">Votos em 2020</button>
+          <button data-v="pref" aria-pressed="false">Brunno Lopes (PL) 2024</button>
+          <button data-v="gov" aria-pressed="false">JHC governador 2026</button>
+        </div>
+      </div>
+      <div class="map-grid">
+        <div class="map-wrap">
+          <div id="map" role="group" aria-label="Mapa dos locais de votação com o desempenho de Francelino Amaro"></div>
+          <div class="map-quick"><button class="btn" id="z-centro">Centro</button><button class="btn" id="z-cidade">Área urbana</button><button class="btn" id="z-mun">Município</button></div>
+          <div class="legend" id="legend"></div>
+        </div>
+        <aside class="side">
+          <div class="card card-pad" id="detail" aria-live="polite"></div>
+          <div class="card card-pad"><h3 id="rank-t"></h3><div class="sub">Clique para destacar no mapa</div><ol class="rank-list rank-tall" id="rank"></ol></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="locais" aria-labelledby="loc-h">
+      <div class="sec-head"><div><div class="sec-kicker">Três eleições</div><h2 id="loc-h">Escola por escola</h2>
+        <p>Votos e % dos válidos para vereador. Brunno Lopes foi o candidato a prefeito do PL, o mesmo partido de Francelino em 2024.</p></div></div>
+      <div class="tbl-wrap"><table id="tbl"></table></div>
+      <p class="note">O Colégio Adventista e a Creche Tia Suzete só receberam urnas em 2024. As seções do Adventista vieram da Jairo Correia Viana e as da Tia Suzete, da Rocha Cavalcante: parte da queda nessas duas escolas é mudança de endereço das urnas.</p>
+      <div class="two-col">
+        <div class="card card-pad"><h3>Onde a votação mais caiu</h3><div class="sub">Diferença de votos entre 2020 e 2024, com as escolas divididas somadas</div><div class="cand-bars" id="queda"></div></div>
+        <div class="card card-pad"><h3>Seções mais fortes em 2024</h3><div class="sub">% dos eleitores que votaram na seção</div><div class="cand-bars" id="sec-top"></div></div>
+      </div>
+    </section>
+
+    <section id="cenario" aria-labelledby="cen-h">
+      <div class="sec-head"><div><div class="sec-kicker">Cenário</div><h2 id="cen-h">O partido, a Câmara e a trajetória</h2></div></div>
+      <div class="two-col" style="margin-top:0">
+        <div class="card card-pad"><h3>Os candidatos do PL em 2024</h3><div class="sub" id="pl-sub"></div><div class="cand-bars" id="pl"></div></div>
+        <div class="card card-pad"><h3>Os vereadores eleitos em 2024</h3><div class="sub" id="cam-sub"></div><div class="cand-bars" id="cam"></div></div>
+      </div>
+      <div class="two-col">
+        <div class="card card-pad"><h3>Trajetória</h3>
+          <ul class="facts">
+            <li><b>Diretor-técnico da Ilumina Maceió</b>, a autarquia de iluminação pública da capital.<small><a href="https://oalagoano.com.br/noticias/2026/08/28/20691-de-uniao-dos-palmares-a-maceio-francelino-amaro-relembra-trajetoria-e-desafios-na-gestao-publica" target="_blank" rel="noopener">O Alagoano, 28/08/2026</a></small></li>
+            <li><b>Secretário de Turismo, Esporte e Lazer de Maceió</b>, de agosto a novembro de 2022.<small><a href="https://www.gazetaweb.com/blogs/edivaldo-junior/trade-emplaca-novo-secretario-do-turismo-em-maceio" target="_blank" rel="noopener">GazetaWeb, 18/11/2022</a></small></li>
+            <li><b>Ex-secretário de Infraestrutura de União dos Palmares.</b><small><a href="https://www.br104.com.br/br-360/francelino-amaro-e-o-entrevistado-desta-quinta-feira-no-br360/" target="_blank" rel="noopener">BR104</a></small></li>
+            <li><b>Admitiu disputar um novo cargo</b> em entrevista de agosto de 2026.<small><a href="https://oalagoano.com.br/noticias/2026/08/28/20693-francelino-amaro-admite-possibilidade-de-disputar-cargo-politico-estou-pronto-e-preparado" target="_blank" rel="noopener">O Alagoano, 28/08/2026</a></small></li>
+          </ul></div>
+        <div class="card card-pad"><h3>Cidade completa</h3><div class="sub" style="margin:4px 0 12px">Prefeito, deputados, governador e presidente em cada escola, a mesa da Câmara para 2027-2028 e o perfil do eleitorado.</div>
+          <a class="btn btn-main" href="uniao-dos-palmares">Abrir o raio-X de União dos Palmares →</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div><strong>Fontes:</strong> TSE — Dados Abertos (votação por seção, candidaturas e locais de votação) · IBGE — malha municipal.<br>
+      % dos válidos = votos do candidato sobre votos nominais e de legenda, sem brancos e nulos. Dados gerados em <span id="upd"></span>.</div>
+    <div><strong>PULSO</strong> · Central de Operação e Inteligência · Transforme Tech</div>
+  </footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="uniao-dos-palmares-data.js"></script>
+  <script src="cidade.js?v=2"></script>
+  <script>
+  (() => {
+    const { N, P, S, SP, esc, key, $, acentua, escola, eleito, noLocal, escala, mapa, raio, legenda, tipo, kpi, insight, seg, clicaveis, lideres26 } = PULSO;
+    const D = window.UNIAO_DOS_PALMARES_DATA, E = D.eleicoes, H = D.historico, ver = E.vereador2024;
+    const ANOS = ["2016", "2020", "2024"], NR = H["2024"].nr;
+    const eu = ver.cands.find((c) => c.nr === NR), eleitos = ver.cands.filter(eleito);
+    const media = (eu.votos / ver.validos) * 100;
+    const nome = (c) => esc(acentua(c.nome));
+    const pref = E.prefeito2024.cands.find((c) => c.partido === eu.partido), gov = E.governador2026.cands.find((c) => key(c.nome) === "JHC");
+    // 2012: total da cidade em votacao_candidato_munzona_2012 (TSE); não há votação por escola nesta página
+    const V2012 = { votos: 330, posicao: 33 };
+
+    /* Uma linha por escola. Os códigos dos locais são os mesmos de 2016 a 2024. */
+    const LOC = D.locais.map((l) => {
+      const x = noLocal(ver, l.id), d = x.de(NR), r = { l, id: l.id, nome: escola(l.nome), bairro: acentua(l.bairro), x, votos: d.votos, pct: d.pct, pos: d.pos, h: {} };
+      for (const a of ANOS) {
+        const val = H[a].validos_local[l.id];
+        r.h[a] = val ? { v: H[a].secoes.filter((s) => s.local === l.id).reduce((s, q) => s + q.votos, 0), val } : null;
+        if (r.h[a]) r.h[a].p = (r.h[a].v / val) * 100;
+      }
+      r.pref = noLocal(E.prefeito2024, l.id).de(pref.nr);
+      r.gov = noLocal(E.governador2026, l.id).de(gov.nr);
+      return r;
+    }).sort((a, b) => b.votos - a.votos);
+    const forte = LOC[0];
+
+    /* A lista do partido e o que faltou */
+    const pl = ver.cands.filter((c) => c.partido === eu.partido), dono = pl.find(eleito), lugar = pl.indexOf(eu);
+    const falta = dono.votos - eu.votos + 1, falta20 = dono.votos - H["2020"].votos + 1;
+    const porPartido = {};
+    for (const id in ver.locais) for (const nr in ver.locais[id]) if (!["95", "96", "97"].includes(nr)) porPartido[nr.slice(0, 2)] = (porPartido[nr.slice(0, 2)] || 0) + ver.locais[id][nr];
+    const votosPL = porPartido[NR.slice(0, 2)], qe = Math.round(ver.validos / eleitos.length), minimo = Math.ceil(qe * 0.2);
+    // última cadeira distribuída por média: 8ª do MDB. Para tomá-la, a média do PL com 2 cadeiras teria de passar essa.
+    const mdb = eleitos.filter((c) => c.partido === "MDB").length, corte = porPartido["15"] / mdb, votosPara2 = Math.floor(corte * 2) + 1;
+
+    $("upd").textContent = D.meta.atualizado;
+    $("papel").textContent = `${lugar}º suplente do ${eu.partido} na Câmara de União dos Palmares`;
+    $("tag-p").textContent = `${eu.partido} · ${NR}`;
+    $("hero-lede").innerHTML = `Em 2016 e em 2020 foi o <strong>${H["2020"].posicao}º mais votado</strong> para uma Câmara de <strong>${eleitos.length} cadeiras</strong> e ficou de fora pela conta dos partidos. Em 2024 fez <strong>${N(eu.votos)} votos</strong>.`;
+    $("linha").innerHTML = [["2012", V2012], ...ANOS.map((a) => [a, H[a]])].map(([a, h]) => `<div class="tl-step"><small>${a}</small><b class="num">${N(h.votos)}</b><span>${h.posicao}º mais votado</span></div>`).join("");
+    $("hero-kpis").innerHTML =
+      kpi("Faltaram em 2024", N(falta), `votos para passar ${nome(dono)}, eleito pelo ${eu.partido}`, true) +
+      kpi("Já teve na cidade", N(H["2016"].votos), "votos em 2016, a maior votação") +
+      kpi("Escola mais forte", N(forte.votos), `votos em ${esc(forte.nome)}`) +
+      kpi("De 2020 para 2024", S(eu.votos - H["2020"].votos), `${SP((eu.votos / H["2020"].votos - 1) * 100)}% dos votos`);
+
+    $("insights").innerHTML =
+      insight("Reduto", `<strong>${esc(forte.nome)}</strong>, no ${esc(forte.bairro)}, deu <strong>${P((forte.votos / eu.votos) * 100)}</strong> dos votos de 2024. Ali ele manteve ${N(forte.votos)} dos ${N(forte.h["2020"].v)} votos de 2020.`) +
+      insight("Recuperar", `Com os <strong>${N(H["2020"].votos)}</strong> votos de 2020, teria sido o <strong>${1 + pl.filter((c) => c !== eu && c.votos > H["2020"].votos).length}º</strong> mais votado do ${eu.partido} em 2024, a <strong>${N(falta20)}</strong> votos da cadeira.`) +
+      insight("Espaço no próprio campo", `<strong>${nome(pref)}</strong>, candidato a prefeito do ${eu.partido}, fez <strong>${N(pref.votos)}</strong> votos na cidade. Para cada 100 deles, Francelino teve <strong>${N((eu.votos / pref.votos) * 100)}</strong>.`) +
+      insight("Vento de 2026", `<strong>${nome(gov)}</strong>, eleito governador, teve <strong>${N(gov.votos)}</strong> votos em União dos Palmares, <strong>${P((gov.votos / E.governador2026.validos) * 100)}</strong> dos válidos.`);
+
+    /* ---------- A conta da cadeira ---------- */
+    const cartao = (t, v, p) => `<div class="card"><small>${t}</small><b class="big num">${v}</b><p>${p}</p></div>`;
+    $("conta-cards").innerHTML =
+      cartao("Caminho 1 · ser o primeiro do partido", `+${N(falta)} votos`, `O ${eu.partido} fez uma cadeira, que ficou com <strong>${nome(dono)}</strong> (${N(dono.votos)} votos). Com ${N(dono.votos + 1)}, ela seria de Francelino.`) +
+      cartao("Caminho 2 · o partido fazer duas", `${N(votosPara2)} votos`, `É o que o ${eu.partido} precisaria somar para levar a última cadeira. Fez <strong>${N(votosPL)}</strong>, contando a legenda: faltaram cerca de <strong>${N(votosPara2 - votosPL)}</strong>.`) +
+      cartao("Piso para a segunda cadeira", `${N(minimo)} votos`, `Mesmo com o partido chegando lá, o candidato precisa de 20% do quociente eleitoral. Francelino fez ${N(eu.votos)}: faltaram <strong>${N(minimo - eu.votos)}</strong>.`);
+    $("conta-nota").innerHTML = `Quociente eleitoral de 2024: ${N(qe)} votos (${N(ver.validos)} válidos ÷ ${eleitos.length} cadeiras). A conta mostra o que aconteceu em 2024 e não é previsão: em outra eleição mudam os votos, os partidos e os candidatos.`;
+
+    /* ---------- Mapa ---------- */
+    const MET = {
+      votos: ["Votos em 2024", (r) => r.votos, N], pct: ["% dos válidos em 2024", (r) => r.pct, P], v20: ["Votos em 2020", (r) => r.h["2020"]?.v ?? 0, N],
+      pref: [`${nome(pref)} (${pref.partido}) · prefeito 2024`, (r) => r.pref.pct, P], gov: [`${nome(gov)} · governador 2026`, (r) => r.gov.pct, P],
+    };
+    const st = { m: "votos", loc: forte.id };
+    const mp = mapa("map", D.geo, (id) => { st.loc = id; tudo(); });
+    const centro = D.locais.filter((l) => l.bairro === "Centro");
+    $("z-centro").onclick = () => mp.centro(centro); $("z-cidade").onclick = mp.cidade; $("z-mun").onclick = mp.municipio;
+    const v20 = (r) => (r.h["2020"] ? N(r.h["2020"].v) : "sem urna");
+    function tudo() {
+      const [rot, val, f] = MET[st.m], sc = escala(LOC.map(val), f), mxv = LOC[0].votos;
+      mp.desenha(LOC.map((r) => ({ l: r.l, raio: raio(r.votos, mxv), cor: sc.cor(val(r)),
+        tip: tipo(r.nome, r.bairro, [["Votos em 2024", N(r.votos)], ["% dos válidos", P(r.pct)], ["Votos em 2020", v20(r)], [`${nome(pref)} 2024`, P(r.pref.pct)], [`${nome(gov)} 2026`, P(r.gov.pct)]]) })), st.loc);
+      $("legend").innerHTML = legenda(rot, sc.itens, "Tamanho = votos de Francelino em 2024");
+      const r = LOC.find((x) => x.id === st.loc), top = r.x.lista[0], dif = r.h["2020"] ? r.votos - r.h["2020"].v : null;
+      $("detail").innerHTML = `<div class="det-head"><div class="sec-kicker">Local selecionado</div><h3>${esc(r.nome)}</h3><div class="sub">${esc(r.bairro)} · ${N(r.l.aptos26)} eleitores em 2026</div></div>
+        <div class="det-big"><b class="num">${N(r.votos)}</b><small>votos em 2024</small><div class="det-cmp">${dif === null ? "Sem urna em 2020" : `2020: ${N(r.h["2020"].v)} · <span class="${dif >= 0 ? "up" : "down"}">${S(dif)}</span>`}</div></div>
+        <div class="mini-grid"><div class="mini"><small>% dos válidos</small><b>${P(r.pct)}</b></div><div class="mini"><small>Posição no local</small><b>${r.pos ? r.pos + "º" : "—"}</b></div>
+          <div class="mini"><small>${nome(pref)} 2024</small><b>${P(r.pref.pct)}</b></div><div class="mini"><small>${nome(gov)} 2026</small><b>${P(r.gov.pct)}</b></div></div>
+        <div class="leader">Vereador mais votado aqui: <strong>${nome(top)}</strong> (${esc(top.partido)}), com ${N(top.votos)} votos.</div>
+        <div class="sub" style="margin:14px 0 4px">Quem venceu aqui em 2026</div>${lideres26(D, r.id)}`;
+      const ord = [...LOC].sort((a, b) => val(b) - val(a)), mx = val(ord[0]);
+      $("rank-t").textContent = rot;
+      $("rank").innerHTML = ord.map((q, i) => `<li data-id="${q.id}" class="${q.id === st.loc ? "on" : ""}"><span class="pos">${i + 1}</span><div><div class="nm">${esc(q.nome)}</div><div class="bar off" style="width:${Math.max(2, (val(q) / mx) * 100)}%"></div></div><div class="val num">${st.m === "v20" ? v20(q) : f(val(q))}</div></li>`).join("");
+      clicaveis($("rank"), (id) => { const y = $("rank").scrollTop; st.loc = id; tudo(); $("rank").scrollTop = y; });
+    }
+    seg("seg", (v) => { st.m = v; tudo(); });
+    tudo();
+
+    /* ---------- Escola por escola ---------- */
+    const par = (h) => (h ? `${N(h.v)} <span style="color:var(--muted)">${P(h.p)}</span>` : `<span style="color:var(--muted)">sem urna</span>`);
+    $("tbl").innerHTML = `<thead><tr><th>Local</th><th class="r">2016</th><th class="r">2020</th><th class="r">2024</th><th class="r">Votos 20→24</th><th class="r">Posição 2024</th><th class="r">Brunno Lopes 2024</th><th class="r">JHC 2026</th></tr></thead><tbody>${LOC.map((r) => {
+      const d = r.h["2020"] ? r.votos - r.h["2020"].v : null;
+      return `<tr class="click" data-id="${r.id}"><td title="${esc(r.l.end)}"><b>${esc(r.nome)}</b></td><td class="r num">${par(r.h["2016"])}</td><td class="r num">${par(r.h["2020"])}</td><td class="r num"><b>${N(r.votos)}</b> <span style="color:var(--muted)">${P(r.pct)}</span></td>
+      <td class="r num ${d === null ? "" : d >= 0 ? "up" : "down"}">${d === null ? "—" : S(d)}</td><td class="r num">${r.pos ? r.pos + "º" : "—"}</td><td class="r num">${N(r.pref.votos)} <span style="color:var(--muted)">${P(r.pref.pct)}</span></td><td class="r num">${N(r.gov.votos)} <span style="color:var(--muted)">${P(r.gov.pct)}</span></td></tr>`;
+    }).join("")}</tbody>`;
+    clicaveis($("tbl"), (id) => { st.loc = id; tudo(); $("mapa").scrollIntoView({ behavior: "smooth" }); });
+
+    // Escola que cedeu seções em 2024 é comparada junto com a que recebeu
+    const JUNTA = { "21-2003": "21-1040", "21-1996": "21-1368" }, grupo = {};
+    for (const r of LOC) { const g = (grupo[JUNTA[r.id] || r.id] ||= { nomes: [], v20: 0, v24: 0 }); JUNTA[r.id] ? g.nomes.push(r.nome) : g.nomes.unshift(r.nome); g.v24 += r.votos; g.v20 += r.h["2020"]?.v || 0; }
+    const quedas = Object.values(grupo).map((g) => ({ ...g, d: g.v24 - g.v20 })).filter((g) => g.d < 0).sort((a, b) => a.d - b.d).slice(0, 8);
+    $("queda").innerHTML = quedas.map((g) => `<div class="cbar"><div><div class="nm"><span>${esc(g.nomes.join(" + "))}</span></div><div class="t" style="width:${(g.d / quedas[0].d) * 100}%;background:var(--bad)"></div></div><div class="v num">${S(g.d)}<br><small style="color:var(--muted);font-weight:500">${N(g.v20)} → ${N(g.v24)}</small></div></div>`).join("");
+    const nomeLocal = (id) => LOC.find((r) => r.id === id).nome;
+    const secs = H["2024"].secoes.map((q) => ({ ...q, p: (q.votos / q.comp) * 100 })).sort((a, b) => b.p - a.p).slice(0, 8);
+    $("sec-top").innerHTML = secs.map((q) => `<div class="cbar me"><div><div class="nm"><span>Seção ${q.s}</span><small>${esc(nomeLocal(q.local))}</small></div><div class="t" style="width:${(q.p / secs[0].p) * 100}%"></div></div><div class="v num">${P(q.p)}<br><small style="color:var(--muted);font-weight:500">${N(q.votos)} votos</small></div></div>`).join("");
+
+    /* ---------- Partido e Câmara ---------- */
+    const barra = (c, mx, sub) => `<div class="cbar ${c.nr === NR ? "me" : ""}"><div><div class="nm"><span>${nome(c)}</span><small>${sub}</small></div><div class="t" style="width:${(c.votos / mx) * 100}%"></div></div><div class="v num">${N(c.votos)}</div></div>`;
+    $("pl-sub").textContent = `${N(votosPL)} votos no partido, contando a legenda. Os dez mais votados:`;
+    $("pl").innerHTML = pl.slice(0, 10).map((c, i) => barra(c, pl[0].votos, eleito(c) ? "eleito" : `${i}º suplente`)).join("");
+    const pp = {}; eleitos.forEach((c) => (pp[c.partido] = (pp[c.partido] || 0) + 1));
+    $("cam-sub").textContent = Object.entries(pp).sort((a, b) => b[1] - a[1]).map(([p, n]) => `${n} ${p}`).join(" · ");
+    $("cam").innerHTML = eleitos.map((c) => barra(c, eleitos[0].votos, esc(c.partido))).join("");
+  })();
+  </script>
+</body>
+</html>

@@ -12,9 +12,11 @@ window.PULSO = (() => {
   const $ = (id) => document.getElementById(id);
 
   // O cadastro do TSE vem sem alguns acentos e com o tipo da escola no nome.
-  const ACENTO = [["Tenorio", "Tenório"], ["Gracas", "Graças"], ["Macio", "Mácio"], ["Fabio", "Fábio"], ["(ifal)", "(IFAL)"], ["Jhc", "JHC"], ["Flavio", "Flávio"]];
+  const ACENTO = [["Tenorio", "Tenório"], ["Gracas", "Graças"], ["Macio", "Mácio"], ["Fabio", "Fábio"], ["(ifal)", "(IFAL)"], ["Jhc", "JHC"], ["Flavio", "Flávio"],
+    ["Colegio", "Colégio"], ["Educandario", "Educandário"], ["Olimpia Augusta", "Olímpia Augusta"], ["Dr. Mario Gomes", "Dr. Mário Gomes"], ["Jose Correia", "José Correia"], ["Dr Jorge", "Dr. Jorge"],
+    ["Luiza de Franca", "Luiza de França"], ["Nova Esperaça", "Nova Esperança"], ["Correia Araujo", "Correia Araújo"], ["Cj Res ", "Conj. Res. "], ["Forca do Campo", "Força do Campo"]];
   const acentua = (s) => ACENTO.reduce((t, [a, b]) => t.split(a).join(b), String(s || ""));
-  const escola = (s) => acentua(s).replace(/^Escola (Municipal|Estadual)( de (Ensino Fundamental|Educação Básica|Educação Infantil))? /, "");
+  const escola = (s) => acentua(s).replace(/^Escola ((Municipal|Estadual)( de (Ensino Fundamental|Educação Básica|Educação Infantil))?|de Ensino Fundamental) /, "");
   const sit = (s) => String(s || "").replace(/^Eleito Por Qp$/i, "Eleito por QP").replace(/^Eleito Por M.dia$/i, "Eleito por média").replace(/^Não Eleito$/i, "Não eleito");
   const eleito = (c) => /^Eleito/i.test(c.sit);
 
