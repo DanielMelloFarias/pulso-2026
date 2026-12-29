@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#030A12">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="PULSO · Francelino Amaro, União dos Palmares (AL): quatro eleições para vereador contadas em fios de luz, um por voto. Dados oficiais do TSE.">
+  <title>PULSO · Francelino Amaro · Cada voto é um fio de luz</title>
+  <link rel="icon" href="assets/pulso-mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/pulso-app-icon-180.png">
+  <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+    @font-face { font-family: "Plus Jakarta Sans"; src: url("assets/fonts/plus-jakarta-sans-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+    :root {
+      --noite: #030A12; --bg: #06111D; --chapa: #081624; --linha: rgba(148,190,230,.16); --linha-2: rgba(148,190,230,.34);
+      --texto: #F8FAFC; --claro: #cde2fb; --suave: #9fb1c6; --azul: #38BDF8; --azul-2: #3987e5; --fundo: #2d5f9e; --ouro: #F5B13D;
+      --lado: clamp(20px, 5vw, 84px); --titulo: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif; --corpo: "Inter", "Segoe UI", system-ui, sans-serif;
+      color-scheme: dark;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: var(--noite); -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--noite); color: var(--texto); font: 400 1rem/1.55 var(--corpo); overflow-x: clip; }
+    h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; } ul, ol { list-style: none; }
+    h1, h2, h3, .n { font-family: var(--titulo); font-weight: 300; letter-spacing: -.045em; word-spacing: .1em; text-wrap: balance; }
+    a { color: inherit; } button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--azul); outline-offset: 4px; border-radius: 4px; }
+    .num, .n { font-variant-numeric: tabular-nums; }
+    .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .pular { position: fixed; z-index: 60; left: var(--lado); top: -80px; background: var(--texto); color: var(--noite); padding: 13px 18px; border-radius: 0 0 8px 8px; font-weight: 600; } .pular:focus { top: 0; }
+
+    /* ---------- Barra ---------- */
+    .barra { position: fixed; z-index: 30; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px var(--lado); }
+    .marca { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; font: 600 .95rem/1 var(--titulo); letter-spacing: .02em; } .marca img { width: 28px; height: 28px; }
+    .barra nav { display: flex; gap: 26px; } .barra nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: .9rem; color: var(--claro); text-decoration: none; } .barra nav a:hover { color: #fff; text-decoration: underline; text-underline-offset: 6px; }
+    .barra::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #050d17; border-bottom: 1px solid var(--linha); pointer-events: none; opacity: 0; transition: opacity .3s; } .fora .barra::before { opacity: 1; }
+
+    /* ---------- Palco ---------- */
+    #trilho { position: relative; height: calc(var(--telas, 10) * 100vh); height: calc(var(--telas, 10) * 100svh); }
+    #palco { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--noite); }
+    #quadro { position: absolute; inset: 0; background: url("assets/francelino-v3/quadro-abertura.webp") center / cover no-repeat; animation: surge .5s 1.2s both; } @keyframes surge { from { opacity: 0; } }
+    #fios { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .5s; } .com-luz #fios { opacity: 1; }
+    #palco::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 108px; background: linear-gradient(rgba(3,10,18,.86), rgba(3,10,18,.5) 55%, transparent); pointer-events: none; }
+    #palco::after { content: ""; position: absolute; inset: auto 0 0; height: 14vh; background: linear-gradient(transparent, var(--noite)); pointer-events: none; }
+    .ancora { position: absolute; left: 0; top: calc(var(--em, 0) * 100vh); top: calc(var(--em, 0) * 100svh); width: 1px; height: 1px; }
+    .cena { position: absolute; z-index: 2; pointer-events: none; transform: translateY(var(--dy, 0)); max-width: 30rem; }
+    .cena .olho { word-spacing: .1em; font: 500 1.02rem/1.3 var(--titulo); color: var(--claro); margin-bottom: 14px; }
+    .cena h2 { line-height: .9; } .cena .n { display: block; font-size: clamp(6.4rem, 14.5vw, 14.5rem); letter-spacing: -.075em; line-height: .82; margin-left: -.045em; } .cena .n .so-leitor { font-size: 1rem; } .cena .n i { font-style: normal; color: var(--azul); }
+    .cena .t { display: block; word-spacing: .08em; font-size: clamp(1.45rem, 2.35vw, 2.4rem); line-height: 1.12; letter-spacing: -.035em; margin-top: 24px; }
+    .cena .curta { margin-top: 14px; color: var(--claro); font-size: 1.02rem; max-width: 25rem; text-wrap: pretty; }
+    #c-abertura { left: var(--lado); top: 50%; max-width: none; transform: translateY(calc(-50% + var(--dy, 0px))); }
+    #c-abertura h1 { font-size: clamp(4.4rem, 11.4vw, 12rem); line-height: .88; letter-spacing: -.07em; margin-left: -.05em; }
+    #c-abertura p { font-size: 1.08rem; color: var(--claro); max-width: 31rem; } #c-abertura .papel { color: var(--texto); font: 400 clamp(1.15rem, 1.6vw, 1.5rem)/1.3 var(--titulo); letter-spacing: -.02em; word-spacing: .06em; margin: 34px 0 10px; max-width: none; }
+    #c-2012 { right: var(--lado); top: 15%; } #c-2016 { right: var(--lado); bottom: 11%; } #c-2020 { left: var(--lado); top: 13%; } #c-2020 .curta { max-width: min(21rem, 23.5vw); } #c-2024 { left: var(--lado); bottom: 11%; }
+    #c-falta, #c-anel { left: 50%; top: 51.5%; width: min(25rem, 30vw); text-align: center; transform: translate(-50%, calc(-50% + var(--dy, 0px))); }
+    #c-falta .n, #c-anel .n { font-size: clamp(5rem, 9.2vw, 9.4rem); margin-left: 0; } #c-falta .t, #c-anel .t { font-size: clamp(1.2rem, 1.7vw, 1.75rem); margin-top: 16px; } #c-falta .curta, #c-anel .curta { font-size: .97rem; margin: 12px auto 0; max-width: 19rem; text-wrap: balance; }
+    #c-anel .n { color: var(--ouro); }
+    #rotulos { position: absolute; inset: 0; z-index: 1; opacity: 0; visibility: hidden; } .rot { position: absolute; left: 0; top: 0; display: flex; align-items: baseline; gap: 10px; white-space: nowrap; font-size: .84rem; line-height: 1; color: var(--claro); } .rot b { font: 500 .95rem/1 var(--titulo); font-variant-numeric: tabular-nums; min-width: 2.1em; text-align: right; color: #fff; }
+    #cont { position: absolute; z-index: 2; left: var(--lado); bottom: 26px; font-size: .88rem; color: var(--suave); } #cont b { color: var(--texto); font-weight: 600; font-variant-numeric: tabular-nums; }
+    #marcos { position: absolute; z-index: 3; right: var(--lado); bottom: 12px; display: flex; gap: 4px; } #marcos a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; font-size: .88rem; color: var(--suave); text-decoration: none; } #marcos a::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 9px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.2,.8,.2,1); } #marcos a:hover, #marcos a[aria-current] { color: #fff; } #marcos a[aria-current]::after { transform: none; }
+
+    /* ---------- Painel ---------- */
+    #painel { position: relative; z-index: 5; margin-top: calc(-62vh - 80px); margin-top: calc(-62svh - 80px); padding: 80px clamp(12px, 3vw, 48px) 0; overflow: clip; }
+    #cartao { max-width: 1360px; margin: 0 auto; background: var(--chapa); border: 1px solid var(--linha-2); border-radius: 22px; box-shadow: 0 -30px 120px rgba(3,10,18,.85); transform-origin: 50% 0; padding: clamp(24px, 4vw, 60px); }
+    .topo { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px 60px; align-items: end; } .topo h2, .bloco > h2 { font-size: clamp(2.3rem, 4.6vw, 4.4rem); line-height: 1; } .topo p { color: var(--claro); max-width: 34rem; text-wrap: pretty; }
+    .anos { margin-top: clamp(30px, 4vw, 56px); } .anos li { display: grid; grid-template-columns: 4.4rem 1fr 6rem 9.5rem; gap: 18px; align-items: center; padding: 15px 0; border-top: 1px solid var(--linha); } .anos .ano { font: 400 1.1rem/1 var(--titulo); color: var(--claro); } .anos .v { font: 300 2.1rem/1 var(--titulo); letter-spacing: -.04em; text-align: right; } .anos .p { color: var(--suave); font-size: .92rem; }
+    .fita { display: block; height: 16px; border-radius: 0 4px 4px 0; background: linear-gradient(90deg, var(--fundo), var(--azul)); }
+    .contas { display: grid; grid-template-columns: 1.25fr 1fr 1fr; margin-top: clamp(40px, 5vw, 72px); border-top: 1px solid var(--linha); } .contas > div { padding: 28px 30px 6px 0; } .contas > div + div { border-left: 1px solid var(--linha); padding-left: 30px; }
+    .contas h3 { font-size: 1.12rem; letter-spacing: -.02em; font-weight: 400; color: var(--claro); } .contas .g { display: block; font: 300 clamp(3rem, 5vw, 5rem)/1 var(--titulo); letter-spacing: -.06em; margin: 10px 0 12px; } .contas .ouro { color: var(--ouro); } .contas p { color: var(--claro); font-size: .97rem; text-wrap: pretty; } .contas p strong { color: #fff; font-weight: 600; }
+    .nota { margin-top: 24px; color: var(--suave); font-size: .9rem; max-width: 62rem; text-wrap: pretty; }
+    .duas { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 20px clamp(28px, 4vw, 64px); margin-top: clamp(52px, 6vw, 92px); align-items: start; }
+    .duas h2, .sub-h { font-size: clamp(1.7rem, 2.7vw, 2.6rem); line-height: 1.06; } .duas .guia { color: var(--claro); margin: 12px 0 20px; max-width: 40rem; font-size: .97rem; text-wrap: pretty; }
+    .lig { display: inline-block; width: 15px; height: 12px; margin: 0 5px -1px 0; background: repeating-linear-gradient(90deg, var(--c) 0 2px, transparent 2px 4px); }
+    .escolas { container-type: inline-size; } .escolas button { display: grid; grid-template-columns: 12.5rem minmax(0, 1fr) 6.4rem; gap: 14px; align-items: center; width: 100%; min-height: 46px; padding: 7px 0; border-top: 1px solid var(--linha); } .escolas .nome { font-size: .93rem; line-height: 1.25; color: var(--claro); } .escolas .de { white-space: nowrap; text-align: right; font-size: .9rem; color: var(--suave); } .escolas .de b { color: #fff; font: 500 1.08rem/1 var(--titulo); }
+    .fios-v { --passo: 4px; display: block; height: 18px; transition: height .25s cubic-bezier(.2,.8,.2,1); background: repeating-linear-gradient(90deg, var(--azul) 0 2px, transparent 2px var(--passo)) 0 0 / calc(var(--a) * var(--passo)) 100% no-repeat, repeating-linear-gradient(90deg, #38628f 0 2px, transparent 2px var(--passo)) 0 50% / calc(var(--t) * var(--passo)) 62% no-repeat; }
+    @container (max-width: 730px) { .escolas button { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 11px 0; } .escolas .fios-v { grid-column: 1 / -1; grid-row: 2; } } @container (max-width: 406px) { .escolas .fios-v { --passo: 3px; } } @container (max-width: 304px) { .escolas .fios-v { --passo: 2.5px; } }
+    .escolas button:hover .nome, .escolas [aria-expanded="true"] .nome { color: #fff; } .escolas button:hover .fios-v, .escolas [aria-expanded="true"] .fios-v { height: 28px; }
+    #aside { position: sticky; top: 84px; } #ficha { border: 1px solid var(--linha-2); border-radius: 14px; padding: 26px; background: #0a1c2e; } #ficha h3 { font-size: 1.6rem; line-height: 1.12; } #ficha .on { color: var(--suave); font-size: .9rem; margin-top: 6px; }
+    .tres { display: grid; grid-template-columns: repeat(3, 1fr); margin: 22px 0; border-block: 1px solid var(--linha); } .tres div { padding: 14px 0; } .tres dt { color: var(--suave); font-size: .86rem; } .tres dd { font: 300 2.3rem/1.05 var(--titulo); letter-spacing: -.05em; } .tres dd.vazio { font: 400 .9rem/1.3 var(--corpo); letter-spacing: 0; color: var(--suave); padding-top: 8px; }
+    .lin { display: grid; gap: 0; } .lin div { display: flex; justify-content: space-between; gap: 18px; padding: 9px 0; font-size: .92rem; } .lin div + div { border-top: 1px solid var(--linha); } .lin dt { color: var(--suave); } .lin dd { text-align: right; }
+    .lista li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 16px; padding: 11px 0; border-top: 1px solid var(--linha); font-size: .95rem; color: var(--claro); } .lista small { color: var(--suave); font-size: .84rem; margin-left: 8px; } .lista b { font: 500 1rem/1.3 var(--titulo); } .lista span.f { grid-column: 1 / -1; height: 5px; border-radius: 0 3px 3px 0; background: #38628f; } .lista .eu { color: #fff; font-weight: 600; } .lista .eu .f { background: var(--azul); }
+    .pl { margin-top: clamp(52px, 6vw, 92px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); gap: 20px clamp(28px, 4vw, 64px); } .pl > div p { color: var(--claro); margin-top: 14px; font-size: .97rem; text-wrap: pretty; }
+
+    /* ---------- Depois do painel ---------- */
+    .bloco { max-width: 1360px; margin: 0 auto; padding: clamp(76px, 10vw, 150px) calc(clamp(12px, 3vw, 48px) + clamp(12px, 3vw, 48px)) 0; } .bloco > .guia { color: var(--claro); max-width: 44rem; margin-top: 20px; font-size: 1.05rem; text-wrap: pretty; }
+    .varia { margin-top: 44px; } .varia li { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr) 6.5rem; gap: 18px; align-items: center; padding: 10px 0; border-top: 1px solid var(--linha); } .varia .nm { color: var(--claro); font-size: .95rem; line-height: 1.3; } .varia .eixo { position: relative; height: 16px; } .varia .eixo::before { content: ""; position: absolute; left: var(--zero); top: -11px; bottom: -11px; width: 1px; background: var(--linha-2); } .varia .eixo i { position: absolute; top: 0; bottom: 0; left: var(--x); width: var(--w); background: #5b8fd0; border-radius: 4px 0 0 4px; } .varia .sobe .eixo i { background: #7fe0ff; border-radius: 0 4px 4px 0; } .varia .d { text-align: right; } .varia .d b { font: 500 1.12rem/1 var(--titulo); } .varia .d small { display: block; color: var(--suave); font-size: .84rem; margin-top: 3px; }
+    .traj { margin-top: 44px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 clamp(28px, 5vw, 80px); } .traj li { border-top: 1px solid var(--linha); padding: 26px 0 30px; } .traj p { font: 300 clamp(1.25rem, 1.9vw, 1.7rem)/1.28 var(--titulo); letter-spacing: -.025em; word-spacing: .06em; color: var(--claro); text-wrap: pretty; } .traj p strong { color: #fff; font-weight: 400; } .traj a { display: inline-flex; align-items: center; min-height: 44px; font-size: .92rem; color: var(--azul); text-underline-offset: 5px; }
+    .portas { margin-top: 44px; border-bottom: 1px solid var(--linha); } .portas a { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 30px 0; border-top: 1px solid var(--linha); text-decoration: none; } .portas b { display: block; font: 300 clamp(1.6rem, 3.4vw, 3.1rem)/1.08 var(--titulo); letter-spacing: -.045em; word-spacing: .1em; } .portas span { color: var(--suave); display: block; margin-top: 8px; } .portas svg { flex: none; width: 34px; transition: transform .3s cubic-bezier(.2,.8,.2,1); } .portas a:hover svg { transform: translateX(8px); }
+    footer { max-width: 1360px; margin: 0 auto; padding: 70px calc(clamp(12px, 3vw, 48px) + clamp(12px, 3vw, 48px)) 60px; color: var(--suave); font-size: .88rem; display: grid; gap: 10px; } footer p { max-width: 62rem; text-wrap: pretty; }
+
+    /* ---------- Celular ---------- */
+    @media (max-aspect-ratio: 1/1) {
+      #quadro { background-image: url("assets/francelino-v3/quadro-abertura-cel.webp"); }
+      .cena, #c-2012, #c-2016, #c-2020, #c-2024 { left: var(--lado); right: var(--lado); max-width: 34rem; }
+      .cena .n { font-size: clamp(5.6rem, 29vw, 11rem); } .cena .t { font-size: clamp(1.45rem, 6.2vw, 2.4rem); margin-top: 14px; } .cena .olho { margin-bottom: 8px; } .cena .curta { font-size: 1rem; margin-top: 10px; }
+      #c-abertura { top: auto; bottom: 92px; transform: translateY(var(--dy, 0)); } #c-abertura h1 { font-size: clamp(3.9rem, 20.5vw, 9rem); } #c-abertura .papel { margin: 22px 0 8px; }
+      #c-2012 { top: auto; bottom: 88px; } #c-2016 { bottom: auto; top: 84px; } #c-2020 { top: 72px; } #c-2020 .curta { max-width: 25rem; } #c-2024 { bottom: 76px; }
+      #c-2020 .n, #c-2024 .n { font-size: clamp(4.6rem, 21vw, 9rem); } #c-2020 .t, #c-2024 .t { font-size: clamp(1.25rem, 5.2vw, 2rem); margin-top: 8px; } #c-2020 .curta, #c-2024 .curta { font-size: .95rem; margin-top: 8px; }
+      #c-falta, #c-anel { left: var(--lado); right: var(--lado); width: auto; max-width: none; top: 40svh; transform: translateY(var(--dy, 0)); } #c-falta .n, #c-anel .n { position: absolute; left: 0; right: 0; top: 0; transform: translateY(-50%); font-size: clamp(4.4rem, 21vw, 9rem); } #c-falta .olho, #c-anel .olho { position: absolute; left: 0; right: 0; top: calc(-1 * clamp(4.6rem, 20vw, 9rem)); margin: 0; font-size: .92rem; }
+      #c-falta .t, #c-anel .t { margin-top: 29svh; font-size: clamp(1.45rem, 6.2vw, 2.4rem); } #c-falta .curta, #c-anel .curta { font-size: 1rem; max-width: 22rem; }
+      .rot { font-size: .75rem; gap: 7px; } .rot b { font-size: .84rem; } .rot span { max-width: 41vw; overflow: hidden; text-overflow: ellipsis; padding-block: 2px; }
+      #cont { bottom: 18px; font-size: .8rem; } #marcos { bottom: 4px; right: 10px; gap: 0; } #marcos a { padding: 0 8px; font-size: .8rem; } #marcos .ext { display: none; } #cont span { position: absolute; clip-path: inset(50%); }
+      .barra { padding-block: 8px; } .barra nav { gap: 16px; white-space: nowrap; } .barra nav .ext { display: none; }
+    }
+    @media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+      #c-2020 { top: 56px; } #c-2024 { bottom: 62px; } #c-2020 .n, #c-2024 .n { font-size: 4rem; } #c-2020 .curta, #c-2024 .curta { font-size: .86rem; line-height: 1.35; margin-top: 6px; } #c-2020 .t, #c-2024 .t { font-size: 1.2rem; margin-top: 6px; }
+    }
+    @media (max-width: 1100px) { .duas { grid-template-columns: minmax(0, 1fr); } #aside { display: none; } #ficha { margin: 4px 0 18px; padding: 20px; } }
+    @media (max-width: 980px) {
+      #cartao { padding: 28px 20px 36px; border-radius: 18px; } .topo, .pl, .traj { grid-template-columns: minmax(0, 1fr); } .contas { grid-template-columns: 1fr; } .contas > div, .contas > div + div { border-left: 0; padding: 22px 0; } .contas > div + div { border-top: 1px solid var(--linha); }
+    }
+    @media (max-width: 640px) {
+      .anos li { grid-template-columns: 3.4rem 1fr auto; gap: 8px 12px; } .anos .fita { grid-column: 1 / -1; grid-row: 2; } .anos .p { text-align: right; order: 3; } .anos .v { text-align: left; font-size: 1.9rem; } .anos .ano { align-self: center; }
+      .bloco, footer { padding-inline: 20px; }
+      .varia li { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; } .varia .eixo { grid-column: 1 / -1; grid-row: 2; height: 12px; } .varia .eixo::before { top: -3px; bottom: -3px; } .portas a { padding: 24px 0; }
+    }
+    /* Tela baixa e larga (notebook pequeno, celular deitado) */
+    @media (min-aspect-ratio: 1/1) and (max-height: 720px) { .cena .n { font-size: clamp(4rem, 18.5vh, 11rem); } .cena .t { margin-top: 14px; } .cena .curta { margin-top: 10px; } #c-2016, #c-2024 { bottom: 9%; } #c-2012, #c-2020 { top: 13%; } #c-abertura h1 { font-size: clamp(3.6rem, 22vh, 11rem); } #c-falta .n, #c-anel .n { font-size: clamp(3rem, 12vh, 8rem); } #c-falta .olho, #c-anel .olho { margin-bottom: 8px; font-size: .9rem; } #c-falta .t, #c-anel .t { font-size: clamp(.95rem, 2.9vh, 1.75rem); margin-top: 8px; } #c-falta .curta, #c-anel .curta { font-size: .84rem; margin-top: 6px; max-width: 15rem; } .rot { font-size: .76rem; } .rot b { font-size: .82rem; } }
+    @media (min-aspect-ratio: 1/1) and (max-height: 480px) { .cena .curta { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #c-2016, #c-2024 { bottom: 56px; } .rot { font-size: .68rem; } .rot b { font-size: .72rem; } .rot span { max-width: 28vw; overflow: hidden; text-overflow: ellipsis; } .cena .t { font-size: 1.15rem; } #c-2020 .t { max-width: 26vw; } #c-abertura p, #c-abertura .papel { font-size: .95rem; max-width: 46vw; } #c-abertura .papel { margin: 14px 0 4px; } #marcos .ext { display: none; } }
+
+    /* ---------- Sem WebGL2: a mesma história em quadros parados, na leitura normal ---------- */
+    .sem-luz #trilho { height: auto; } .sem-luz #palco { position: static; height: auto; overflow: visible; } .sem-luz :is(#fios, #quadro, #rotulos, #cont, #marcos, .ancora), .sem-luz #palco::before, .sem-luz #palco::after { display: none; }
+    .sem-luz #palco .cena { position: relative; inset: auto; transform: none; max-width: none; width: auto; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 104px var(--lado) 80px; background: center / cover no-repeat; border-bottom: 1px solid var(--linha); text-align: left; }
+    .sem-luz #palco .cena > * { width: 100%; max-width: 27rem; } .sem-luz #palco #c-abertura > * { max-width: none; } .sem-luz #palco :is(#c-2012, #c-2016) { align-items: flex-end; } .sem-luz #palco :is(#c-2012, #c-2020) { justify-content: flex-start; } .sem-luz #palco :is(#c-2016, #c-2024) { justify-content: flex-end; } .sem-luz #palco :is(#c-falta, #c-anel) { align-items: center; text-align: center; } .sem-luz #palco :is(#c-falta, #c-anel) > * { max-width: 24rem; }
+    .sem-luz #palco #c-2020 > * { max-width: 21rem; } .sem-luz #palco :is(#c-falta, #c-anel) .curta { max-width: 17rem; } .sem-luz .barra::before { opacity: 1; } .sem-luz #painel { margin-top: 0; }
+    .sem-luz #palco #c-abertura { background-image: url("assets/francelino-v3/quadro-abertura.webp"); } .sem-luz #palco #c-2012 { background-image: url("assets/francelino-v3/quadro-2012.webp"); } .sem-luz #palco #c-2016 { background-image: url("assets/francelino-v3/quadro-2016.webp"); } .sem-luz #palco #c-2020 { background-image: url("assets/francelino-v3/quadro-2020.webp"); } .sem-luz #palco #c-2024 { background-image: url("assets/francelino-v3/quadro-2024.webp"); } .sem-luz #palco #c-falta { background-image: url("assets/francelino-v3/quadro-falta.webp"); } .sem-luz #palco #c-anel { background-image: url("assets/francelino-v3/quadro-anel.webp"); }
+    @media (max-aspect-ratio: 1/1) {
+      .sem-luz #palco .cena { align-items: flex-start; justify-content: flex-end; padding: 76px var(--lado) 60px; } .sem-luz #palco #c-2012 { justify-content: flex-end; } .sem-luz #palco :is(#c-2016, #c-2020) { justify-content: flex-start; } .sem-luz #palco :is(#c-falta, #c-anel) { align-items: center; } .sem-luz #palco :is(#c-falta, #c-anel) :is(.n, .olho, .t) { position: static; transform: none; margin-top: 8px; }
+      .sem-luz #palco #c-abertura { background-image: url("assets/francelino-v3/quadro-abertura-cel.webp"); } .sem-luz #palco #c-2012 { background-image: url("assets/francelino-v3/quadro-2012-cel.webp"); } .sem-luz #palco #c-2016 { background-image: url("assets/francelino-v3/quadro-2016-cel.webp"); } .sem-luz #palco #c-2020 { background-image: url("assets/francelino-v3/quadro-2020-cel.webp"); } .sem-luz #palco #c-2024 { background-image: url("assets/francelino-v3/quadro-2024-cel.webp"); } .sem-luz #palco #c-falta { background-image: url("assets/francelino-v3/quadro-falta-cel.webp"); } .sem-luz #palco #c-anel { background-image: url("assets/francelino-v3/quadro-anel-cel.webp"); }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <a class="pular" href="#painel">Pular para os números</a>
+  <header class="barra">
+    <a class="marca" href="/" aria-label="PULSO, início"><img src="assets/pulso-mark-inverse.svg" alt="" width="28" height="28">PULSO</a>
+    <nav aria-label="Páginas"><a href="#painel">Números</a><a class="ext" href="francelino-amaro">Tabela completa</a><a href="uniao-dos-palmares">União dos Palmares</a></nav>
+  </header>
+
+  <main>
+    <section id="trilho" aria-label="Quatro eleições em fios de luz">
+      <i class="ancora" id="abertura"></i><i class="ancora" id="2012"></i><i class="ancora" id="2016"></i><i class="ancora" id="2020"></i><i class="ancora" id="2024"></i><i class="ancora" id="falta"></i><i class="ancora" id="anel"></i>
+      <div id="palco">
+        <div id="quadro"></div>
+        <canvas id="fios" role="img" aria-label="Feixe de fios de luz, um para cada voto de Francelino Amaro. O feixe muda de tamanho a cada eleição e no fim fecha um anel com os votos que faltaram para a cadeira, em dourado."></canvas>
+        <div id="rotulos" aria-hidden="true"></div>
+        <div class="cena" id="c-abertura"><h1>Francelino <br>Amaro</h1><p class="papel" id="papel"></p><p id="abre-n"></p></div>
+        <div class="cena" id="c-2012"></div>
+        <div class="cena" id="c-2016"></div>
+        <div class="cena" id="c-2020"></div>
+        <div class="cena" id="c-2024"></div>
+        <div class="cena" id="c-falta"></div>
+        <div class="cena" id="c-anel"></div>
+        <p id="cont" aria-hidden="true"><b></b> <span></span></p>
+        <nav id="marcos" aria-label="Momentos da história"><a href="#2012" data-c="2012">2012</a><a href="#2016" data-c="2016">2016</a><a href="#2020" data-c="2020">2020</a><a href="#2024" data-c="2024">2024</a><a href="#falta" data-c="falta anel">A conta</a><a class="ext" href="#painel" data-c="painel">Painel</a></nav>
+      </div>
+    </section>
+
+    <section id="painel" tabindex="-1" aria-labelledby="painel-h">
+      <div id="cartao">
+        <div class="topo"><h2 id="painel-h">Os números por trás dos fios</h2><p id="topo-p"></p></div>
+        <ol class="anos" id="anos" aria-label="Votos por eleição"></ol>
+        <div class="contas" id="contas"></div>
+        <p class="nota" id="nota-conta"></p>
+        <div class="duas">
+          <div><h2 id="escolas-h">Votos por escola</h2><p class="guia" id="escolas-p"></p><ul class="escolas" id="escolas" aria-labelledby="escolas-h"></ul></div>
+          <div id="aside"><div id="ficha" aria-live="polite"></div></div>
+        </div>
+        <div class="pl"><div><h2 class="sub-h" id="pl-h"></h2><p id="pl-p"></p></div><ol class="lista" id="lista" aria-labelledby="pl-h"></ol></div>
+      </div>
+    </section>
+
+    <section class="bloco" aria-labelledby="varia-h"><h2 id="varia-h">De 2020 para 2024</h2><p class="guia" id="varia-p"></p><ul class="varia" id="varia"></ul><p class="nota" id="nota-urnas"></p></section>
+    <section class="bloco" aria-labelledby="traj-h"><h2 id="traj-h">Trajetória pública</h2><ul class="traj" id="traj"></ul></section>
+    <section class="bloco" aria-labelledby="portas-h"><h2 id="portas-h">Continue a leitura</h2>
+      <div class="portas">
+        <a href="francelino-amaro"><div><b>Tabela completa por escola</b><span>Mapa, seções eleitorais e a Câmara eleita</span></div><svg viewBox="0 0 34 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M0 8h32M25 1l7 7-7 7"/></svg></a>
+        <a href="uniao-dos-palmares"><div><b>União dos Palmares</b><span>Prefeito, deputados, governador e presidente em cada escola</span></div><svg viewBox="0 0 34 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M0 8h32M25 1l7 7-7 7"/></svg></a>
+      </div>
+    </section>
+  </main>
+  <footer><p id="fontes"></p><p>Cada fio representa um voto contado na urna, sem identificar o eleitor. A forma, o caminho e o brilho dos fios são ilustração; a quantidade é a oficial.</p><p id="data"></p></footer>
+  <noscript><p style="padding:24px">Esta página precisa de JavaScript. Os mesmos números estão em <a href="francelino-amaro">francelino-amaro</a>.</p></noscript>
+
+  <script src="uniao-dos-palmares-data.js"></script>
+  <script src="cidade.js"></script>
+  <script src="francelino-amaro-dados.js"></script>
+  <script type="module" src="assets/francelino-v3/painel.js"></script>
+  <script type="module" src="assets/francelino-v3/cena.js"></script>
+</body>
+</html>
