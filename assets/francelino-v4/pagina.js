@@ -54,7 +54,7 @@ window.PAGINA_V4 = (async () => {
     const r = (v) => m.raio(v), d = r(100) * 2, ps = d > 50 ? [100, 50, 10] : [100, 20];
     el.innerHTML = `<div class="l-votos"><svg width="${d + 38}" height="${d + 12}" aria-hidden="true">${ps.map((v) => `<circle cx="${d / 2 + 2}" cy="${d + 10 - r(v)}" r="${r(v)}"/><line x1="${d / 2 + 2}" x2="${d + 8}" y1="${d + 10 - 2 * r(v)}" y2="${d + 10 - 2 * r(v)}"/><text x="${d + 11}" y="${d + 14.5 - 2 * r(v)}">${v}</text>`).join("")}</svg><span><b class="num">Número: </b>votos na escola em ${ano}</span></div>
       <div class="l-cor"><i style="background:linear-gradient(90deg, ${m.cor(0)}, ${m.cor(m.topo / 2)}, ${m.cor(m.topo)})"></i><span><em>0%</em><em>${P(m.topo)}</em></span><span>dos votos do bairro em ${esc(F.nome.split(" ")[0])}</span></div>
-      <div class="l-cinza"><i></i><span>bairro sem urna</span></div><p class="l-frase"><span class="alta"><b>Número:</b> votos em ${ano}<span class="so-capa">, por escola</span>. <span class="fora-capa"><b>Cinza:</b> bairro sem urna.<br><b>Mais escuro:</b> ${esc(F.nome.split(" ")[0])} teve % maior no bairro.</span></span></p>`;
+      <div class="l-cinza"><i></i><span>bairro sem urna</span></div><p class="l-afasta">No Centro, as bolinhas se afastam para caber.</p><p class="l-frase"><span class="alta"><b>Número:</b> votos em ${ano}<span class="so-capa">, por escola</span>. <span class="fora-capa"><b>Cinza:</b> bairro sem urna.<br><b>Mais escuro:</b> ${esc(F.nome.split(" ")[0])} teve % maior no bairro.</span></span></p>`;
   }
   mapaH.aoMedir = () => legenda($("leg-h"), mapaH, QUADROS[Math.max(0, atual)].ano);
 
@@ -106,7 +106,7 @@ window.PAGINA_V4 = (async () => {
   // ao aproximar do Centro, a escola escolhida precisa estar à vista: se não estiver, entra a mais forte dali
   $("zoom").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; est.quer = b.dataset.q; enquadra(b.dataset.q); mapaE.mostra({ quadro: est.quadro }); if (est.quadro === "centro" && !mapaE.cabe(est.sel, "centro")) est.sel = ordem.find((id) => mapaE.cabe(id, "centro")); poeFicha(null, $("mapa-e")); quadro(); };
   quadro();
-  $("nota-mapa").innerHTML = `<p>O voto é contado onde a pessoa vota, não onde mora. No Centro, as bolinhas se afastam para caber.</p><details class="conta"><summary>Como ler o mapa</summary><p>A cor do bairro soma só as escolas que ficam nele, e o bairro em cinza não teve urna naquele ano. No Centro as escolas são vizinhas: onde há espaço, um traço leva da bolinha ao lugar exato; as menores têm um tamanho mínimo, para o número caber.</p><p>A cidade não tem limite oficial de bairro no IBGE: o contorno é aproximado, feito com os endereços do Censo 2022.</p></details>`;
+  $("nota-mapa").innerHTML = `<p>O voto é contado onde a pessoa vota, não onde mora.<span class="so-largo"> No Centro, as bolinhas se afastam para caber.</span></p><details class="conta"><summary>Como ler o mapa</summary><p>A cor do bairro soma só as escolas que ficam nele, e o bairro em cinza não teve urna naquele ano. No Centro as escolas são vizinhas: onde há espaço, um traço leva da bolinha ao lugar exato; as menores têm um tamanho mínimo, para o número caber.</p><p>A cidade não tem limite oficial de bairro no IBGE: o contorno é aproximado, feito com os endereços do Censo 2022.</p></details>`;
 
   await respira();
   /* ---------- 3. a conta da cadeira ---------- */
