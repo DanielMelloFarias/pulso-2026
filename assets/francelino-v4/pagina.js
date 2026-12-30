@@ -22,12 +22,12 @@ window.PAGINA_V4 = (async () => {
     cena("2012", `A primeira disputa. ${esc(p12.nome)}, com ${N(p12.h["2012"].v)}, e ${esc(s12.nome)}, com ${N(s12.h["2012"].v)}, já eram as escolas mais fortes: juntas, deram ${Math.round(((p12.h["2012"].v + s12.h["2012"].v) / V[2012]) * 100)}% dos votos.`) +
     cena("2016", `A maior votação das quatro, quase o dobro de 2012. A escola mais forte foi ${esc(t16.nome)}, com ${N(t16.h["2016"].v)}, e ${acima("2016", 70)} escolas passaram de 70 votos; em 2012, nenhuma tinha chegado a 60.`) +
     cena("2020", `Quase a mesma votação e a mesma colocação, com ${N(V[2016] - V[2020])} votos a menos. ${esc(t20.nome)} cresceu e chegou a ${N(t20.h["2020"].v)}, a maior marca de uma escola em toda a série.`) +
-    cena("2024", `${esc(F.forte.nome)} segue como a escola mais forte: ${N(F.forte.votos)} votos, depois de ${N(val(F.forte, "2020"))} em 2020. Duas escolas passaram a ter urna naquele ano.`);
+    cena("2024", `${esc(F.forte.nome)} segue como a escola mais forte: ${N(F.forte.votos)} votos, depois de ${N(val(F.forte, "2020"))} em 2020. ${F.escolas.filter((e) => !e.h["2020"]).map((e) => esc(e.nome)).join(" e ")} passaram a ter urna naquele ano.`);
   const cenas = [...$("cenas").children], NC = cenas.length, historia = $("historia"), palco = $("palco");
   $("anos").innerHTML = F.eleicoes.map((e, i) => `<li><button type="button" data-ir="${i + 1}"><b>${e.ano}</b><i>${N(e.votos)}</i></button></li>`).join("") + `<li><button type="button" data-escolas><b>Escolas</b><i>uma a uma</i></button></li>`;
   const QUADROS = [{ ano: "2024", rotula: [F.forte.id] }, { ano: "2012", rotula: porAno("2012").slice(0, 3).map((e) => e.id) }, { ano: "2016", rotula: porAno("2016").slice(0, 3).map((e) => e.id) }, { ano: "2020", rotula: porAno("2020").slice(0, 3).map((e) => e.id) }, { ano: "2024", rotula: [F.forte.id, ...F.escolas.filter((e) => !e.h["2020"]).map((e) => e.id)] }];
   // em pé, o mapa fica em cima e o texto embaixo; deitado, texto à esquerda e mapa à direita
-  const folgaH = (w, h) => (empe.matches ? { l: 14, r: 14, t: h < 720 ? 50 : 66, b: h < 720 ? h * 0.57 + 28 : h * 0.5 + 46, piso: h < 720 ? h * 0.57 + 26 : h * 0.5 + 42 } : h < 500 ? { l: w * 0.47, r: 14, t: 50, b: 60, piso: 56 } : { l: w * (w > 1500 ? 0.37 : 0.395), r: Math.max(24, w * 0.025), t: Math.max(66, h * 0.09), b: Math.max(88, h * 0.12), piso: Math.max(64, h * 0.086) });
+  const folgaH = (w, h) => (empe.matches ? { l: 14, r: 14, t: h < 720 ? 50 : 66, b: h < 720 ? h * 0.57 + 28 : h * 0.5 + 46, piso: h < 720 ? h * 0.57 + 26 : h * 0.5 + 42 } : h < 500 ? { l: w * 0.47, r: 14, t: 50, b: 60, piso: 56 } : { l: w * 0.4, r: Math.max(24, w * 0.025), t: Math.max(66, h * 0.09), b: Math.max(88, h * 0.12), piso: Math.max(64, h * 0.086) });
   const vaiEscola = (id, a) => { if (a) est.ano = a; escolhe(id); desce(pilha.matches ? topoDe(document.querySelector(".quadro-mapa")) - 10 : topoDe($("escolas"))); };
   const mapaH = criaMapa($("mapa-h"), { titulo: "Mapa de União dos Palmares com os votos de cada escola no ano da história", folga: folgaH, veu: true, tapa: [$("anos"), $("leg-h")], aoEscolher: vaiEscola });
   let atual = -1;
@@ -36,7 +36,7 @@ window.PAGINA_V4 = (async () => {
     const i = Math.min(NC - 1, Math.floor(curso() * NC * 0.9999)); if (i === atual) return; atual = i;
     cenas.forEach((c, k) => { c.classList.toggle("ativa", k === i); c.classList.toggle("passou", k < i); c.inert = k !== i; });
     document.querySelectorAll("#anos [data-ir]").forEach((b) => (+b.dataset.ir === i ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")));
-    palco.dataset.cena = i; const q = QUADROS[i]; mapaH.mostra({ ano: q.ano, rotula: empe.matches && !i ? [] : q.rotula }); legenda($("leg-h"), mapaH, q.ano);
+    palco.dataset.cena = i; const q = QUADROS[i]; mapaH.mostra({ ano: q.ano, rotula: q.rotula }); legenda($("leg-h"), mapaH, q.ano);
   }
   const vaiCena = (i) => desce(historia.offsetTop + ((i + 0.5) / NC) * (historia.offsetHeight - innerHeight));
   historia.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.ir) vaiCena(+b.dataset.ir); else if ("escolas" in b.dataset) desce(topoDe($("escolas"))); });
@@ -45,9 +45,9 @@ window.PAGINA_V4 = (async () => {
   /* legenda: tamanho e cor, com valores calculados pelo próprio mapa */
   function legenda(el, m, ano) {
     const r = (v) => m.raio(v), d = r(100) * 2, ps = d > 50 ? [100, 50, 10] : [100, 20];
-    el.innerHTML = `<div class="l-votos"><svg width="${d + 38}" height="${d + 12}" aria-hidden="true">${ps.map((v) => `<circle cx="${d / 2 + 2}" cy="${d + 10 - r(v)}" r="${r(v)}"/><line x1="${d / 2 + 2}" x2="${d + 8}" y1="${d + 10 - 2 * r(v)}" y2="${d + 10 - 2 * r(v)}"/><text x="${d + 11}" y="${d + 14.5 - 2 * r(v)}">${v}</text>`).join("")}</svg><span>votos na escola em ${ano}</span></div>
+    el.innerHTML = `<div class="l-votos"><svg width="${d + 38}" height="${d + 12}" aria-hidden="true">${ps.map((v) => `<circle cx="${d / 2 + 2}" cy="${d + 10 - r(v)}" r="${r(v)}"/><line x1="${d / 2 + 2}" x2="${d + 8}" y1="${d + 10 - 2 * r(v)}" y2="${d + 10 - 2 * r(v)}"/><text x="${d + 11}" y="${d + 14.5 - 2 * r(v)}">${v}</text>`).join("")}</svg><span><b class="num">Número: </b>votos na escola em ${ano}</span></div>
       <div class="l-cor"><i style="background:linear-gradient(90deg, ${m.cor(0)}, ${m.cor(m.topo / 2)}, ${m.cor(m.topo)})"></i><span><em>0%</em><em>${P(m.topo)}</em></span><span>dos válidos no bairro</span></div>
-      <div class="l-cinza"><i></i><span>sem local de votação</span></div><p class="l-frase"><span class="alta"><b>Bolinha:</b> votos em ${ano}. <b>Cinza:</b> bairro sem urna.<br><b>Cor forte:</b> fatia maior dos votos do bairro.</span><span class="baixa"><b>Cor forte:</b> fatia maior dos votos. <b>Cinza:</b> sem urna.</span></p>`;
+      <div class="l-cinza"><i></i><span>sem local de votação</span></div><p class="l-frase"><span class="alta"><b>Número:</b> votos em ${ano}. <b>Cinza:</b> bairro sem urna.<br><b>Cor forte:</b> fatia maior dos votos do bairro.</span><span class="baixa"><b>Número:</b> votos em ${ano}. <b>Cor forte:</b> fatia maior.</span></p>`;
   }
   mapaH.aoMedir = () => legenda($("leg-h"), mapaH, QUADROS[Math.max(0, atual)].ano);
 
@@ -103,19 +103,20 @@ window.PAGINA_V4 = (async () => {
       <div class="um"><p class="rota">Primeiro caminho</p><p class="cifra">${N(C.falta)}</p><h3>votos próprios faltaram</h3><p>${dono} ficou com a cadeira do ${F.partido} com ${N(C.dono.votos)}. ${esc(F.nome)} teve ${N(V[2024])}: para passar, faltaram ${N(C.falta)}. Com os ${N(V[2020])} de 2020, faltariam ${N(C.falta20)}.</p>
         <div class="regua" role="img" aria-label="${N(V[2024])} de ${N(C.alvo)} votos necessários"><i style="width:${pc(V[2024])}"></i><b style="left:${pc(V[2020])}"></b></div><p class="escala"><span style="left:${pc(V[2024])}">${N(V[2024])} em 2024</span><span style="left:${pc(V[2020])}">${N(V[2020])} em 2020</span><span>${N(C.alvo)} necessários</span></p></div>
       <div class="dois"><p class="rota">Segundo caminho</p><p class="cifra">${N(C.faltaPartido)}</p><h3>votos faltaram ao partido</h3><p>O ${F.partido} somou ${N(C.votosPL)} e fez uma cadeira. Com ${N(C.votosPara2)} teria levado também a última vaga distribuída.</p>
-        <div class="piso"><p class="cifra">+ ${N(C.faltaMinimo)}</p><div><h3>votos próprios, para o mínimo por candidato</h3><p>Além dos votos do partido, essa cadeira exigia ao menos ${N(C.minimo)} do próprio candidato: 20% do quociente eleitoral, o número de votos que vale uma cadeira.${prim.votos < C.minimo ? ` Com ${N(C.minimo)}, ele também passaria ${esc(prim.nome)}${prim.nome === "Tita" ? " (Cicero Aureliano)" : ""}, primeiro suplente, que teve ${N(prim.votos)}.` : ""}</p></div></div></div>
+        <div class="piso"><p class="cifra">${N(C.faltaMinimo)}</p><div><h3>desses votos, no próprio nome</h3><p>Voto no candidato também conta para o partido. Dos ${N(C.faltaPartido)}, ao menos ${N(C.faltaMinimo)} tinham de ser em ${esc(F.nome)}: essa cadeira exigia ${N(C.minimo)} votos próprios, 20% do quociente eleitoral, o número de votos que vale uma cadeira.${prim.votos < C.minimo ? ` Com ${N(C.minimo)}, ficaria também à frente de ${esc(prim.nome)}${prim.nome === "Tita" ? " (Cicero Aureliano)" : ""}, primeiro suplente, que teve ${N(prim.votos)}.` : ""}</p></div></div></div>
     </div><p class="miudo">${F.notas.conta}</p>`;
 
   /* ---------- 4. 2020 → 2024 ---------- */
   const mxv = Math.max(...F.variacao.flatMap((g) => [g.v20, g.v24])), pv = (v) => (v / mxv) * 100;
   $("mudanca").innerHTML = F.variacao.map((g) => `<li><span class="m-n">${esc(g.nome)}</span><span class="m-t" aria-hidden="true"><i class="lin ${g.d < 0 ? "cai" : "sobe"}" style="left:${pv(Math.min(g.v20, g.v24))}%;width:${pv(Math.abs(g.d))}%"></i><i class="a" style="left:${pv(g.v20)}%"></i><i class="b" style="left:${pv(g.v24)}%"></i></span><span class="m-v">${N(g.v20)} → ${N(g.v24)}</span><b class="${g.d < 0 ? "menos" : "mais"}">${S(g.d) || "0"}</b></li>`).join("");
   $("mudou-lede").textContent = `De ${N(V[2020])} para ${N(V[2024])} votos: ${N(queda)} a menos. A maior parte da queda está no Centro, onde ficam ${noCentro.length} das ${F.escolas.length} escolas: ali foram de ${N(centro("2020"))} para ${N(centro("2024"))}.`;
-  $("nota-urnas").textContent = F.notas.urnas;
+  const daEscola = (n) => `d${artigo(n)} ${n}`;
+  $("nota-urnas").textContent = `${dividiu.map((g) => `${artigo(g.nomes[1])} ${g.nomes[1]}`).join(" e ").replace(/^./, (c) => c.toUpperCase())} só receberam urnas em 2024. ${dividiu.map((g) => `As urnas ${daEscola(g.nomes[1])} vieram da ${g.nomes[0]}.`).join(" ")} Parte da queda nessas duas escolas de origem é só mudança de endereço das urnas.`;
 
   await respira();
   /* ---------- 5. um risco por voto ---------- */
-  $("votos-p").innerHTML = `Um risco é um voto: <span class="junto"><i class="lig"></i>aceso, 2024</span>; <span class="junto"><i class="lig apaga"></i>apagado, o que faltou para repetir 2020</span>. Escolha uma escola para abrir os detalhes.`;
-  $("riscos").innerHTML = F.escolas.map((r) => { const v20 = val(r, "2020"); return `<li><button type="button" data-id="${r.id}" aria-expanded="false" aria-controls="detalhe"><span class="nome">${esc(r.nome)}</span><span class="fios" style="--a:${r.votos};--t:${Math.max(r.votos, v20 ?? 0)}" aria-hidden="true"></span><span class="de">${v20 === null ? "local novo" : `<span class="so-leitor">de </span>${N(v20)} para`} <b>${N(r.votos)}</b></span></button></li>`; }).join("");
+  $("votos-p").innerHTML = `Um risco é um voto: <span class="junto"><i class="lig"></i>aceso, 2024</span>; <span class="junto"><i class="lig apaga"></i>apagado, o que faltou para repetir 2020</span>; <span class="junto"><i class="lig sobe"></i>verde, o que cresceu</span>. Escolha uma escola para abrir os detalhes.`;
+  $("riscos").innerHTML = F.escolas.map((r) => { const v20 = val(r, "2020"), sobe = v20 !== null && r.votos > v20; return `<li><button type="button" data-id="${r.id}" aria-expanded="false" aria-controls="detalhe"><span class="nome">${esc(r.nome)}</span><span class="fios${sobe ? " cresceu" : ""}" style="--a:${sobe ? v20 : r.votos};--t:${Math.max(r.votos, v20 ?? 0)}" aria-hidden="true"></span><span class="de">${v20 === null ? "local novo" : `<span class="so-leitor">de </span>${N(v20)} para`} <b>${N(r.votos)}</b></span></button></li>`; }).join("");
   const det = $("detalhe"), bt = [...$("riscos").querySelectorAll("button")]; let aberta = null;
   function abre(id, foco) {
     const r = F.porId[id], b = bt.find((x) => x.dataset.id === id), li = (a, d) => `<div><dt>${a}</dt><dd>${d}</dd></div>`, g = dividiu.find((x) => x.ids[0] === id), veio = dividiu.find((x) => x.ids[1] === id); aberta = id; bt.forEach((x) => x.setAttribute("aria-expanded", x === b));
