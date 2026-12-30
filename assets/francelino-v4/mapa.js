@@ -71,7 +71,7 @@ window.criaMapa = (caixa, op) => {
   const lado = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), encontra = (p, q, r, s) => lado(p, q, r) * lado(p, q, s) < 0 && lado(r, s, p) * lado(r, s, q) < 0;
   const comEscola = new Set(Object.values(M.escola)), ESCOLAS = M.bairros.filter((b) => comEscola.has(b.n));
   function batiza() {
-    const oc = [...discos(), ...coberto()], nomesJa = [], riscos = [], f = op.folga(W, H), justo = W < 560, esq = f.l * (op.veu && !justo ? 1 : 0.86) + 4; setas.replaceChildren();
+    const oc = [...discos(), ...coberto(), ...E.filter((e) => e.longe).map((e) => caixaDe(e.ax, e.ay, 7, 7))], nomesJa = [], riscos = [], f = op.folga(W, H), justo = W < 560, esq = f.l * (op.veu && !justo ? 1 : 0.86) + 4; setas.replaceChildren();
     const livre = (c) => c.x0 >= esq && c.x1 <= W - 4 && c.y0 >= (op.veu ? 62 : 4) && c.y1 <= H - (op.veu ? f.piso + 26 : 4) && !oc.some((q) => cruza(c, q) > 0);
     const alheio = (b, c) => { const y = (c.y0 + c.y1) / 2, x = (c.x0 + c.x1) / 2, ps = [[x, y], [c.x0 + 3, y], [c.x1 - 3, y], [x, c.y0 + 2], [x, c.y1 - 2], [(c.x0 + x) / 2, y], [(c.x1 + x) / 2, y]]; return ESCOLAS.some((o) => o !== b && ps.some((p) => dentro(o, ...p))); };
     for (const b of [...M.bairros].sort((a, b) => comEscola.has(b.n) - comEscola.has(a.n) || b.end - a.end)) {
@@ -83,11 +83,11 @@ window.criaMapa = (caixa, op) => {
           const a = (i * Math.PI) / 10, c = caixaDe(cx + Math.cos(a) * (r + w * 0.4), cy + Math.sin(a) * r, w, h); if (!livre(c) || (m && r * 0.3 > m.custo)) continue;
           const x = Math.min(c.x1 - 6, Math.max(c.x0 + 6, cx)), y = Math.min(c.y1, Math.max(c.y0, cy)); let fx = cx, fy = cy, bate = 0, fere = 0;
           for (let n = 0; n <= 14; n++) { const tx = x + ((cx - x) * n) / 14, ty = y + ((cy - y) * n) / 14; if (dentro(b, tx, ty)) { const q = Math.min(1, (n + 0.7) / 14); fx = x + (cx - x) * q; fy = y + (cy - y) * q; break; } if (n && oc.some((q) => tx > q.x0 && tx < q.x1 && ty > q.y0 && ty < q.y1)) bate++; if (n && ESCOLAS.some((o) => o !== b && dentro(o, tx, ty))) fere++; }
-          const longo = Math.hypot(fx - x, fy - y), custo = longo + bate * 24 + fere * 10 + r * 0.3; if ((m && custo >= m.custo) || longo > (justo ? 34 : 76) || fere > (justo ? 0 : 3) || (justo && bate)) continue;
+          const longo = Math.hypot(fx - x, fy - y), custo = longo + bate * 24 + fere * 10 + r * 0.3; if ((m && custo >= m.custo) || longo > (justo ? 34 : 100) || fere > (justo ? 0 : 3) || (justo && bate)) continue;
           if (riscos.some((q) => encontra([x, y], [fx, fy], ...q)) || nomesJa.some((q) => [0.25, 0.5, 0.75, 1].some((t) => { const tx = x + (fx - x) * t, ty = y + (fy - y) * t; return tx > q.x0 && tx < q.x1 && ty > q.y0 && ty < q.y1; })) || riscos.some(([p, q]) => [0.2, 0.4, 0.6, 0.8].some((t) => { const tx = p[0] + (q[0] - p[0]) * t, ty = p[1] + (q[1] - p[1]) * t; return tx > c.x0 && tx < c.x1 && ty > c.y0 && ty < c.y1; })) || alheio(b, c)) continue;
           m = { custo, c, x, y, fx, fy };
         }
-        if (m) { ok = m.c; riscos.push([[m.x, m.y], [m.fx, m.fy]]); b.risco = no("g", {}, setas); no("line", { x1: m.x, y1: m.y, x2: m.fx, y2: m.fy }, b.risco); no("circle", { cx: m.fx, cy: m.fy, r: 2 }, b.risco); }
+        if (m) ok = m.c; if (m && Math.hypot(m.fx - m.x, m.fy - m.y) > 11) { riscos.push([[m.x, m.y], [m.fx, m.fy]]); b.risco = no("g", {}, setas); no("line", { x1: m.x, y1: m.y, x2: m.fx, y2: m.fy }, b.risco); no("circle", { cx: m.fx, cy: m.fy, r: 2 }, b.risco); }
       }
       b.cx = ok; b.el.classList.toggle("some", !ok); b.el.classList.toggle("com", tem);
       if (ok) { oc.push(ok); nomesJa.push(ok); b.el.style.transform = `translate(${((ok.x0 + ok.x1) / 2).toFixed(1)}px, ${((ok.y0 + ok.y1) / 2).toFixed(1)}px) translate(-50%, -50%)`; }
@@ -101,14 +101,15 @@ window.criaMapa = (caixa, op) => {
 
   function pinta() {
     const a = est.ano, com = Object.fromEntries(F.escolas.map((e) => [e.id, a ? e.h[a] : null]));
-    for (const b of M.bairros) { const p = a ? pct[a][b.n] : undefined; formas[b.n].style.fill = p === undefined ? "" : cor(p); b.el.classList.toggle("on", !!est.sel && M.escola[est.sel] === b.n); }
+    for (const b of M.bairros) { const p = a ? pct[a][b.n] : undefined; formas[b.n].style.fill = p === undefined ? "" : cor(p); b.el.classList.toggle("on", !!est.sel && M.escola[est.sel] === b.n); b.el.classList.toggle("com", p !== undefined); }
     const s = est.passa || est.sel; realce.setAttribute("d", s ? M.bairros.find((b) => b.n === M.escola[s]).d : ""); realce.classList.toggle("on", !!s);
     for (const e of E) e.r = com[e.id] ? raio(com[e.id].v) : 0.01;
     // bolinha pequena leva o número ao lado, no primeiro lugar que não cubra outra bolinha, outro número nem nome de bairro
     const ocup = [...coberto(), ...M.bairros.flatMap((b) => (b.cx && comEscola.has(b.n) ? [b.cx] : []))]; let semNumero = 0; numeros = [];
+    for (const e of E) if (com[e.id] && e.longe) for (let i = 0; i < 8; i++) ocup.push(caixaDe(e.ax + ((e.bx - e.ax) * i) / 7, e.ay + ((e.by - e.ay) * i) / 7, 6, 6));
     for (const e of [...E].sort((a, b) => a.r - b.r)) {
       const h = com[e.id]; e.n = null; if (!h || e.r >= LIM) continue;
-      if (!(op.veu && W < 560)) { const w = `${h.v}`.length * 7.4 + 2; for (const [ux, uy] of [[0, 1], [0, -1], [1, 0], [-1, 0], [0.8, 0.8], [-0.8, 0.8], [0.8, -0.8], [-0.8, -0.8]]) { const x = ux * (e.r + 2.5 + w / 2), y = uy * (e.r + 8), c = caixaDe(e.bx + x, e.by + y, w, 12); if (c.x0 > 2 && c.x1 < W - 2 && !E.some((b) => b !== e && com[b.id] && bate(c, b.bx, b.by, b.r + 1.5) > 0) && ![...ocup, ...numeros].some((q) => cruza(c, q) > 0)) { e.n = [x, y]; c.e = e; numeros.push(c); break; } } }
+      { const w = `${h.v}`.length * 7.4 + 2; for (const [ux, uy] of [[0, 1], [0, -1], [1, 0], [-1, 0], [0.8, 0.8], [-0.8, 0.8], [0.8, -0.8], [-0.8, -0.8]]) { const x = ux * (e.r + 2.5 + w / 2), y = uy * (e.r + 8), c = caixaDe(e.bx + x, e.by + y, w, 12); if (c.x0 > 2 && c.x1 < W - 2 && !E.some((b) => b !== e && com[b.id] && bate(c, b.bx, b.by, b.r + 1.5) > 0) && ![...ocup, ...numeros].some((q) => cruza(c, q) > 0)) { e.n = [x, y]; c.e = e; numeros.push(c); break; } } }
       if (!e.n) semNumero = Math.max(semNumero, h.v);
     }
     api.aoPintar?.(semNumero);
@@ -123,10 +124,11 @@ window.criaMapa = (caixa, op) => {
   }
   // o traço da etiqueta passaria por cima de outra bolinha?
   const corta = (e, x, y, com) => E.some((b) => { if (b === e || !com[b.id]) return false; const vx = x - e.bx, vy = y - e.by, t = Math.max(0, Math.min(1, ((b.bx - e.bx) * vx + (b.by - e.by) * vy) / (vx * vx + vy * vy || 1))); return Math.hypot(e.bx + vx * t - b.bx, e.by + vy * t - b.by) < b.r + 1; });
+  const fura = (e, x, y, caixas) => caixas.some((q) => [0.2, 0.35, 0.5, 0.65, 0.8, 0.92].some((t) => { const tx = e.bx + (x - e.bx) * t, ty = e.by + (y - e.by) * t; return Math.hypot(tx - e.bx, ty - e.by) > e.r && tx > q.x0 && tx < q.x1 && ty > q.y0 && ty < q.y1; }));
   const bate = (c, x, y, r) => Math.max(0, r - Math.hypot(Math.max(c.x0 - x, 0, x - c.x1), Math.max(c.y0 - y, 0, y - c.y1))), um = (v) => Math.max(-1, Math.min(1, v * 1.7));
   /* A etiqueta gira em volta da bolinha, cada vez mais longe, até achar lugar que não cubra bolinha, legenda, nome de bairro nem outra etiqueta */
   function rotula(com) {
-    const f = op.folga(W, H), ids = [...new Set([est.passa, est.sel, ...est.rotula].filter((i) => i && com[i]))], cheio = coberto(), nCob = cheio.length, nome = M.bairros.flatMap((b) => (b.cx && b.el.classList.contains("com") ? [b.cx] : [])), usados = new Set(), y0 = op.veu ? 58 : 6, y1 = H - (op.veu ? f.piso : 6), x0 = Math.max(8, f.l * 0.9); puxa.replaceChildren();
+    const f = op.folga(W, H), ids = [...new Set([est.passa, est.sel, ...est.rotula].filter((i) => i && com[i]))], cheio = coberto(), nCob = cheio.length, nome = M.bairros.flatMap((b) => (b.cx && comEscola.has(b.n) ? [b.cx] : [])), usados = new Set(), y0 = op.veu ? 58 : 6, y1 = H - (op.veu ? f.piso : 6), x0 = Math.max(8, f.l * 0.9); puxa.replaceChildren();
     for (const id of ids) {
       const e = porId[id]; let q = etiquetas.querySelector(`[data-id="${id}"]`); if (!q) { q = div("etq", "", etiquetas); q.dataset.id = id; }
       const det = op.detalhe && (id === est.sel || id === est.passa); q.innerHTML = e.r < LIM && !e.n && !det ? `<b>${N(com[id].v)}</b> ` : ""; q.append(curto(e.nome)); if (det) { const l = document.createElement("small"); l.innerHTML = op.detalhe(id, est.ano); q.append(l); } q.classList.toggle("sel", id === est.sel); usados.add(id);
@@ -134,7 +136,8 @@ window.criaMapa = (caixa, op) => {
       for (const d of [6, 16, 30, 48, 70, 96, 128]) for (let i = 0; i < 24; i++) {
         const a = -Math.PI / 2 + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * (Math.PI / 12), cx = e.bx + Math.cos(a) * (e.r + d) + (um(Math.cos(a)) * w) / 2, cy = e.by + Math.sin(a) * (e.r + d) + (um(Math.sin(a)) * h) / 2, c = caixaDe(cx, cy, w + 4, h + 4);
         const fora = Math.max(0, x0 - c.x0) + Math.max(0, c.x1 - W + 8) + Math.max(0, y0 - c.y0) + Math.max(0, c.y1 - y1), toca = E.reduce((s, b) => s + (com[b.id] ? bate(c, b.bx, b.by, b.r + 2) : 0), 0) + cheio.reduce((s, b) => s + cruza(c, b), 0), lx = Math.min(c.x1 - 12, Math.max(c.x0 + 12, e.bx)), ly = Math.min(c.y1 - 4, Math.max(c.y0 + 4, e.by));
-        const total = fora * 400 + toca * 300 + nome.reduce((s, b) => s + cruza(c, b), 0) * 2 + numeros.reduce((s, b) => s + (b.e === e && id === est.sel ? 0 : cruza(c, b)), 0) * 3 + (corta(e, lx, ly, com) ? 700 : 0) + d * 3 + i; if (!m || total < m.total) m = { total, c, lx, ly, ruim: toca > 0.5 || fora > 2 };
+        const solta = Math.hypot(lx - e.bx, ly - e.by) > e.r + 13, atravessa = solta && corta(e, lx, ly, com), confunde = solta && E.some((b) => b !== e && com[b.id] && bate(c, b.bx, b.by, b.r + 7) > 0);
+        const total = fora * 400 + toca * 300 + nome.reduce((s, b) => s + cruza(c, b), 0) * 2 + numeros.reduce((s, b) => s + (b.e === e && id === est.sel ? 0 : cruza(c, b)), 0) * 3 + (atravessa ? 700 : 0) + (confunde ? 420 : 0) + (solta && fura(e, lx, ly, nome) ? 420 : 0) + d * 3 + i; if (!m || total < m.total) m = { total, c, lx, ly, ruim: toca > 0.5 || fora > 2 || atravessa || confunde };
       }
       // etiqueta de apoio sem lugar limpo não aparece; a da escola escolhida, sempre
       if (m.ruim && id !== est.sel && id !== est.passa) { q.remove(); usados.delete(id); continue; }

@@ -18,7 +18,7 @@ window.PAGINA_V4 = (async () => {
   /* ---------- 1. história no mapa ---------- */
   const [p12, s12] = porAno("2012"), t16 = porAno("2016")[0], t20 = porAno("2020")[0], fora12 = Object.entries(MAPA.posicao["2012"]).filter(([id]) => !F.porId[id]).map(([, h]) => h.v);
   const cena = (a, frase) => `<div class="cena"><h2><span class="ano">${a}</span><span class="total">${N(V[a])}</span> <span class="un">votos</span></h2><p class="pos">${EL[a].posicao}º mais votado da cidade</p><p>${frase}</p></div>`;
-  $("cenas").innerHTML = `<div class="cena capa"><p class="nome">${esc(F.nome).replace(" ", " <br>")}</p><p class="pos">${esc(F.papel.replace("na Câmara", "para a Câmara"))}</p><p>Quatro eleições para vereador no mapa da cidade: onde os votos estavam, onde diminuíram e o que faltou para a cadeira. <b class="so-larga">No mapa, os votos de 2024.</b></p><p class="acoes"><button type="button" class="botao" data-ir="1">Começar por 2012${seta}</button><a class="texto" href="#escolas">Ir para as escolas</a></p></div>` +
+  $("cenas").innerHTML = `<div class="cena capa"><p class="nome">${esc(F.nome).replace(" ", " <br>")}</p><p class="pos">${esc(F.papel.replace("na Câmara", "para a Câmara"))}</p><p>Quatro eleições para vereador, escola por escola, até o que faltou para a cadeira. Leitura do PULSO com dados do TSE. <b class="so-larga">No mapa, os votos de 2024.</b></p><p class="acoes"><button type="button" class="botao" data-ir="1">Começar por 2012${seta}</button><a class="texto" href="#escolas">Ir para as escolas</a></p></div>` +
     cena("2012", `A primeira disputa. ${esc(p12.nome)}, com ${N(p12.h["2012"].v)}, e ${esc(s12.nome)}, com ${N(s12.h["2012"].v)}, já eram as escolas mais fortes: juntas, deram ${Math.round(((p12.h["2012"].v + s12.h["2012"].v) / V[2012]) * 100)}% dos votos.`) +
     cena("2016", `A maior votação das quatro, quase o dobro de 2012. A escola mais forte foi ${esc(t16.nome)}, com ${N(t16.h["2016"].v)}, e ${acima("2016", 70)} escolas passaram de 70 votos; em 2012, nenhuma tinha chegado a 60.`) +
     cena("2020", `Quase a mesma votação e a mesma colocação, com ${N(V[2016] - V[2020])} votos a menos. ${esc(t20.nome)} cresceu e chegou a ${N(t20.h["2020"].v)}, a maior marca de uma escola em toda a série.`) +
@@ -28,7 +28,7 @@ window.PAGINA_V4 = (async () => {
   const QUADROS = [{ ano: "2024", rotula: [F.forte.id] }, { ano: "2012", rotula: porAno("2012").slice(0, 3).map((e) => e.id) }, { ano: "2016", rotula: porAno("2016").slice(0, 3).map((e) => e.id) }, { ano: "2020", rotula: porAno("2020").slice(0, 3).map((e) => e.id) }, { ano: "2024", rotula: [F.forte.id, ...F.escolas.filter((e) => !e.h["2020"]).map((e) => e.id)] }];
   // em pé, o mapa fica em cima e o texto embaixo; deitado, texto à esquerda e mapa à direita
   const folgaH = (w, h) => (empe.matches ? { l: 14, r: 14, t: h < 720 ? 56 : 68, b: h * (h < 720 ? 0.6 : 0.52), piso: h * (h < 720 ? 0.57 : 0.5) + 12 } : h < 500 ? { l: w * 0.47, r: 14, t: 50, b: 60, piso: 56 } : { l: w * (w > 1500 ? 0.37 : 0.395), r: Math.max(24, w * 0.025), t: Math.max(66, h * 0.09), b: Math.max(88, h * 0.12), piso: Math.max(64, h * 0.086) });
-  const vaiEscola = (id, a) => { if (a) est.ano = a; escolhe(id); desce(topoDe($("escolas"))); };
+  const vaiEscola = (id, a) => { if (a) est.ano = a; escolhe(id); desce(pilha.matches ? topoDe(document.querySelector(".quadro-mapa")) - 10 : topoDe($("escolas"))); };
   const mapaH = criaMapa($("mapa-h"), { titulo: "Mapa de União dos Palmares com os votos de cada escola no ano da história", folga: folgaH, veu: true, tapa: [$("anos"), $("leg-h")], aoEscolher: vaiEscola });
   let atual = -1;
   const curso = () => { const b = historia.getBoundingClientRect(); return Math.min(1, Math.max(0, -b.top / Math.max(1, b.height - innerHeight))); };
@@ -44,10 +44,10 @@ window.PAGINA_V4 = (async () => {
 
   /* legenda: tamanho e cor, com valores calculados pelo próprio mapa */
   function legenda(el, m, ano) {
-    const r = (v) => m.raio(v), d = r(100) * 2, ps = d > 44 ? [100, 50, 10] : [100, 20];
-    el.innerHTML = `<div class="l-votos"><svg width="${d + 34}" height="${d + 12}" aria-hidden="true">${ps.map((v) => `<circle cx="${d / 2 + 2}" cy="${d + 10 - r(v)}" r="${r(v)}"/><line x1="${d / 2 + 2}" x2="${d + 8}" y1="${d + 10 - 2 * r(v)}" y2="${d + 10 - 2 * r(v)}"/><text x="${d + 11}" y="${d + 13.5 - 2 * r(v)}">${v}</text>`).join("")}</svg><span>votos na escola em ${ano}</span></div>
+    const r = (v) => m.raio(v), d = r(100) * 2, ps = d > 50 ? [100, 50, 10] : [100, 20];
+    el.innerHTML = `<div class="l-votos"><svg width="${d + 38}" height="${d + 12}" aria-hidden="true">${ps.map((v) => `<circle cx="${d / 2 + 2}" cy="${d + 10 - r(v)}" r="${r(v)}"/><line x1="${d / 2 + 2}" x2="${d + 8}" y1="${d + 10 - 2 * r(v)}" y2="${d + 10 - 2 * r(v)}"/><text x="${d + 11}" y="${d + 14.5 - 2 * r(v)}">${v}</text>`).join("")}</svg><span>votos na escola em ${ano}</span></div>
       <div class="l-cor"><i style="background:linear-gradient(90deg, ${m.cor(0)}, ${m.cor(m.topo / 2)}, ${m.cor(m.topo)})"></i><span><em>0%</em><em>${P(m.topo)}</em></span><span>dos válidos no bairro</span></div>
-      <div class="l-cinza"><i></i><span>sem local de votação</span></div><p class="l-frase"><b>${ano}</b> · Tamanho: votos. Cor: % dos votos válidos.</p>`;
+      <div class="l-cinza"><i></i><span>sem local de votação</span></div><p class="l-frase"><b>Votos em ${ano}.</b> Cor: % dos válidos. Cinza: sem urna.</p>`;
   }
   mapaH.aoMedir = () => legenda($("leg-h"), mapaH, QUADROS[Math.max(0, atual)].ano);
 
@@ -67,7 +67,7 @@ window.PAGINA_V4 = (async () => {
   // na tela estreita, quem toca na lista lê o quadro ali mesmo, embaixo do nome, sem a página pular
   const poeFicha = (li, firme) => { const casa = li ?? lado; if (ficha.parentElement === casa) return; const y = noTopo(firme); li ? li.append(ficha) : lado.prepend(ficha); scrollBy({ top: noTopo(firme) - y, behavior: "instant" }); };
   function escolhe(id, foca, naLista) {
-    est.sel = id; if (est.quadro === "centro" && !mapaE.cabe(id, "centro")) enquadra("cidade");
+    est.sel = id; if (est.quer === "centro") enquadra(mapaE.cabe(id, "centro") ? "centro" : "cidade");
     const li = linha(id), b = li.firstElementChild; naLista && pilha.matches ? poeFicha(ficha.parentElement === li ? null : li, b) : poeFicha(null, $("mapa-e")); quadro();
     if (foca) b.focus({ preventScroll: true }); const y = li.offsetTop - lista.offsetTop; if (lista.scrollHeight > lista.clientHeight + 4 && (y < lista.scrollTop || y + b.offsetHeight > lista.scrollTop + lista.clientHeight)) lista.scrollTop = y - lista.clientHeight / 2;
   }
@@ -81,16 +81,18 @@ window.PAGINA_V4 = (async () => {
     const muda = !h ? "" : d === null ? (antes ? `<p class="muda novo">Local novo: sem urna em ${antes}</p>` : `<p class="muda novo">Primeira disputa, ponto de partida</p>`) : d === 0 ? `<p class="muda novo">Mesma votação de ${antes}</p>` : `<p class="muda ${d < 0 ? "menos" : "mais"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? "M12 4v15M6 13l6 6 6-6" : "M12 20V5M6 11l6-6 6 6"}"/></svg>${N(Math.abs(d))} ${plural(Math.abs(d))} a ${d < 0 ? "menos" : "mais"} que em ${antes}</p>`;
     $("ficha").innerHTML = `<p class="f-pos">${h ? `${acimaDela + 1}ª entre ${ord.filter((x) => x.h[a]).length} escolas em ${a}${empata ? ", empatada" : ""}` : `Em ${a}`}</p><h3>${esc(e.nome)}</h3><p class="f-bairro">${esc(br(e.id))}</p>
       <dl>${F.anos.map((x) => `<div class="${x === a ? "on" : ""}"><dt>${x}</dt><dd>${e.h[x] ? `<i style="--p:${Math.max(0.03, e.h[x].v / mx).toFixed(3)}"></i>${N(e.h[x].v)}` : `<i class="z"></i>–`}</dd></div>`).join("")}</dl>${muda}
-      <p class="f-txt">${h ? `<b>${P(h.p)}</b> dos votos válidos para a Câmara nesta escola em ${a}.${p ? ` Foi o ${p}º mais votado aqui.` : ""}` : `Esta escola não recebeu urna em ${a}.`}${g ? ` Com ${artigo(g.nomes[1])} ${esc(g.nomes[1])}, que recebeu parte das urnas, a diferença é de ${S(g.d)}.` : veio ? ` As urnas vieram da ${esc(veio.nomes[0])}.` : ""}</p>`;
+      <p class="f-txt">${h ? `<b>${P(h.p)}</b> dos votos válidos para a Câmara nesta escola em ${a}.${p ? ` Foi o ${p}º mais votado aqui.` : ""}` : `Esta escola não recebeu urna em ${a}.`}${g ? ` Com ${artigo(g.nomes[1])} ${esc(g.nomes[1])}, que recebeu parte das urnas, são ${N(Math.abs(g.d))} a ${g.d < 0 ? "menos" : "mais"}.` : veio ? ` As urnas vieram da ${esc(veio.nomes[0])}.` : ""}</p><button type="button" class="ver-mapa">Ver no mapa${seta}</button>`;
     legenda($("leg-e"), mapaE, a); mapaE.mostra({ ano: a, sel: est.sel, quadro: est.quadro });
   }
   lista.onclick = (e) => { const b = e.target.closest("button"); if (b) escolhe(b.dataset.id, false, true); };
   const passa = (d, foca) => escolhe(ordem[(ordem.indexOf(est.sel) + d + ordem.length) % ordem.length], foca);
   $("lista").onkeydown = (e) => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); passa(d, true); } };
+  // quem escolheu pela lista do celular sobe até a bolinha da escola
+  ficha.onclick = (e) => { if (e.target.closest(".ver-mapa")) { poeFicha(null, $("mapa-e")); desce(topoDe(document.querySelector(".quadro-mapa")) - 12); } };
   $("ant").onclick = () => passa(-1); $("prox").onclick = () => passa(1);
   $("segm").onclick = (e) => { const b = e.target.closest("button"); if (b) { est.ano = b.dataset.ano; quadro(); } };
   // ao aproximar do Centro, a escola escolhida precisa estar à vista: se não estiver, entra a mais forte dali
-  $("zoom").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; enquadra(b.dataset.q); if (est.quadro === "centro" && !mapaE.cabe(est.sel, "centro")) { est.sel = ordem.find((id) => mapaE.cabe(id, "centro")); poeFicha(null, $("mapa-e")); } quadro(); };
+  $("zoom").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; est.quer = b.dataset.q; enquadra(b.dataset.q); if (est.quadro === "centro" && !mapaE.cabe(est.sel, "centro")) { est.sel = ordem.find((id) => mapaE.cabe(id, "centro")); poeFicha(null, $("mapa-e")); } quadro(); };
   quadro();
   $("nota-mapa").innerHTML = `O voto é contado onde a pessoa vota, não onde mora: a cor do bairro soma só as escolas que ficam nele, e o bairro em cinza não tem local de votação. No Centro as escolas são vizinhas, então as bolinhas se afastam um pouco e um traço leva ao lugar exato. A cidade não tem limite oficial de bairro no IBGE: o contorno é aproximado, feito com os endereços do Censo 2022.`;
 
@@ -99,10 +101,10 @@ window.PAGINA_V4 = (async () => {
   const prim = F.lista.find((c) => c.suplencia === 1), pc = (v) => `${((v / C.alvo) * 100).toFixed(2)}%`;
   $("cadeira").innerHTML = `<h2 id="t-cadeira">Dois caminhos levavam à cadeira em 2024</h2>
     <div class="caminhos">
-      <div class="um"><p class="cifra">${N(C.falta)}</p><h3>votos próprios faltaram</h3><p>${dono} ficou com a cadeira do ${F.partido} com ${N(C.dono.votos)}. ${esc(F.nome)} teve ${N(V[2024])}: para passar, faltaram ${N(C.falta)}. Com os ${N(V[2020])} de 2020, faltariam ${N(C.falta20)}.</p>
+      <div class="um"><p class="rota">Primeiro caminho</p><p class="cifra">${N(C.falta)}</p><h3>votos próprios faltaram</h3><p>${dono} ficou com a cadeira do ${F.partido} com ${N(C.dono.votos)}. ${esc(F.nome)} teve ${N(V[2024])}: para passar, faltaram ${N(C.falta)}. Com os ${N(V[2020])} de 2020, faltariam ${N(C.falta20)}.</p>
         <div class="regua" role="img" aria-label="${N(V[2024])} de ${N(C.alvo)} votos necessários"><i style="width:${pc(V[2024])}"></i><b style="left:${pc(V[2020])}"></b></div><p class="escala"><span style="left:${pc(V[2024])}">${N(V[2024])} em 2024</span><span style="left:${pc(V[2020])}">${N(V[2020])} em 2020</span><span>${N(C.alvo)} necessários</span></p></div>
-      <div class="dois"><p class="cifra">${N(C.faltaPartido)}</p><h3>votos faltaram ao partido</h3><p>O ${F.partido} somou ${N(C.votosPL)} e fez uma cadeira. Com ${N(C.votosPara2)} teria levado também a última vaga distribuída.</p>
-        <div class="piso"><p class="cifra">${N(C.faltaMinimo)}</p><div><h3>e um mínimo por candidato</h3><p>Essa segunda cadeira exigia ao menos ${N(C.minimo)} votos próprios: 20% do quociente eleitoral, o número de votos que vale uma cadeira. Faltaram ${N(C.faltaMinimo)}.${prim.votos < C.minimo ? ` Com ${N(C.minimo)}, ele também passaria ${esc(prim.nome)}${prim.nome === "Tita" ? " (Cicero Aureliano)" : ""}, primeiro suplente, que teve ${N(prim.votos)}.` : ""}</p></div></div></div>
+      <div class="dois"><p class="rota">Segundo caminho</p><p class="cifra">${N(C.faltaPartido)}</p><h3>votos faltaram ao partido</h3><p>O ${F.partido} somou ${N(C.votosPL)} e fez uma cadeira. Com ${N(C.votosPara2)} teria levado também a última vaga distribuída.</p>
+        <div class="piso"><p class="cifra">+ ${N(C.faltaMinimo)}</p><div><h3>votos próprios, para o mínimo por candidato</h3><p>Além dos votos do partido, essa cadeira exigia ao menos ${N(C.minimo)} do próprio candidato: 20% do quociente eleitoral, o número de votos que vale uma cadeira.${prim.votos < C.minimo ? ` Com ${N(C.minimo)}, ele também passaria ${esc(prim.nome)}${prim.nome === "Tita" ? " (Cicero Aureliano)" : ""}, primeiro suplente, que teve ${N(prim.votos)}.` : ""}</p></div></div></div>
     </div><p class="miudo">${F.notas.conta}</p>`;
 
   /* ---------- 4. 2020 → 2024 ---------- */
@@ -121,7 +123,7 @@ window.PAGINA_V4 = (async () => {
     det.innerHTML = `<h3>${esc(r.nome)}</h3><p class="on">${esc(br(id))} · ${N(r.aptos26)} eleitores em 2026</p>
       <dl class="tres-anos">${F.anos.map((a) => `<div><dt>${a}</dt>${r.h[a] ? `<dd>${N(r.h[a].v)}</dd>` : `<dd class="vazio">sem urna</dd>`}</div>`).join("")}</dl>
       <dl class="lin">${li("Dos válidos em 2024", P(r.pct))}${li("Posição na escola", r.pos ? `${r.pos}º` : "–")}${li("Mais votado para vereador", `${esc(r.lider.nome)} (${esc(r.lider.partido)}), ${N(r.lider.votos)}`)}${li(`${esc(F.campo.pref.nome)}, candidato a prefeito em 2024`, `${N(r.pref.votos)} votos, ${P(r.pref.pct)}`)}${li(`${esc(F.campo.gov.nome)}, candidato a governador em 2026`, `${N(r.gov.votos)} votos, ${P(r.gov.pct)}`)}</dl>${g ? `<p class="obs">Em 2024, parte das urnas daqui foi para ${artigo(g.nomes[1])} ${esc(g.nomes[1])}. Somando os dois locais, foram ${N(g.v24)} votos, contra ${N(g.v20)} em 2020.</p>` : veio ? `<p class="obs">Local novo em 2024: as urnas vieram da ${esc(veio.nomes[0])}.</p>` : ""}`;
-    if (larga.matches) $("ao-lado").append(det); else if (foco) { b.parentElement.append(det); det.scrollIntoView({ block: "nearest", behavior: "instant" }); }
+    if (larga.matches) $("ao-lado").append(det); else if (foco) { const y = noTopo(b); b.parentElement.append(det); scrollBy({ top: noTopo(b) - y, behavior: "instant" }); }
   }
   const fecha = () => { det.remove(); bt.forEach((x) => x.setAttribute("aria-expanded", "false")); aberta = null; };
   bt.forEach((b) => (b.onclick = () => (!larga.matches && aberta === b.dataset.id && det.isConnected ? fecha() : abre(b.dataset.id, true))));
@@ -148,8 +150,8 @@ window.PAGINA_V4 = (async () => {
   const sempre = F.anos.filter((a) => porAno(a)[0].id === F.forte.id).length, lidas = F.anos.map((a) => N(val(F.forte, a)));
   $("saida").innerHTML = `<h2 id="t-saida">O que a leitura mostra</h2>
     <ul class="fatos"><li><b>${sempre} de ${F.anos.length}</b><p>eleições com ${esc(F.forte.nome)} como a escola mais forte: ${lidas.slice(0, -1).join(", ")} e ${lidas.at(-1)} votos.</p></li><li><b>${N(centro("2020"))} → ${N(centro("2024"))}</b><p>votos nas ${noCentro.length} escolas do Centro, de 2020 para 2024: a maior parte da queda.</p></li><li><b>${N(C.falta)}</b><p>votos próprios separaram ${esc(F.nome)} da cadeira do ${F.partido} em 2024.</p></li></ul>
-    <p class="lede">O PULSO leu o resultado de cada seção eleitoral nos arquivos do TSE, somou por escola e colocou no mapa da cidade.</p>
-    <div class="portas"><a class="principal" href="./"><b>Conhecer o PULSO</b><span>O que é e como funciona${seta}</span></a><a href="uniao-dos-palmares"><b>Raio-X de ${esc(F.cidade)}</b><span>A cidade inteira, eleição por eleição${seta}</span></a><a href="francelino-amaro"><b>Seções eleitorais e lista do ${F.partido}</b><span>A leitura completa de 2024${seta}</span></a></div>`;
+    <p class="lede">O PULSO leu o resultado de cada seção eleitoral nos arquivos do TSE, somou por escola e colocou no mapa da cidade. A mesma leitura pode ser feita para outras candidaturas, em outras cidades.</p>
+    <div class="portas"><a class="principal" href="./"><b>Conhecer o PULSO</b><span>O que é e como funciona${seta}</span></a><a href="uniao-dos-palmares"><b>Raio-X de ${esc(F.cidade)}</b><span>A cidade inteira, eleição por eleição${seta}</span></a></div>`;
   $("rodape").innerHTML = `<p>Fontes: Tribunal Superior Eleitoral (votação por seção, candidaturas e locais de votação, de 2012 a 2026) e IBGE. % dos válidos: votos do candidato divididos por todos os votos dados a candidatos e partidos, sem brancos e nulos.</p><p>Mapa: contorno aproximado dos bairros, feito com o Cadastro Nacional de Endereços do Censo 2022 (IBGE); ruas e rio © colaboradores do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, licença ODbL.</p><p>Leitura eleitoral feita pelo PULSO. Atualizado em ${F.atualizado}.</p>`;
   const topo = $("topo"), menu = document.querySelector(".abre-menu"), tons = [...document.querySelectorAll("[data-tom]")]; let yA = scrollY;
   const fechaMenu = () => { menu.setAttribute("aria-expanded", "false"); topo.classList.remove("aberto"); };
