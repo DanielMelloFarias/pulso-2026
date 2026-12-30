@@ -25,12 +25,12 @@ const basePortal = (a) => new THREE.Matrix4().makeBasis(N(a).negate(), UP, T(a).
 export function distribui(grupos, retrato) {
   let x = 7.4; const arcos = [], G = grupos.map((g, k) => {
     if (k && g.sala !== grupos[k - 1].sala) { x += 1.5; arcos.push(x / R); x += 1.5; } else if (k) x += retrato ? 1.7 : 2.2;
-    const q = []; for (const v of g.antes) { q.push({ ...v, ano: g.ano, x: x + GW / 2, y: YG }); x += GW + .8; } if (g.antes.length) x += .7;
+    const q = []; for (const v of g.antes) { q.push({ ...v, ano: g.ano, x: x + GW / 2, y: YG }); x += GW + (retrato ? .34 : .8); } if (g.antes.length) x += retrato ? 1.16 : .7;
     const x0 = x; g.grandes.forEach((p) => { q.push({ ...p, ano: g.ano, x: x + GW / 2, y: YG }); x += GW + .36; }); if (g.grandes.length) x += .1;
     g.pequenos.forEach((p, j) => q.push({ ...p, ano: g.ano, x: x + FW / 2 + Math.floor(j / 2) * PASSO, y: j % 2 ? YB : YA })); x += Math.ceil(g.pequenos.length / 2) * PASSO - (PASSO - FW);
     return { ano: g.ano, q, x0, x1: x };
   });
-  return { G, arcos, fim: (x + (retrato ? 3.3 : 4.6)) / R };
+  return { G, arcos, fim: (x + (retrato ? 2.6 : 4.6)) / R };
 }
 
 /* ---------- um único material: luz quente calculada ponto a ponto, sem sombra projetada ---------- */
@@ -212,6 +212,7 @@ export async function criaCena({ canvas, grupos, plenario, leve, retrato }) {
     if (foto) { const c = q.corte ?? 1, d = fw * (c - 1); x.save(); x.beginPath(); x.rect(m, m, fw, fh); x.clip(); x.drawImage(foto, m - d, m, fw * c, fh * c); x.restore(); }
     else if (!q.foto) { x.font = `600 ${grande ? 210 : 132}px ${SERIFA}`; x.fillStyle = '#744a06'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(q.iniciais, cx, m + fh * .52); }
     x.strokeStyle = 'rgba(11,29,51,.25)'; x.lineWidth = 1.5; x.strokeRect(m, m, fw, fh);
+    if (q.mudo) return void x.restore();
     const base = m + fh, sobra = h - base; let px = grande ? 58 : q.sala ? 64 : 44, f = () => `600 ${px}px ${SERIFA}`, L = quebra(q.nome, f(), w - 22); while ((L.length > 2 || L.some((l) => x.measureText(l).width > w - 18)) && px > 28) { px -= 2; L = quebra(q.nome, f(), w - 22); }
     if (!grande && L.length > 1) { px = Math.min(px, q.sala ? 56 : 38); L = quebra(q.nome, f(), w - 22); }
     if (grande) { const u = ((t, f) => { if (!t) return []; let L = quebra(t, f, w - 50); if (L.length > 1) { const n = L.length, eq = (x.measureText(t).width / n) * 1.16; const B = quebra(t, f, eq); if (B.length === n) L = B; } return L; })(q.linha, '500 25px Inter'), cabe = () => L.length * px * .95 + u.length * 32; while (cabe() > sobra - 26 && px > 34) px -= 2; const total = cabe(); let y = base + (sobra - total) / 2 + px * .74; L.forEach((l) => { texto(l, y, f(), '#0b1d33'); y += px * .95; }); y += -px * .95 + 40; u.forEach((l) => { texto(l, y, '500 25px Inter', '#5a4214'); y += 32; }); }
@@ -251,10 +252,11 @@ export async function criaCena({ canvas, grupos, plenario, leve, retrato }) {
   });
   const bancos = [], respira = () => new Promise((ok) => setTimeout(ok)); // uma parede por vez: a página segue respondendo enquanto a cena é montada
   await respira();
+  const anos = [];
   for (const e of G) {
     const { g } = salas.find((s) => e.x0 / R > s.a0 && e.x0 / R < s.a1), base = (q) => naParede(q.x / R, R - .06, q.y), gr = e.q.filter((q) => q.grande), pq = e.q.filter((q) => !q.grande);
     if (gr.length) malha(gr, GW, GH, g, base, { moldura: .05, lampada: true }); if (pq.length) malha(pq, FW, FH, g, base);
-    const alt = retrato ? .84 : .9, an = letra(String(e.ano), 260, alt, 6); poe(an.g, an.m, g, naParede((e.x0 + an.w / 2 - alt * .14) / R, R - .05, retrato ? 3.36 : 3.44)).renderOrder = 3;
+    const alt = retrato ? .84 : .9, an = letra(String(e.ano), 260, alt, 6); poe(an.g, an.m, g, naParede((e.x0 + an.w / 2 - alt * .14) / R, R - .05, retrato ? 3.36 : 3.44)).renderOrder = 3; anos.push({ op: an.m.uniforms.uOp, a: polar(e.x0 / R, R, 3.4), b: polar((e.x0 + an.w - alt * .28) / R, R, 3.4) });
     const ini = Math.min(...e.q.map((q) => q.x)), n = Math.max(2, Math.round((e.x1 - ini + .6) / 1.75)); for (let k = 0; k <= n; k++) luz(polar((ini - .3 + ((e.x1 - ini + .3) * k) / n) / R, R - 1.75, 4.15), 6.4, 6.6);
     const ab = (e.x0 + e.x1) / 2 / R, bm = naParede(ab, R - 2.1, 0); bancos.push([g, bm]);
     await respira();
@@ -282,13 +284,13 @@ export async function criaCena({ canvas, grupos, plenario, leve, retrato }) {
     poe(junto([caixa(-4.6, 4.6, 0, .49, -13.4, -10), caixa(-4.4, 4.4, .49, .97, -13.4, -10.4), caixa(-4.2, 4.2, .97, 1.45, -13.4, -10.8)]), M.estrado, sala);
     poe(junto([caixa(-4.6, 4.6, .47, .495, -10.02, -9.985), caixa(-4.4, 4.4, .95, .975, -10.42, -10.385), caixa(-4.2, 4.2, 1.43, 1.455, -10.82, -10.785)]), M.latao, sala);
     // luneta de vidro sobre a Mesa
-    const y0 = 4.6, r = 1.22, lun = new THREE.Shape(); lun.absarc(0, 0, r, 0, Math.PI, false); const mm = new THREE.Matrix4().makeTranslation(0, y0, zf + .03); poe(new THREE.ShapeGeometry(lun, 48), M.vidro, sala, mm);
+    const y0 = retrato ? 4.86 : 4.6, r = retrato ? 1 : 1.22, lun = new THREE.Shape(); lun.absarc(0, 0, r, 0, Math.PI, false); const mm = new THREE.Matrix4().makeTranslation(0, y0, zf + .03); poe(new THREE.ShapeGeometry(lun, 48), M.vidro, sala, mm);
     const raios = [1, 2, 3, 4].map((k) => caixa(.42, r, -.016, .016, 0, .05).applyMatrix4(new THREE.Matrix4().makeRotationZ((Math.PI * k) / 5))), aro = (q, e) => new THREE.TorusGeometry(q, e, 8, 60, Math.PI);
     poe(junto([...raios.map((g) => g.toNonIndexed()), aro(r, .05).toNonIndexed(), aro(.42, .025).toNonIndexed(), caixa(-r - .05, r + .05, -.05, 0, -.02, .06).toNonIndexed()]), M.latao, sala, mm); luz(naSala(0, 5.2, zf + 1.5), 3.2, 6);
-    const rot = letra(plenario.titulo, 150, .46, 1); poe(rot.g, rot.m, sala, new THREE.Matrix4().makeTranslation(0, 4.18, zf + .03)).renderOrder = 3;
+    const rot = letra(plenario.titulo, 150, .46, 1); poe(rot.g, rot.m, sala, new THREE.Matrix4().makeTranslation(0, retrato ? 4.46 : 4.18, zf + .03)).renderOrder = 3;
     // mesa comprida, com o cargo de cada lugar na frente
     poe(junto([caixa(-3.15, 3.15, 1.45, 2.13, -11.5, -11.16)]), M.movel, sala); poe(junto([caixa(-3.2, 3.2, 2.13, 2.17, -11.56, -11.1), caixa(-3.15, 3.15, 1.45, 1.48, -11.17, -11.13)]), M.latao, sala);
-    plenario.mesa.forEach((q, k) => { const x = (k - 1.5) * 1.34, t = letra(q.cargo, 110, .21, 1), o = poe(t.g, t.m, sala, new THREE.Matrix4().makeTranslation(x, 1.81, -11.135)); o.renderOrder = 3; cargos.push(o); lugares.push({ q, x, y: 1.45, z: -12.3, mesa: true, giro: 0 }); });
+    plenario.mesa.forEach((q, k) => { const x = (k - 1.5) * 1.34; lugares.push({ q, x, y: 1.45, z: -12.3, mesa: true, giro: 0 }); if (retrato) return; const t = letra(q.cargo, 110, .21, 1), o = poe(t.g, t.m, sala, new THREE.Matrix4().makeTranslation(x, 1.9, -11.135)); o.renderOrder = 3; cargos.push(o); });
     const rest = plenario.cadeiras, um = rest.length <= 8, atras = um ? rest.length : Math.ceil(rest.length * .55), fila = (l, raio, y, ab) => l.forEach((q, k) => { const t = Math.PI - ab - ((Math.PI - 2 * ab) * k) / Math.max(1, l.length - 1), x = raio * Math.cos(t), z = cz - raio * Math.sin(t); lugares.push({ q, x, y, z, giro: Math.atan2(-x, 6 - z) }); });
     if (retrato) { // celular em pé: arquibancada estreita, com quatro cadeiras no máximo por fila, para caber todo mundo
       const F = []; for (let i = 0; i < rest.length;) { const m = F.length % 2 ? 3 : 4; F.push(rest.slice(i, i + m)); i += m; }
@@ -309,7 +311,7 @@ export async function criaCena({ canvas, grupos, plenario, leve, retrato }) {
   poe(junto(sombras), mSombra, sala).renderOrder = 3;
   const inicioSala = quadros.length, comGente = lugares.filter((l) => l.q.nome); // um retrato em cada cadeira
   comGente.sort((a, b) => !!b.mesa - !!a.mesa); { const nm = comGente.filter((l) => l.mesa), nc = comGente.filter((l) => !l.mesa), por = (l, y, z) => l.m.clone().multiply(new THREE.Matrix4().makeTranslation(0, y, z)), esc = (m, k) => m.multiply(new THREE.Matrix4().makeScale(k, k, k));
-    if (nm.length) malha(nm.map((l) => ({ ...l.q, ano: plenario.ano, sala: true })), FW, FS, sala, (_, k) => esc(por(nm[k], 1.5, -.12), 1.12), { sombra: false }); malha(nc.map((l) => ({ ...l.q, ano: plenario.ano, sala: true })), FW, FS, sala, (_, k) => esc(por(nc[k], retrato ? 1.26 : 1.34, -.1), retrato ? .8 : .92), { sombra: false }); }
+    if (nm.length) malha(nm.map((l) => ({ ...l.q, ano: plenario.ano, sala: true })), FW, FS, sala, (_, k) => esc(por(nm[k], retrato ? 1.6 : 1.5, -.12), retrato ? 1.3 : 1.12), { sombra: false }); malha(nc.map((l) => ({ ...l.q, ano: plenario.ano, sala: true, mudo: retrato })), FW, retrato ? 1.04 : FS, sala, (_, k) => esc(por(nc[k], retrato ? 1.26 : 1.34, -.1), retrato ? 1.02 : .92), { sombra: false }); }
   luz(naSala(0, 5.8, -3.6), 26, 11, [1, .82, .6]); luz(naSala(-4.4, 4.8, -4.6), 13, 8); luz(naSala(4.4, 4.8, -4.6), 13, 8); luz(naSala(-2, 4.7, -9.4), 13, 7); luz(naSala(2, 4.7, -9.4), 13, 7);
 
   await respira();
@@ -326,6 +328,7 @@ export async function criaCena({ canvas, grupos, plenario, leve, retrato }) {
     camera.fov = p.fov; camera.aspect = tam.w / tam.h; camera.updateProjectionMatrix(); camera.projectionMatrix.elements[8] = -p.sx; camera.projectionMatrix.elements[9] = -p.sy; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); camera.updateMatrixWorld(); return a;
   }
   const mira = (s, r, y, alvo) => { const o = new THREE.Vector3(), a = posicao(s, r, y, o), v = alvo.clone().sub(o), f = v.dot(T(a)), n = v.dot(N(a)); return { yaw: Math.atan2(n, f), tp: v.y / Math.hypot(f, n) }; };
+  const naTela = (p, x) => { aplica(p); return polar(x / R, R, 1.6).project(camera).x; }; // de -1 a 1, onde o ponto x da parede cai na tela
   // onde parar para que o ponto x da parede fique no eixo do olhar
   const diante = (x, r, yaw) => { const sn = Math.sin(yaw), d = -r * sn + Math.sqrt(r * r * sn * sn + R * R - r * r); return (x / R - Math.atan2(d * Math.cos(yaw), r + d * sn)) * RC; };
 
@@ -333,14 +336,17 @@ export async function criaCena({ canvas, grupos, plenario, leve, retrato }) {
   let ratio = Math.min(devicePixelRatio || 1, leve ? 1.8 : 1.75), reflexo = true, lento = 0, vistos = 0;
   function mede() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; tam.w = w; tam.h = h; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); }
   function vigia(ms) { if (++vistos < 40 || ms > 250) return; lento = ms > 23 ? lento + 1 : Math.max(0, lento - .5); if (lento > 30) { lento = 0; vistos = 0; if (ratio > .8) { ratio = Math.max(.8, ratio * .8); mede(); } else reflexo = false; } }
-  const v4 = new THREE.Vector3();
+  const v4 = new THREE.Vector3(), sua = THREE.MathUtils.smoothstep, xTela = (p) => { v4.copy(p).applyMatrix4(camera.matrixWorldInverse); return v4.z > -.1 ? 9 : v4.applyMatrix4(camera.projectionMatrix).x; };
+  function ajustaAnos(p) { // diante da parede, o ano some antes de ficar cortado pela borda, pela legenda ou pela ficha
+    const k = sua(p.yaw, .5, .95), e = -.955 + .655 * sua(p.sx, 0, .3), g = .035 + .065 * sua(p.sx, 0, .3), d = 1 - .62 * sua(-p.sx, 0, .28); for (const n of anos) { const x = xTela(n.a), y = xTela(n.b); n.op.value = 1 - k * (1 - sua(x, e - g, e) * (1 - sua(y, d - .06, d))); }
+  }
   function escolheLuzes() {
     for (const l of luzes) { l.d = v4.copy(l.p).sub(camera.position).lengthSq(); v4.normalize(); l.o = l.d * (v4.dot(dir) < -.2 ? 2.2 : 1); }
     const on = luzes.slice().sort((a, b) => a.o - b.o);
     for (let i = 0; i < NL; i++) { const l = on[i], P = uLuz.uLp.value[i], C = uLuz.uLc.value[i]; if (!l) { C.set(0, 0, 0); continue; } const f = l.k * (1 - THREE.MathUtils.smoothstep(Math.sqrt(l.d), 17, 24)); P.set(l.p.x, l.p.y, l.p.z, l.raio); C.set(l.cor[0] * f, l.cor[1] * f, l.cor[2] * f); }
   }
   function desenha(p) {
-    const a = aplica(p); for (const s of salas) s.g.visible = s.a1 > a - .5 && s.a0 < a + 1.05; fora.visible = p.s < 6; sala.visible = gPortal.visible = a > fim - 1.05; const c = THREE.MathUtils.smoothstep(p.s, L + 1.4, L + 3.2); cargos.forEach((o) => { o.visible = c > 0; o.material.uniforms.uOp.value = c; }); escolheLuzes(); renderer.clear();
+    const a = aplica(p); for (const s of salas) s.g.visible = s.a1 > a - .5 && s.a0 < a + 1.05; fora.visible = p.s < 6; sala.visible = gPortal.visible = a > fim - 1.05; const c = THREE.MathUtils.smoothstep(p.s, L + 1.4, L + 3.2); cargos.forEach((o) => { o.visible = c > 0; o.material.uniforms.uOp.value = c; }); escolheLuzes(); ajustaAnos(p); renderer.clear();
     if (reflexo) { uEspelho.value = 1; raiz.scale.y = -1; M.piso.visible = M.pisoFora.visible = false; renderer.render(cena, camera); renderer.clearDepth(); }
     uEspelho.value = 0; raiz.scale.y = 1; M.piso.visible = M.pisoFora.visible = true; renderer.render(cena, camera);
   }
@@ -355,7 +361,7 @@ export async function criaCena({ canvas, grupos, plenario, leve, retrato }) {
   }
 
   mede();
-  return { G, fim, L, tam, quadros, inicioSala, mede, vigia, desenha, pega, realca, mira, diante, naSala, abre, mundoSala: sala.matrix, renderer, camera,
+  return { G, fim, L, tam, quadros, inicioSala, mede, vigia, desenha, pega, realca, mira, diante, naTela, naSala, abre, mundoSala: sala.matrix, renderer, camera,
     async fotos(x) { pendentes.sort((a, b) => Math.abs(b.x - x) - Math.abs(a.x - x)); while (pendentes.length) { await pendentes.pop().carrega(); await new Promise((ok) => setTimeout(ok, 30)); } },
     async aquece(p) { for (const s of salas) s.g.visible = true; fora.visible = sala.visible = gPortal.visible = true; aplica(p); try { await renderer.compileAsync(cena, camera); } catch { /* compila no primeiro desenho */ } desenha(p); } };
 }
