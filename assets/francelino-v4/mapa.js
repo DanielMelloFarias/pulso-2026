@@ -28,21 +28,23 @@ window.criaMapa = (caixa, op) => {
   no("path", { class: "agua", d: M.traco.agua }, terra); no("path", { class: "rio", d: M.traco.rio }, terra);
   const formas = Object.fromEntries(M.bairros.map((b) => [b.n, no("path", { class: "bairro", d: b.d }, terra)]));
   no("path", { class: "rua", d: M.traco.rua }, terra); no("path", { class: "via", d: M.traco.via }, terra); no("path", { class: "trilho", d: M.traco.trilho }, terra);
-  const realce = no("path", { class: "realce" }, terra), guias = no("g", { class: "guias" }, svg), puxa = no("g", { class: "puxa" }, svg), ligas = no("g", { class: "ligas" }, svg), bolas = no("g", { class: "bolas" }, svg);
+  const realce = no("path", { class: "realce" }, terra), guias = no("g", { class: "guias" }, svg), puxa = no("g", { class: "puxa" }, svg), bolas = no("g", { class: "bolas" }, svg);
   const etiquetas = div("etiquetas", "", caixa); nomes.setAttribute("aria-hidden", "true"); etiquetas.setAttribute("aria-hidden", "true");
   for (const b of M.bairros) b.el = div("nb", b.n, nomes);
   const rio = div("nb nrio", op.veu ? "" : "Rio Mundaú", nomes), setas = no("g", { class: "aponta" }, base);
   for (const e of [...E].sort((a, b) => b.max - a.max)) { e.guia = no("line", {}, guias); e.pino = no("circle", { r: 2.6, class: "pino" }, guias); e.g = no("g", { class: "bola" }, bolas); e.c = no("circle", { r: 1 }, e.g); e.t = no("text", { dy: ".35em" }, e.g); }
 
-  let W = 0, H = 0, k = 1, dx = 0, dy = 0, rMax = 30, est = { ano: null, sel: null, passa: null, quadro: "cidade", rotula: [] }, numeros = [];
-  let LIM = 8.8, letra = 12; const raio = (v) => (v > 0 ? Math.max(4.5, rMax * Math.sqrt(v / MAIOR)) : 4.5), px = (x, y) => [x * k + dx, y * k + dy];
+  let W = 0, H = 0, k = 1, dx = 0, dy = 0, rMax = 30, est = { ano: null, sel: null, passa: null, quadro: "cidade", rotula: [] };
+  // a área da bolinha acompanha os votos, com um tamanho mínimo para o número caber dentro dela
+  let letra = 12; const raio = (v) => Math.max(letra * (v < 10 ? 0.58 : 0.76), rMax * Math.sqrt(v / MAIOR)), px = (x, y) => [x * k + dx, y * k + dy];
 
   /* Cada bolinha nasce no lugar da escola e só se afasta o necessário para não cobrir a vizinha.
      O cálculo usa o maior tamanho de cada escola: assim ela fica no mesmo ponto em todos os anos. */
+  let arranjo = {};
   function arruma() {
     const f = op.folga(W, H, est.quadro), q = QUADRO[est.quadro], bw = q.x1 - q.x0, bh = q.y1 - q.y0, lw = W - f.l - f.r, lh = H - f.t - f.b;
     k = Math.min(lw / bw, lh / bh); dx = f.l + (lw - bw * k) / 2 - q.x0 * k; dy = f.t + (lh - bh * k) * (est.quadro === "cidade" ? f.alto ?? 0.5 : 0.5) - q.y0 * k;
-    const grande = innerWidth >= 1700; letra = grande ? 14 : innerWidth > 860 ? 13 : 12; LIM = letra * 0.735; rMax = Math.max(op.veu && W < 560 ? 20.4 : 23, Math.min(grande ? 46 : 38, Math.sqrt(lw * lh) / 19)) * (est.quadro === "centro" ? 1.25 : 1);
+    const grande = innerWidth >= 1700; letra = grande ? 14 : innerWidth > 860 ? 13 : 12; rMax = Math.max(op.veu && W < 560 ? 20.4 : 23, Math.min(grande ? 46 : 38, Math.sqrt(lw * lh) / 19)) * (est.quadro === "centro" ? 1.25 : 1);
     for (const e of E) { [e.ax, e.ay] = px(e.x, e.y); e.bx = e.ax; e.by = e.ay; e.rm = raio(e.max) + (W < 560 ? 1.2 : 2); }
     const relaxa = (voltas) => { for (let n = 0; n < voltas; n++) {
       for (const e of E) { e.bx += (e.ax - e.bx) * 0.035; e.by += (e.ay - e.by) * 0.035; }
@@ -53,8 +55,18 @@ window.criaMapa = (caixa, op) => {
       if (est.quadro === "cidade") for (const e of E) e.bx = Math.max(e.rm + 2, Math.min(W - e.rm - 2, e.bx));
     } };
     // duas vizinhas que se empurraram para o lado errado trocam de lugar
-    const ate = (a, b) => Math.hypot(a.bx - b.ax, a.by - b.ay); relaxa(420);
-    for (let t = 0, trocou = true; t < 6 && trocou; t++) { trocou = false; for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++) { const a = E[i], b = E[j]; if (ate(a, a) + ate(b, b) > ate(a, b) + ate(b, a) + 3) { [a.bx, a.by, b.bx, b.by] = [b.bx, b.by, a.bx, a.by]; trocou = true; } } if (trocou) relaxa(160); }
+    const ate = (a, b) => Math.hypot(a.bx - b.ax, a.by - b.ay), destroca = () => { for (let t = 0, trocou = true; t < 6 && trocou; t++) { trocou = false; for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++) { const a = E[i], b = E[j]; if (ate(a, a) + ate(b, b) > ate(a, b) + ate(b, a) + 3) { [a.bx, a.by, b.bx, b.by] = [b.bx, b.by, a.bx, a.by]; trocou = true; } } if (trocou) relaxa(120); } };
+    // o resultado depende de onde se começa: tenta algumas saídas (sempre as mesmas) e fica com a que menos afasta as bolinhas do lugar
+    const chave = [W, H, est.quadro, k, rMax, letra].join(); if (arranjo.chave !== chave) {
+      let n = 11, melhor = null; const acaso = () => (n = (n * 16807) % 2147483647) / 2147483647 - 0.5;
+      for (let t = 0; t < 9; t++) {
+        for (const e of E) { e.bx = e.ax + (t ? acaso() * 30 : 0); e.by = e.ay + (t ? acaso() * 30 : 0); } relaxa(220); destroca();
+        let nota = 0, pior = 0; for (const e of E) { const d = ate(e, e); nota += d * d; pior = Math.max(pior, d); } for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++) nota += 400 * Math.max(0, E[i].rm + E[j].rm - Math.hypot(E[i].bx - E[j].bx, E[i].by - E[j].by) - 1);
+        nota += 6 * pior * pior; if (!melhor || nota < melhor.nota) melhor = { nota, onde: E.map((e) => [e.bx, e.by]) };
+      }
+      arranjo = { chave, onde: melhor.onde };
+    }
+    E.forEach((e, i) => { [e.bx, e.by] = arranjo.onde[i]; });
     terra.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${k.toFixed(5)})`;
     // no quadro do Centro, bolinha que ficaria cortada na borda não entra
     for (const e of E) e.oculta = est.quadro === "centro" && (e.bx - e.rm < 1 || e.bx + e.rm > W - 1 || e.by - e.rm < 1 || e.by + e.rm > H - 1);
@@ -91,7 +103,7 @@ window.criaMapa = (caixa, op) => {
         if (riscos.some((q) => encontra([x, y], [fx, fy], ...q)) || nomesJa.some((q) => [0.25, 0.5, 0.75, 1].some((t) => { const tx = x + (fx - x) * t, ty = y + (fy - y) * t; return tx > q.x0 && tx < q.x1 && ty > q.y0 && ty < q.y1; })) || riscos.some(([p, q]) => [0.2, 0.4, 0.6, 0.8].some((t) => { const tx = p[0] + (q[0] - p[0]) * t, ty = p[1] + (q[1] - p[1]) * t; return tx > c.x0 && tx < c.x1 && ty > c.y0 && ty < c.y1; })) || alheio(b, c)) continue;
         m = { custo, c, x, y, fx, fy };
       }
-      if (m && Math.hypot(m.fx - m.x, m.fy - m.y) > 11) { b.linha = [m.x, m.y, m.fx, m.fy]; riscos.push([[m.x, m.y], [m.fx, m.fy]]); b.risco = no("g", {}, setas); no("line", { x1: m.x, y1: m.y, x2: m.fx, y2: m.fy }, b.risco); no("circle", { cx: m.fx, cy: m.fy, r: 2 }, b.risco); }
+      if (m && Math.hypot(m.fx - m.x, m.fy - m.y) > (emOutro(b, m.c) ? 3 : 11)) { b.linha = [m.x, m.y, m.fx, m.fy]; riscos.push([[m.x, m.y], [m.fx, m.fy]]); b.risco = no("g", {}, setas); no("line", { x1: m.x, y1: m.y, x2: m.fx, y2: m.fy }, b.risco); no("circle", { cx: m.fx, cy: m.fy, r: 2 }, b.risco); }
       return m && m.c;
     };
     const assenta = (b, ok) => { b.cx = ok; b.el.classList.toggle("some", !ok); if (ok) { oc.push(ok); nomesJa.push(ok); b.el.style.transform = `translate(${((ok.x0 + ok.x1) / 2).toFixed(1)}px, ${((ok.y0 + ok.y1) / 2).toFixed(1)}px) translate(-50%, -50%)`; } };
@@ -126,33 +138,12 @@ window.criaMapa = (caixa, op) => {
     for (const e of E) e.r = com[e.id] ? raio(com[e.id].v) : 0.01;
     // o traço até o lugar exato só aparece quando o ponto está à vista e nenhuma outra bolinha fica no caminho
     const vao = (e, b) => Math.hypot(e.ax - b.bx, e.ay - b.by) - b.r;
-    for (const e of E) e.liga = !!com[e.id] && e.longe && !E.some((b) => com[b.id] && (vao(e, b) < 4 || (b !== e && vao(e, b) < vao(e, e) + 2))) && !corta(e, e.ax, e.ay, com);
+    for (const e of E) { const saiu = Math.hypot(e.bx - e.ax, e.by - e.ay) > e.r * 1.5; e.liga = !!com[e.id] && e.longe && !E.some((b) => com[b.id] && (vao(e, b) < (saiu ? 1.5 : 4) || (!saiu && b !== e && vao(e, b) < vao(e, e) + 2))) && corta(e, e.ax, e.ay, com) <= (saiu ? 1 : 0); }
     for (const a of E) for (const b of E) if (a !== b && a.liga && b.liga && encontra([a.ax, a.ay], [a.bx, a.by], [b.ax, b.ay], [b.bx, b.by])) a.liga = b.liga = false;
-    // bolinha pequena leva o número ao lado; sem lugar encostado, ele se afasta um pouco e um traço azul o liga à bolinha
-    const tampas = coberto(), fixos = [...tampas, ...M.bairros.flatMap((b) => (b.cx && comEscola.has(b.n) ? [b.cx] : []))], ocup = [...fixos]; let semNumero = 0; numeros = [];
-    for (const e of E) if (e.liga) for (let i = 0; i < 8; i++) ocup.push(caixaDe(e.ax + ((e.bx - e.ax) * i) / 7, e.ay + ((e.by - e.ay) * i) / 7, 6, 6));
-    for (const b of M.bairros) if (b.cx && b.linha) for (let i = 0; i < 9; i++) ocup.push(caixaDe(b.linha[0] + ((b.linha[2] - b.linha[0]) * i) / 8, b.linha[1] + ((b.linha[3] - b.linha[1]) * i) / 8, 6, 6));
-    for (const e of [...E].sort((a, b) => a.r - b.r)) {
-      const h = com[e.id]; e.n = null; e.fio = null; if (!h || h.oca || e.r >= LIM || e.bx < 0 || e.bx > W || e.by < 0 || e.by > H) continue;
-      { const w = `${h.v}`.length * letra * 0.62 + 2; for (const vizinha of [8, 4, 1.5]) for (const [ux, uy] of e.n ? [] : [[0, 1], [0, -1], [1, 0], [-1, 0], [0.8, 0.8], [-0.8, 0.8], [0.8, -0.8], [-0.8, -0.8]]) { const x = ux * (e.r + 2.5 + w / 2), y = uy * (e.r + 2 + letra / 2), c = caixaDe(e.bx + x, e.by + y, w, letra); if (c.x0 > 2 && c.x1 < W - 2 && !E.some((b) => b !== e && com[b.id] && bate(c, b.bx, b.by, b.r + vizinha) > 0) && !ocup.some((q) => cruza(c, q) > 0) && !numeros.some((q) => cruza(c, q, vizinha - 1.5) > 0)) { e.n = [x, y]; c.e = e; numeros.push(c); break; } } }
-      if (!e.n) {
-        // primeiro sem cruzar nada; se não der, passa por cima de traço; em último caso, de nome de bairro
-        const w = `${h.v}`.length * letra * 0.62 + 2; let m = null;
-        for (const evita of [ocup, fixos, tampas, []]) for (const g of m ? [] : [6, 11, 17, 24, 32, 42, 54, 68]) for (let i = 0; i < 24; i++) {
-          const ux = Math.cos((i * Math.PI) / 12), uy = Math.sin((i * Math.PI) / 12), x = ux * (e.r + g + w / 2), y = uy * (e.r + g + 5), c = caixaDe(e.bx + x, e.by + y, w, letra); if (c.x0 < 3 || c.x1 > W - 3 || c.y0 < 3 || c.y1 > H - 3 || (m && g >= m.custo)) continue;
-          if (E.some((b) => b !== e && com[b.id] && bate(c, b.bx, b.by, b.r + (evita.length ? 2 : 0)) > 0) || [...evita, ...numeros].some((q) => cruza(c, q) > 0) || corta(e, e.bx + x, e.by + y, com, evita.length ? 1 : -2) || fura(e, e.bx + x, e.by + y, [...evita, ...numeros])) continue;
-          m = { custo: g, x, y, c };
-        }
-        if (m) { e.n = [m.x, m.y]; m.c.e = e; numeros.push(m.c); const l = Math.hypot(m.x, m.y), s = l - Math.min((w / 2 + 1) / Math.abs(m.x / l || 1e-6), 7 / Math.abs(m.y / l || 1e-6)); if (s > e.r + 2) e.fio = [m.x / l, m.y / l, s]; }
-      }
-      if (!e.n) semNumero = Math.max(semNumero, h.v);
-    }
-    ligas.replaceChildren(); for (const e of E) if (e.n && e.fio) { const [ux, uy, s] = e.fio; e.fioEl = no("line", { x1: e.bx + ux * e.r, y1: e.by + uy * e.r, x2: e.bx + ux * s, y2: e.by + uy * s }, ligas); } else e.fioEl = null;
-    caixa.dataset.semNumero = semNumero;
     for (const e of E) {
       const h = com[e.id], r = e.r; e.g.classList.toggle("vazia", !h); e.g.classList.toggle("oca", !!h?.oca); e.g.classList.toggle("sel", e.id === est.sel); e.g.classList.toggle("passa", e.id === est.passa && e.id !== est.sel);
-      e.c.style.transform = `scale(${r.toFixed(2)})`; const fora = !!e.n; e.g.classList.toggle("fora", fora); e.t.setAttribute("x", fora ? e.n[0] : 0); e.t.setAttribute("y", fora ? e.n[1] : 0);
-      if (h) e.t.textContent = h.oca ? "" : N(h.v); e.t.style.opacity = h && (fora || r >= LIM) ? 1 : 0; e.t.style.fontSize = `${Math.max(letra, Math.min(letra * 1.5, r * 0.62)).toFixed(1)}px`;
+      e.c.style.transform = `scale(${r.toFixed(2)})`; 
+      if (h) e.t.textContent = h.oca ? "" : N(h.v); e.t.style.opacity = h ? 1 : 0; e.t.style.fontSize = `${Math.max(letra, Math.min(letra * 1.5, r * 0.62)).toFixed(1)}px`;
       const g = e.liga; e.guia.style.opacity = g ? 1 : 0; e.pino.style.opacity = g ? 1 : 0;
     }
     if (est.sel) bolas.append(porId[est.sel].g); if (est.passa) bolas.append(porId[est.passa].g);
@@ -169,14 +160,14 @@ window.criaMapa = (caixa, op) => {
     const f = op.folga(W, H, est.quadro), ids = [...new Set([est.passa, op.semEtiqueta?.() ? null : est.sel, ...est.rotula].filter((i) => i && com[i]))], cheio = coberto(), nCob = cheio.length, nome = M.bairros.flatMap((b) => (b.cx && comEscola.has(b.n) ? [b.cx] : [])), riscosB = M.bairros.flatMap((b) => (b.cx && b.linha ? [b.linha] : [])), tracos = [], usados = new Set(), y0 = op.veu ? 58 : 6, y1 = H - (op.veu ? f.piso : 6), x0 = Math.max(8, f.l * 0.9); puxa.replaceChildren();
     for (const id of ids) {
       const e = porId[id]; let q = etiquetas.querySelector(`[data-id="${id}"]`); if (!q) { q = div("etq", "", etiquetas); q.dataset.id = id; }
-      const det = op.detalhe && (id === est.sel || id === est.passa), conta = det && (id === est.passa || com[id].oca); q.innerHTML = e.r < LIM && !e.n && !det ? `<b>${N(com[id].v)}</b> ` : ""; q.append(curto(e.nome)); const bairro = M.bairros.find((b) => b.n === M.escola[id]); if (conta && !bairro.cx) { const l = document.createElement("small"); l.textContent = bairro.n; q.append(l); } if (conta) { const l = document.createElement("small"); l.innerHTML = op.detalhe(id, est.ano); q.append(l); } q.classList.toggle("sel", id === est.sel); usados.add(id);
+      const det = op.detalhe && (id === est.sel || id === est.passa), conta = det && (id === est.passa || com[id].oca); q.textContent = curto(e.nome); const bairro = M.bairros.find((b) => b.n === M.escola[id]); if (conta && !bairro.cx) { const l = document.createElement("small"); l.textContent = bairro.n; q.append(l); } if (conta) { const l = document.createElement("small"); l.innerHTML = op.detalhe(id, est.ano); q.append(l); } q.classList.toggle("sel", id === est.sel); usados.add(id);
       q.classList.remove("linha"); let w = q.offsetWidth, h = q.offsetHeight, m = null, melhor = null;
       const prova = (cx, cy, d, i) => {
         const c = caixaDe(cx, cy, w + 4, h + 4), fora = Math.max(0, x0 - c.x0) + Math.max(0, c.x1 - W + 8) + Math.max(0, y0 - c.y0) + Math.max(0, c.y1 - y1); if (det && fora > 0.5) return;
         const toca = E.reduce((s, b) => s + (com[b.id] ? bate(c, b.bx, b.by, b.r + 2) : 0), 0) + cheio.reduce((s, b) => s + cruza(c, b), 0), lx = Math.min(c.x1 - 12, Math.max(c.x0 + 12, e.bx)), ly = Math.min(c.y1 - 4, Math.max(c.y0 + 4, e.by));
-        const vao = Math.hypot(lx - e.bx, ly - e.by) - e.r, solta = vao > 13, cortes = solta ? corta(e, lx, ly, com) : 0, junto = E.some((b) => b !== e && com[b.id] && bate(c, b.bx, b.by, b.r + 7) > 0), confunde = junto && (solta || det);
-        const furou = solta && (fura(e, lx, ly, nome) || fura(e, lx, ly, det ? numeros : numeros.filter((n) => n.e !== e))), risca = riscosB.some((l) => passa(...l, c)), comprida = !det && vao > (W < 560 ? 70 : 170);
-        const total = fora * 400 + toca * 300 + nome.reduce((s, b) => s + cruza(c, b), 0) * (det ? 0.8 : id === est.rotula[0] ? 0.02 : 2) + numeros.reduce((s, b) => s + cruza(c, b), 0) * 3 + (det ? cortes * 140 + (furou ? 90 : 0) + (confunde ? 90 : 0) + (risca ? 60 : 0) : (cortes ? 700 : 0) + (furou ? 420 : 0) + (confunde ? 420 : 0) + (risca ? 260 : 0)) + d * 3 + i;
+        const vao = Math.hypot(lx - e.bx, ly - e.by) - e.r, solta = vao > 13, cortes = solta ? corta(e, lx, ly, com) : 0, junto = E.some((b) => b !== e && com[b.id] && bate(c, b.bx, b.by, b.r + (det ? 9 : 7)) > 0), confunde = junto && (solta || det);
+        const furou = solta && fura(e, lx, ly, nome), risca = riscosB.some((l) => passa(...l, c)), comprida = !det && vao > (W < 560 ? 70 : 170);
+        const total = fora * 400 + toca * 300 + nome.reduce((s, b) => s + cruza(c, b), 0) * (det ? 0.12 : id === est.rotula[0] ? 0.02 : 2) + (det ? cortes * 320 + (furou ? 60 : 0) + (confunde ? 90 : 0) + (risca ? 60 : 0) : (cortes ? 700 : 0) + (furou ? 420 : 0) + (confunde ? 420 : 0) + (risca ? 260 : 0)) + d * 3 + i;
         if (!m || total < m.total) m = { total, c, lx, ly, toca, ruim: toca > 0.5 || fora > 2 || cortes > 0 || (id !== est.rotula[0] && (confunde || furou || comprida)) };
       };
       const procura = () => {
@@ -196,8 +187,7 @@ window.criaMapa = (caixa, op) => {
       requestAnimationFrame(() => q.classList.add("viva"));
     }
     etiquetas.querySelectorAll(".etq").forEach((q) => { if (!usados.has(q.dataset.id)) q.remove(); });
-    const etqs = cheio.slice(nCob); for (const b of [...M.bairros, rio]) { const c = !!b.cx && (etqs.some((q) => cruza(q, b.cx, -1) > 0 || (b.linha && passa(...b.linha, q))) || tracos.some((t) => passa(...t, b.cx)) || numeros.some((n) => cruza(n, b.cx, -3) > 0)); (b.el ?? b).classList.toggle("cede", c); b.risco?.classList.toggle("cede", c); }
-    for (const n of numeros) if (etqs.some((q) => cruza(q, n, -2) > 0)) { n.e.t.style.opacity = 0; if (n.e.fioEl) n.e.fioEl.style.opacity = 0; }
+    const etqs = cheio.slice(nCob); for (const b of [...M.bairros, rio]) { const c = !!b.cx && (etqs.some((q) => cruza(q, b.cx, -1) > 0 || (b.linha && passa(...b.linha, q))) || tracos.some((t) => passa(...t, b.cx))); (b.el ?? b).classList.toggle("cede", c); b.risco?.classList.toggle("cede", c); }
   }
 
   const perto = (ev) => { if (!est.ano) return null; const b = caixa.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top, a = F.porId; let m = null, dm = 1e9; for (const e of E) { if (!a[e.id].h[est.ano] || e.oculta) continue; const d = Math.hypot(x - e.bx, y - e.by) - e.r; if (d < dm) { dm = d; m = e; } } return dm < (ev.pointerType === "touch" ? 16 : 5) ? m.id : null; };
