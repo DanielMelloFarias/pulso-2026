@@ -98,7 +98,7 @@ window.criaMapa = (caixa, op) => {
     // o traço vai do nome até a beira do bairro; vence o mais curto que não passe por bolinha
     const puxa = (b, pontos, w, h, lim) => {
       let m = null; for (const [ax, ay] of pontos) for (let r = 24; r < lim.raio; r += 12) for (let i = 0; i < 20; i++) {
-        const a = (i * Math.PI) / 10, c = caixaDe(ax + Math.cos(a) * (r + w * 0.4), ay + Math.sin(a) * r, w, h); if (!livre(c) || (m && r * 0.3 > m.custo)) continue;
+        const a = (i * Math.PI) / 10, c = caixaDe(ax + Math.cos(a) * (r + w * 0.4), ay + Math.sin(a) * r, w, h); if (!livre(c) || (m && r * 0.3 > m.custo) || (est.quadro === "centro" && M.bairros.some((o) => o !== b && dentro(o, (c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2)))) continue;
         const x = Math.min(c.x1 - 6, Math.max(c.x0 + 6, ax)), y = Math.min(c.y1, Math.max(c.y0, ay)); let fx = ax, fy = ay, bate = 0, fere = 0;
         for (let n = 0; n <= 14; n++) { const tx = x + ((ax - x) * n) / 14, ty = y + ((ay - y) * n) / 14; if (dentro(b, tx, ty)) { const q = Math.min(1, (n + 0.7) / 14); fx = x + (ax - x) * q; fy = y + (ay - y) * q; break; } if (n && oc.some((q) => tx > q.x0 && tx < q.x1 && ty > q.y0 && ty < q.y1)) bate++; if (n && ESCOLAS.some((o) => o !== b && dentro(o, tx, ty))) fere++; }
         const longo = Math.hypot(fx - x, fy - y), custo = longo + bate * 24 + fere * 10 + r * 0.3 + (emOutro(b, c) ? 60 : 0); if ((m && custo >= m.custo) || longo > lim.longo || fere > lim.fere || bate > lim.bate) continue;
@@ -169,7 +169,7 @@ window.criaMapa = (caixa, op) => {
         const toca = E.reduce((s, b) => s + (com[b.id] ? bate(c, b.bx, b.by, b.r + 2) : 0), 0) + cheio.reduce((s, b) => s + cruza(c, b), 0), lx = Math.min(c.x1 - 12, Math.max(c.x0 + 12, e.bx)), ly = Math.min(c.y1 - 4, Math.max(c.y0 + 4, e.by));
         const vao = Math.hypot(lx - e.bx, ly - e.by) - e.r, solta = vao > 13, cortes = solta ? corta(e, lx, ly, com) : 0, junto = E.some((b) => b !== e && com[b.id] && bate(c, b.bx, b.by, b.r + (det ? 9 : 7)) > 0), confunde = junto && (solta || det);
         const furou = solta && fura(e, lx, ly, nome), risca = riscosB.some((l) => passa(...l, c)), comprida = !det && vao > (W < 560 ? 96 : 170), vizinho = !det && M.bairros.some((b) => b.cx && b.n !== M.escola[id] && cruza(c, b.cx, 7) > 0);
-        const total = fora * 400 + toca * 300 + nome.reduce((s, b) => s + cruza(c, b), 0) * (det ? 0.12 : id === est.rotula[0] ? 0.02 : 2) + (det ? cortes * 320 + (furou ? 60 : 0) + (confunde ? 90 : 0) + (risca ? 60 : 0) : (cortes ? 700 : 0) + (furou ? 420 : 0) + (confunde ? 420 : 0) + (risca ? 260 : 0) + (vizinho ? 90 : 0)) + d * 3 + i;
+        const total = fora * 400 + toca * 300 + nome.reduce((s, b) => s + cruza(c, b), 0) * (det ? 0.12 : id === est.rotula[0] ? 0.02 : 2) + (det ? cortes * 320 + (furou ? 60 : 0) + (confunde ? 90 : 0) + (risca ? 60 : 0) + Math.max(0, vao - 46) * 5 : (cortes ? 700 : 0) + (furou ? 420 : 0) + (confunde ? 420 : 0) + (risca ? 260 : 0) + (vizinho ? 90 : 0)) + d * 3 + i;
         if (!m || total < m.total) m = { total, c, lx, ly, toca, ruim: toca > (id === est.rotula[0] && !det ? 3 : 0.5) || fora > 2 || cortes > 0 || (id !== est.rotula[0] && (confunde || furou || comprida)) };
       };
       const procura = () => {
