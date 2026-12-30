@@ -64,6 +64,8 @@ window.criaMapa = (caixa, op) => {
         puxao = t % 2 ? 0.3 : 0.16;
         for (const e of E) { e.bx = e.ax + (t ? acaso() * 30 : 0); e.by = e.ay + (t ? acaso() * 30 : 0); } relaxa(220); destroca();
         let nota = 0, pior = 0; for (const e of E) { const d = ate(e, e); nota += d * d + (alem(e, e.bx, e.by) ? 9000 : 0); pior = Math.max(pior, d); } for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++) nota += 400 * Math.max(0, E[i].rm + E[j].rm - Math.hypot(E[i].bx - E[j].bx, E[i].by - E[j].by) - 1);
+        // vizinhas que trocaram de lado pesam: a ordem no mapa é a ordem na cidade
+        for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++) { const a = E[i], b = E[j], vx = b.ax - a.ax, vy = b.ay - a.ay; if (Math.hypot(vx, vy) < 90 && vx * (b.bx - a.bx) + vy * (b.by - a.by) < 0) nota += 2500; }
         nota += 6 * pior * pior; if (!melhor || nota < melhor.nota) melhor = { nota, onde: E.map((e) => [e.bx, e.by]) };
       }
       arranjo = { chave, onde: melhor.onde };
@@ -140,7 +142,7 @@ window.criaMapa = (caixa, op) => {
     for (const e of E) e.r = com[e.id] ? raio(com[e.id].v) : 0.01;
     // o traço até o lugar exato só aparece quando o ponto está à vista e nenhuma outra bolinha fica no caminho
     const vao = (e, b) => Math.hypot(e.ax - b.bx, e.ay - b.by) - b.r;
-    for (const e of E) { const saiu = Math.hypot(e.bx - e.ax, e.by - e.ay) > e.r * 1.5 || (e.casa && !dentro(e.casa, e.bx, e.by)); e.liga = !!com[e.id] && e.longe && !E.some((b) => com[b.id] && (vao(e, b) < (saiu ? 1.5 : 4) || (!saiu && b !== e && vao(e, b) < vao(e, e) + 2))) && corta(e, e.ax, e.ay, com) <= (saiu ? 1 : 0); }
+    for (const e of E) { const saiu = Math.hypot(e.bx - e.ax, e.by - e.ay) > e.r * 1.15 || (e.casa && !dentro(e.casa, e.bx, e.by)); e.liga = !!com[e.id] && e.longe && !E.some((b) => com[b.id] && (vao(e, b) < (saiu ? 1.5 : 4) || (!saiu && b !== e && vao(e, b) < vao(e, e) + 2))) && corta(e, e.ax, e.ay, com) <= (saiu ? 1 : 0); }
     for (const a of E) for (const b of E) if (a !== b && a.liga && b.liga && encontra([a.ax, a.ay], [a.bx, a.by], [b.ax, b.ay], [b.bx, b.by])) a.liga = b.liga = false;
     for (const e of E) {
       const h = com[e.id], r = e.r; e.g.classList.toggle("vazia", !h); e.g.classList.toggle("oca", !!h?.oca); e.g.classList.toggle("sel", e.id === est.sel); e.g.classList.toggle("passa", e.id === est.passa && e.id !== est.sel);

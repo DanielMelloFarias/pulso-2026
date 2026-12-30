@@ -71,7 +71,7 @@
   // o ponto de leitura corre da borda esquerda à direita junto com a rolagem: o primeiro e o último quadro sempre ficam alcançáveis
   const leitura = () => sala.scrollLeft + sala.clientWidth * (estreita() ? 0.5 : sala.scrollLeft / sobra());
   const marca = () => {
-    const x = leitura(); let m = 0; pecas.forEach((p, i) => { if (Math.abs(centro(p) - x) < Math.abs(centro(pecas[m]) - x)) m = i; }); if (alvo !== null) m = alvo; at = m; $("mu-n").textContent = `${m + 1} de ${P.length}`; $("mu-cap").textContent = capDe[m]; pecas.forEach((p, i) => p.classList.toggle("atual", i === m)); $("mu-ant").disabled = m === 0; $("mu-prox").disabled = m === P.length - 1 && noFim();
+    const x = leitura(); let m = 0; pecas.forEach((p, i) => { if (Math.abs(centro(p) - x) < Math.abs(centro(pecas[m]) - x)) m = i; }); if (alvo !== null) m = alvo; at = m; $("mu-n").textContent = m === P.length - 1 && estreita() && noFim() ? "Fim da parede" : `${m + 1} de ${P.length}`; $("mu-cap").textContent = capDe[m]; pecas.forEach((p, i) => p.classList.toggle("atual", i === m)); $("mu-ant").disabled = m === 0; $("mu-prox").disabled = m === P.length - 1 && noFim();
     bAnos.forEach((b) => { const on = +b.dataset.ano === P[m].ano; if (on && !b.hasAttribute("aria-current")) { const c = b.parentElement; c.scrollTo({ left: b.offsetLeft - c.offsetLeft - (c.clientWidth - b.offsetWidth) / 2, behavior: calmo.matches ? "instant" : "smooth" }); } on ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"); });
   };
   const titulos = [...sala.querySelectorAll(".painel")], margem = () => parseFloat(getComputedStyle(sala.firstElementChild).paddingLeft);

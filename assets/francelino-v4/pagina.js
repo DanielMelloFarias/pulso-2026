@@ -53,8 +53,8 @@ window.PAGINA_V4 = (async () => {
   function legenda(el, m, ano) {
     const r = (v) => m.raio(v), d = r(100) * 2, ps = d > 50 ? [100, 50, 10] : [100, 20];
     el.innerHTML = `<div class="l-votos"><svg width="${d + 38}" height="${d + 12}" aria-hidden="true">${ps.map((v) => `<circle cx="${d / 2 + 2}" cy="${d + 10 - r(v)}" r="${r(v)}"/><line x1="${d / 2 + 2}" x2="${d + 8}" y1="${d + 10 - 2 * r(v)}" y2="${d + 10 - 2 * r(v)}"/><text x="${d + 11}" y="${d + 14.5 - 2 * r(v)}">${v}</text>`).join("")}</svg><span><b class="num">Número: </b>votos na escola em ${ano}</span></div>
-      <div class="l-cor"><i style="background:linear-gradient(90deg, ${m.cor(0)}, ${m.cor(m.topo / 2)}, ${m.cor(m.topo)})"></i><span><em>0%</em><em>${P(m.topo)}</em></span><span>dos votos do bairro</span></div>
-      <div class="l-cinza"><i></i><span>sem local de votação</span></div><p class="l-frase"><span class="alta"><b>Número:</b> votos em ${ano}. <b>Cinza:</b> bairro sem urna.<br><b>Mais escuro:</b> parte maior dos votos do bairro.</span></p>`;
+      <div class="l-cor"><i style="background:linear-gradient(90deg, ${m.cor(0)}, ${m.cor(m.topo / 2)}, ${m.cor(m.topo)})"></i><span><em>0%</em><em>${P(m.topo)}</em></span><span>dos votos do bairro em ${esc(F.nome.split(" ")[0])}</span></div>
+      <div class="l-cinza"><i></i><span>bairro sem urna</span></div><p class="l-frase"><span class="alta"><b>Número:</b> votos em ${ano}<span class="so-capa">, por escola</span>. <span class="fora-capa"><b>Cinza:</b> bairro sem urna.<br><b>Mais escuro:</b> ${esc(F.nome.split(" ")[0])} teve % maior no bairro.</span></span></p>`;
   }
   mapaH.aoMedir = () => legenda($("leg-h"), mapaH, QUADROS[Math.max(0, atual)].ano);
 
@@ -106,7 +106,7 @@ window.PAGINA_V4 = (async () => {
   // ao aproximar do Centro, a escola escolhida precisa estar à vista: se não estiver, entra a mais forte dali
   $("zoom").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; est.quer = b.dataset.q; enquadra(b.dataset.q); mapaE.mostra({ quadro: est.quadro }); if (est.quadro === "centro" && !mapaE.cabe(est.sel, "centro")) est.sel = ordem.find((id) => mapaE.cabe(id, "centro")); poeFicha(null, $("mapa-e")); quadro(); };
   quadro();
-  $("nota-mapa").innerHTML = `<p>O voto é contado onde a pessoa vota, não onde mora.</p><details class="conta"><summary>Como ler o mapa</summary><p>A cor do bairro soma só as escolas que ficam nele, e o bairro em cinza não tem local de votação. No Centro as escolas são vizinhas, então as bolinhas se afastam um pouco e, onde há espaço, um traço leva ao lugar exato; as menores têm um tamanho mínimo, para o número caber.</p><p>A cidade não tem limite oficial de bairro no IBGE: o contorno é aproximado, feito com os endereços do Censo 2022.</p></details>`;
+  $("nota-mapa").innerHTML = `<p>O voto é contado onde a pessoa vota, não onde mora. No Centro, as bolinhas se afastam para caber.</p><details class="conta"><summary>Como ler o mapa</summary><p>A cor do bairro soma só as escolas que ficam nele, e o bairro em cinza não teve urna naquele ano. No Centro as escolas são vizinhas: onde há espaço, um traço leva da bolinha ao lugar exato; as menores têm um tamanho mínimo, para o número caber.</p><p>A cidade não tem limite oficial de bairro no IBGE: o contorno é aproximado, feito com os endereços do Censo 2022.</p></details>`;
 
   await respira();
   /* ---------- 3. a conta da cadeira ---------- */
@@ -116,14 +116,14 @@ window.PAGINA_V4 = (async () => {
       <div class="um"><p class="rota">Primeiro caminho</p><p class="cifra">${N(C.falta)}</p><h3>votos faltaram no próprio nome</h3><p>${dono} ficou com a cadeira do ${F.partido} com ${N(C.dono.votos)}. ${esc(F.nome)} teve ${N(V[2024])}: para passar, faltaram ${N(C.falta)}. Com os ${N(V[2020])} de 2020, faltariam ${N(C.falta20)}.</p>
         <div class="regua" role="img" aria-label="${N(V[2024])} de ${N(C.alvo)} votos necessários"><i style="width:${pc(V[2024])}"></i><b style="left:${pc(V[2020])}"></b></div><p class="escala"><span style="left:${pc(V[2024])}">${N(V[2024])} em 2024</span><span style="left:${pc(V[2020])}">${N(V[2020])} em 2020</span><span>${N(C.alvo)} necessários</span></p></div>
       <div class="dois"><p class="rota">Segundo caminho</p><p class="cifra">${N(C.faltaPartido)}</p><h3>votos faltaram ao partido</h3><p>O ${F.partido} somou ${N(C.votosPL)} votos e fez uma cadeira. Com ${N(C.faltaPartido)} a mais, levaria também a última vaga.</p>
-        <div class="piso"><p class="cifra">${N(C.faltaMinimo)}</p><div><h3>desses votos, no próprio nome</h3><p>Voto no candidato também conta para o partido. Dos ${N(C.faltaPartido)}, ao menos ${N(C.faltaMinimo)} tinham de ser em ${esc(F.nome)}, para chegar aos ${N(C.minimo)} que essa vaga exige de quem ocupa.</p></div></div>
-      <p class="miudo">${prim.votos < C.minimo ? `Com ${N(C.minimo)}, também ficaria à frente de ${esc(prim.nome)}${prim.nome === "Tita" ? " (Cicero Aureliano)" : ""}, primeiro suplente, que teve ${N(prim.votos)}.` : ""}</p>
-    <details class="conta"><summary>Como fizemos a conta</summary><p>${F.notas.conta}</p><p>Os ${N(C.minimo)} são um quinto dos ${N(C.quociente)} votos que valiam uma cadeira. Com ${N(C.votosPara2)} votos, o ${F.partido} levaria a última vaga.</p></details></div>
+        <div class="piso"><p class="cifra">${N(C.faltaMinimo)}</p><div><h3>desses votos, no próprio nome</h3><p>Para ocupar essa vaga, a regra pede ao menos ${N(C.minimo)} votos no próprio nome. ${esc(F.nome)} teve ${N(V[2024])}: faltaram ${N(C.faltaMinimo)}, que também contariam para o partido.</p></div></div>
+      <p class="miudo">${prim.votos < C.minimo ? `Com ${N(C.minimo)}, também ficaria à frente de ${esc(prim.nome)}${prim.nome === "Tita" ? " (Cicero Aureliano)" : ""}, primeiro suplente, que teve ${N(prim.votos)}.` : ""}</p></div>
+    <details class="conta"><summary>Como fizemos a conta</summary><p>${F.notas.conta}</p><p>Os ${N(C.minimo)} são um quinto dos ${N(C.quociente)} votos que valiam uma cadeira. Com ${N(C.votosPara2)} votos, o ${F.partido} levaria a última vaga.</p></details>
     </div>`;
 
   /* ---------- 4. 2020 → 2024 ---------- */
   const mxv = Math.max(...F.variacao.flatMap((g) => [g.v20, g.v24])), pv = (v) => (v / mxv) * 100;
-  $("mudanca").innerHTML = F.variacao.map((g) => `<li><span class="m-n">${esc(g.nome)}</span><span class="m-t" aria-hidden="true"><i class="lin ${g.d < 0 ? "cai" : "sobe"}" style="left:${pv(Math.min(g.v20, g.v24))}%;width:${pv(Math.abs(g.d))}%"></i><i class="a" style="left:${pv(g.v20)}%"></i><i class="b" style="left:${pv(g.v24)}%"></i></span><span class="m-v">${N(g.v20)} → ${N(g.v24)}</span><b class="${g.d < 0 ? "menos" : "mais"}">${S(g.d) || "0"}</b></li>`).join("");
+  $("mudanca").innerHTML = F.variacao.map((g) => `<li><span class="m-n">${esc(g.nome)}</span><span class="m-t" aria-hidden="true"><i class="lin ${g.d < 0 ? "cai" : "sobe"}" style="left:${pv(Math.min(g.v20, g.v24))}%;width:${pv(Math.abs(g.d))}%"></i><i class="a" style="left:${pv(g.v20)}%"></i><i class="b" style="left:${pv(g.v24)}%"></i></span><span class="m-v">${N(g.v20)} → ${N(g.v24)}</span><b class="${g.d < 0 ? "menos" : "mais"}">${S(g.d).replace(/^\D/, `<i class="sinal">$&</i>`) || "0"}</b></li>`).join("");
   $("mudou-lede").textContent = `De ${N(V[2020])} para ${N(V[2024])} votos: ${N(queda)} a menos. A maior parte da queda está nas escolas do Centro: de\u00a0${N(centro("2020"))} para\u00a0${N(centro("2024"))}.`;
 // urnas que saíram do Centro para outro bairro: a queda do Centro é refeita com esses votos de volta
   const saiu = dividiu.filter((g) => br(g.ids[0]) === "Centro" && br(g.ids[1]) !== "Centro"), votosFora = saiu.reduce((s, g) => s + (val(F.porId[g.ids[1]], "2024") ?? 0), 0);
