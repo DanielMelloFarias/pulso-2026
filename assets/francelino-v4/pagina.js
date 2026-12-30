@@ -25,14 +25,17 @@ window.PAGINA_V4 = (async () => {
     cena("2024", `${esc(F.forte.nome)} segue como a escola mais forte: ${N(F.forte.votos)} votos, depois de ${N(val(F.forte, "2020"))} em 2020. ${F.escolas.filter((e) => !e.h["2020"]).map((e) => esc(e.nome)).join(" e ")} passaram a ter urna naquele ano.`);
   const cenas = [...$("cenas").children], NC = cenas.length, historia = $("historia"), palco = $("palco");
   $("anos").innerHTML = F.eleicoes.map((e, i) => `<li><button type="button" data-ir="${i + 1}"><b>${e.ano}</b><i>${N(e.votos)}</i></button></li>`).join("") + `<li><button type="button" data-escolas><b>Escolas</b><i>uma a uma</i></button></li>`;
-  const QUADROS = [{ ano: "2024", rotula: [F.forte.id] }, { ano: "2012", rotula: porAno("2012").slice(0, 3).map((e) => e.id) }, { ano: "2016", rotula: porAno("2016").slice(0, 3).map((e) => e.id) }, { ano: "2020", rotula: porAno("2020").slice(0, 3).map((e) => e.id) }, { ano: "2024", rotula: [F.forte.id, ...F.escolas.filter((e) => !e.h["2020"]).map((e) => e.id)] }];
+  // no celular o mapa só nomeia as escolas que o texto da cena cita; na tela larga cabem as três mais fortes do ano
+  const tres3 = (a, cita) => ({ ano: a, cita, rotula: porAno(a).slice(0, 3).map((e) => e.id) }), novas = F.escolas.filter((e) => !e.h["2020"]).map((e) => e.id);
+  const QUADROS = [{ ano: "2024", rotula: [F.forte.id] }, tres3("2012", [p12.id, s12.id]), tres3("2016", [t16.id]), tres3("2020", [t20.id]), { ano: "2024", rotula: [F.forte.id, ...novas] }];
   // em pé, o mapa fica em cima e o texto embaixo; deitado, texto à esquerda e mapa à direita
   // em pé, o texto mais alto manda: o mapa cede o que for preciso para nada ficar atrás da barra dos anos
   let corte = 0; const reserva = () => { const h = palco.clientHeight, novo = empe.matches ? Math.round(Math.max(h * 0.5, Math.max(...cenas.map((c) => c.offsetHeight)) + 108)) : 0; if (novo === corte) return false; corte = novo; corte ? palco.style.setProperty("--corte", `${corte}px`) : palco.style.removeProperty("--corte"); return true; }; reserva();
   // o observador só avisa depois de a tela se rearrumar: vale para girar o aparelho e para a letra que acabou de carregar
   const vigia = new ResizeObserver(() => { if (reserva()) mapaH.refaz(); }); [palco, ...cenas].forEach((x) => vigia.observe(x));
   const folgaH = (w, h) => (empe.matches ? { l: 14, r: 14, t: h < 720 ? 50 : 66, b: corte + 46, piso: corte + 42 } : h < 500 ? { l: w * 0.47, r: 14, t: 50, b: 60, piso: 56 } : { l: w * 0.4, r: Math.max(24, w * 0.025), t: Math.max(66, h * 0.09), b: Math.max(88, h * 0.12) + (w <= 1180 ? 34 : 0), piso: Math.max(64, h * 0.086) + (w <= 1180 ? 40 : 0) });
-  const vaiEscola = (id, a) => { if (a) est.ano = a; escolhe(id); desce(pilha.matches ? topoDe(document.querySelector(".quadro-mapa")) - 10 : topoDe($("escolas"))); };
+  const vaiEscola = (id, a) => { if (a) est.ano = a; escolhe(id); pilha.matches ? aoMapa() : desce(topoDe($("escolas"))); };
+  const aoMapa = () => desce(topoDe(document.querySelector(".quadro-mapa")) - $("topo").offsetHeight - 14);
   const mapaH = criaMapa($("mapa-h"), { titulo: "Mapa de União dos Palmares com os votos de cada escola no ano da história", folga: folgaH, veu: true, tapa: [$("anos"), $("leg-h")], aoEscolher: vaiEscola });
   let atual = -1;
   const curso = () => { const b = historia.getBoundingClientRect(); return Math.min(1, Math.max(0, -b.top / Math.max(1, b.height - innerHeight))); };
@@ -40,7 +43,7 @@ window.PAGINA_V4 = (async () => {
     const i = Math.min(NC - 1, Math.floor(curso() * NC * 0.9999)); if (i === atual) return; atual = i;
     cenas.forEach((c, k) => { c.classList.toggle("ativa", k === i); c.classList.toggle("passou", k < i); c.inert = k !== i; });
     document.querySelectorAll("#anos [data-ir]").forEach((b) => (+b.dataset.ir === i ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")));
-    palco.dataset.cena = i; const q = QUADROS[i]; mapaH.mostra({ ano: q.ano, rotula: q.rotula }); legenda($("leg-h"), mapaH, q.ano);
+    palco.dataset.cena = i; const q = QUADROS[i]; mapaH.mostra({ ano: q.ano, rotula: (empe.matches && q.cita) || q.rotula }); legenda($("leg-h"), mapaH, q.ano);
   }
   const vaiCena = (i) => desce(historia.offsetTop + ((i + 0.5) / NC) * (historia.offsetHeight - innerHeight));
   historia.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.ir) vaiCena(+b.dataset.ir); else if ("escolas" in b.dataset) desce(topoDe($("escolas"))); });
@@ -63,7 +66,7 @@ window.PAGINA_V4 = (async () => {
   // o que a etiqueta do mapa diz da escola escolhida: quem toca numa bolinha tem a resposta ali mesmo
   const resumo = (id, a) => { const e = F.porId[id], v = val(e, a); if (v === null) return `sem urna em ${a}`; const a0 = ANTES[a], v0 = a0 ? val(e, a0) : null, d = v - v0; return `${N(v)} ${plural(v)}` + (!a0 ? "" : v0 === null ? ", local novo" : d ? `, <br class="quebra"><b class="${d < 0 ? "cai" : "sobe"}">${N(Math.abs(d))} a ${d < 0 ? "menos" : "mais"}</b> que em ${a0}` : `, igual a ${a0}`); };
   const maxTudo = Math.max(...F.escolas.flatMap((e) => F.anos.map((a) => val(e, a) ?? 0)));
-  const mapaE = criaMapa($("mapa-e"), { titulo: "Mapa de União dos Palmares com as escolas; a lista ao lado traz os mesmos números", folga: (w, h, q) => (w < 620 ? { l: 10, r: 10, t: 60, b: q === "centro" ? 40 : 14, alto: 0.15 } : { l: 24, r: 24, t: h < 460 ? 40 : 64, b: 20 }), tapa: [$("zoom")], adia: true, detalhe: resumo, aoEscolher: (id) => escolhe(id) });
+  const mapaE = criaMapa($("mapa-e"), { titulo: "Mapa de União dos Palmares com as escolas; a lista ao lado traz os mesmos números", folga: (w, h, q) => (w < 620 ? { l: 10, r: 10, t: 60, b: 16, alto: 0.3 } : { l: 24, r: 24, t: h < 460 ? 40 : 64, b: 20 }), tapa: [$("zoom")], adia: true, detalhe: resumo, semEtiqueta: () => pilha.matches, aoEscolher: (id) => escolhe(id) });
   mapaE.aoMedir = () => legenda($("leg-e"), mapaE, est.ano);
   const lista = $("lista"), ficha = $("ficha"), lado = document.querySelector(".lado"), linha = (id) => lista.querySelector(`li[data-id="${id}"]`), enquadra = (q) => { est.quadro = q; $("zoom").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.q === q)); };
   let ordem = [];
@@ -74,7 +77,9 @@ window.PAGINA_V4 = (async () => {
     const li = linha(id), b = li.firstElementChild; naLista && pilha.matches ? poeFicha(ficha.parentElement === li ? null : li, b) : poeFicha(null, $("mapa-e")); quadro();
     if (foca) b.focus({ preventScroll: true }); const y = li.offsetTop - lista.offsetTop; if (lista.scrollHeight > lista.clientHeight + 4 && (y < lista.scrollTop || y + b.offsetHeight > lista.scrollTop + lista.clientHeight)) lista.scrollTop = y - lista.clientHeight / 2;
   }
-  pilha.addEventListener("change", () => poeFicha(null, $("mapa-e")));
+  // no celular as setas viram a faixa na base do mapa, com o nome e os votos da escola escolhida
+  const passo = document.querySelector(".passo"), poeSetas = () => (pilha.matches ? $("mapa-e").after(passo) : lado.append(passo)); poeSetas();
+  pilha.addEventListener("change", () => { poeSetas(); poeFicha(null, $("mapa-e")); quadro(); });
   function quadro() {
     const a = est.ano, ord = [...F.escolas].sort((x, y) => (val(y, a) ?? -1) - (val(x, a) ?? -1)), nova = ord.map((e) => e.id); if (nova.join() !== ordem.join()) { ordem = nova; lista.append(...ordem.map(linha)); }
     $("segm").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.ano === a));
@@ -85,6 +90,7 @@ window.PAGINA_V4 = (async () => {
     $("ficha").innerHTML = `<p class="f-pos">${h ? `${acimaDela + 1}ª entre ${ord.filter((x) => x.h[a]).length} escolas em ${a}${empata ? ", empatada" : ""}` : `Em ${a}`}</p><h3>${esc(e.nome)}</h3><p class="f-bairro">${esc(br(e.id))}</p>
       <dl>${F.anos.map((x) => `<div class="${x === a ? "on" : ""}"><dt>${x}</dt><dd>${e.h[x] ? `<i style="--p:${Math.max(0.03, e.h[x].v / mx).toFixed(3)}"></i>${N(e.h[x].v)}` : `<i class="z"></i>–`}</dd></div>`).join("")}</dl>${muda}
       <p class="f-txt">${h ? `<b>${P(h.p)}</b> dos votos válidos para a Câmara nesta escola em ${a}.${p ? ` ${esc(F.nome)} foi o ${p}º mais votado aqui.` : ""}` : `Esta escola não recebeu urna em ${a}.`}${g ? ` Com ${artigo(g.nomes[1])} ${esc(g.nomes[1])}, que recebeu parte das urnas, são ${N(Math.abs(g.d))} a ${g.d < 0 ? "menos" : "mais"}.` : veio ? ` As urnas vieram da ${esc(veio.nomes[0])}.` : ""}</p><button type="button" class="ver-mapa">Ver no mapa${seta}</button>`;
+    $("passo-t").innerHTML = pilha.matches ? `<b>${esc(e.nome.replace(" Augusta dos Santos", " Augusta"))}</b><small>${resumo(e.id, a)}</small>` : "Trocar de escola";
     legenda($("leg-e"), mapaE, a); mapaE.mostra({ ano: a, sel: est.sel, quadro: est.quadro });
   }
   lista.onclick = (e) => { const b = e.target.closest("button"); if (b) escolhe(b.dataset.id, false, true); };
@@ -92,7 +98,7 @@ window.PAGINA_V4 = (async () => {
   const passa = (d, foca) => { const v = !foca && est.quadro === "centro" ? ordem.filter((id) => mapaE.cabe(id, "centro")) : ordem; escolhe(v[(v.indexOf(est.sel) + d + v.length) % v.length], foca); };
   $("lista").onkeydown = (e) => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); passa(d, true); } };
   // quem escolheu pela lista do celular sobe até a bolinha da escola
-  ficha.onclick = (e) => { if (e.target.closest(".ver-mapa")) { poeFicha(null, $("mapa-e")); desce(topoDe(document.querySelector(".quadro-mapa")) - 12); } };
+  ficha.onclick = (e) => { if (e.target.closest(".ver-mapa")) { poeFicha(null, $("mapa-e")); aoMapa(); } };
   $("ant").onclick = () => passa(-1); $("prox").onclick = () => passa(1);
   $("segm").onclick = (e) => { const b = e.target.closest("button"); if (b) { est.ano = b.dataset.ano; poeFicha(null, $("segm")); quadro(); } };
   // ao aproximar do Centro, a escola escolhida precisa estar à vista: se não estiver, entra a mais forte dali
@@ -109,7 +115,8 @@ window.PAGINA_V4 = (async () => {
         <div class="regua" role="img" aria-label="${N(V[2024])} de ${N(C.alvo)} votos necessários"><i style="width:${pc(V[2024])}"></i><b style="left:${pc(V[2020])}"></b></div><p class="escala"><span style="left:${pc(V[2024])}">${N(V[2024])} em 2024</span><span style="left:${pc(V[2020])}">${N(V[2020])} em 2020</span><span>${N(C.alvo)} necessários</span></p></div>
       <div class="dois"><p class="rota">Segundo caminho</p><p class="cifra">${N(C.faltaPartido)}</p><h3>votos faltaram ao partido</h3><p>O ${F.partido} somou ${N(C.votosPL)} e fez uma cadeira. Com ${N(C.votosPara2)} teria levado também a última vaga distribuída.</p>
         <div class="piso"><p class="cifra">${N(C.faltaMinimo)}</p><div><h3>desses votos, no próprio nome</h3><p>Voto no candidato também conta para o partido. Dos ${N(C.faltaPartido)}, ao menos ${N(C.faltaMinimo)} tinham de ser em ${esc(F.nome)}, para chegar a ${N(C.minimo)} votos próprios, o mínimo exigido por essa vaga.</p></div></div></div>
-    </div><p class="miudo">O mínimo de ${N(C.minimo)} votos próprios é um quinto do quociente eleitoral, o número de votos que vale uma cadeira.${prim.votos < C.minimo ? ` Com ${N(C.minimo)}, ${esc(F.nome)} também passaria ${esc(prim.nome)}${prim.nome === "Tita" ? " (Cicero Aureliano)" : ""}, primeiro suplente, que teve ${N(prim.votos)}.` : ""} ${F.notas.conta}</p>`;
+    </div><p class="miudo">O mínimo de ${N(C.minimo)} votos próprios é um quinto do número de votos que vale uma cadeira.</p>
+    <details class="conta"><summary>Como fizemos a conta</summary><p>${F.notas.conta}</p>${prim.votos < C.minimo ? `<p>Com ${N(C.minimo)}, ${esc(F.nome)} também passaria ${esc(prim.nome)}${prim.nome === "Tita" ? " (Cicero Aureliano)" : ""}, primeiro suplente, que teve ${N(prim.votos)}.</p>` : ""}</details>`;
 
   /* ---------- 4. 2020 → 2024 ---------- */
   const mxv = Math.max(...F.variacao.flatMap((g) => [g.v20, g.v24])), pv = (v) => (v / mxv) * 100;
@@ -117,7 +124,9 @@ window.PAGINA_V4 = (async () => {
   $("mudou-lede").textContent = `De ${N(V[2020])} para ${N(V[2024])} votos: ${N(queda)} a menos. A maior parte da queda está nas escolas do Centro: de ${N(centro("2020"))} para ${N(centro("2024"))}.`;
 // urnas que saíram do Centro para outro bairro: a queda do Centro é refeita com esses votos de volta
   const saiu = dividiu.filter((g) => br(g.ids[0]) === "Centro" && br(g.ids[1]) !== "Centro"), votosFora = saiu.reduce((s, g) => s + (val(F.porId[g.ids[1]], "2024") ?? 0), 0);
-  $("nota-urnas").textContent = `${dividiu.map((g) => `${artigo(g.nomes[1])} ${g.nomes[1]}`).join(" e ").replace(/^./, (c) => c.toUpperCase())} só receberam urnas em 2024, vindas da ${dividiu.map((g) => g.nomes[0]).join(" e da ")}, nessa ordem. Parte da queda nessas duas escolas de origem é só mudança de endereço das urnas.${saiu.length === 1 ? ` Mesmo somando os ${N(votosFora)} votos da ${saiu[0].nomes[1].split(" ")[0]}, que fica em ${br(saiu[0].ids[1])}, o Centro perdeu ${N(centro("2020") - centro("2024") - votosFora)}.` : ""}`;
+  const curtoN = (n) => n.replace(/^Creche Municipal /, "Creche "), perdeu = centro("2020") - centro("2024");
+  $("nota-urnas").innerHTML = `Parte das urnas de duas escolas mudou de endereço em 2024: ${dividiu.map((g) => `da ${esc(g.nomes[0])} para ${artigo(g.nomes[1])} ${esc(curtoN(g.nomes[1]))}`).join("; ")}. ${saiu.length === 1 ? `Descontada a mudança, o Centro ainda perdeu ${N(perdeu - votosFora)} votos.` : ""}`;
+  if (saiu.length === 1) $("conta-urnas").innerHTML = `<summary>Como fizemos a conta</summary><p>${artigo(dividiu[0].nomes[1]).toUpperCase()} ${esc(curtoN(dividiu[0].nomes[1]))} e ${artigo(dividiu[1].nomes[1])} ${esc(curtoN(dividiu[1].nomes[1]))} só receberam urnas em 2024. As escolas do Centro perderam ${N(perdeu)} votos. A ${esc(curtoN(saiu[0].nomes[1]))} fica em ${br(saiu[0].ids[1])}, então os ${N(votosFora)} votos dela voltam para a conta do Centro: ${N(perdeu)} menos ${N(votosFora)} são ${N(perdeu - votosFora)}.</p>`;
 
   await respira();
   /* ---------- 5. um risco por voto ---------- */
@@ -149,7 +158,7 @@ window.PAGINA_V4 = (async () => {
     <p class="miudo">Em 2012, ${fora12.reduce((a, b) => a + b, 0)} voto saiu de um local que deixou de receber urna; ele entra só no total. Escolha o nome de uma escola para vê-la no mapa. Parte das urnas de ${dividiu.map((g) => esc(g.nomes[0])).join(" e ")} mudou de endereço em 2024: aqui, cada local aparece sozinho.</p>`;
   $("segm-t").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; $("grade").dataset.ano = b.dataset.ano; $("segm-t").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); };
   $("grade").onclick = (e) => { const b = e.target.closest("[data-ver]"); if (!b) return; vaiEscola(b.dataset.ver, matchMedia("(max-width: 900px)").matches ? $("grade").dataset.ano : "2024"); };
-  $("mais-l").onclick = (e) => { const curta = $("grade").classList.toggle("curta"); e.currentTarget.setAttribute("aria-expanded", !curta); e.currentTarget.textContent = curta ? `Ver as ${F.escolas.length} escolas` : "Mostrar só as 8 mais fortes"; if (curta) desce(topoDe($("tabela"))); };
+  $("mais-l").onclick = (e) => { const curta = $("grade").classList.toggle("curta"); e.currentTarget.setAttribute("aria-expanded", !curta); e.currentTarget.textContent = curta ? `Ver as ${F.escolas.length} escolas` : "Mostrar só as 8 primeiras"; if (curta) desce(topoDe($("tabela"))); };
 
   await respira();
   /* ---------- saída, rodapé e topo ---------- */
