@@ -35,6 +35,8 @@
   const cena = (a, frase) => `<p class="ano">${a}</p><p class="total"><b class="num">${N(E[a].votos)}</b><span>votos</span></p><p class="pos">${E[a].posicao}º mais votado da cidade</p><p class="frase">${frase}</p>`;
   $("c16").innerHTML = cena("2016", `A maior votação das quatro eleições, com ${acima("2016", 70)} escolas acima de 70 votos. A mais forte foi ${esc(topo16.nome)}, com ${N(topo16.h["2016"].v)}. Em 2012 tinham sido ${N(E["2012"].votos)} na cidade toda.`);
   $("c20").innerHTML = cena("2020", `Quase o mesmo tamanho e a mesma colocação, com ${N(E["2016"].votos - E["2020"].votos)} votos a menos. ${esc(topo20.nome)} cresceu e chegou a ${N(topo20.h["2020"].v)}, a maior marca de uma escola nas três eleições.`);
+  /* escolas que perderam urnas para um local novo: a diferença sozinha engana, então a ficha dá também a soma */
+  const dividiu = F.variacao.filter((g) => g.ids.length > 1), somaUrnas = (e) => { const g = dividiu.find((x) => x.ids[0] === e.id); return g ? ` Com ${esc(g.nomes[1])}, que recebeu parte das urnas: ${S(g.d)}.` : ""; };
   $("c24").innerHTML = cena("2024", `<span class="so3d">A parte transparente é a altura de 2020. </span>${esc(F.forte.nome)} segue como a escola mais forte: ${N(F.forte.votos)} votos, depois de ${N(F.forte.h["2020"].v)} em 2020. Duas escolas passaram a ter urna neste ano.`);
 
   /* ---------- Linha dos anos ---------- */
@@ -59,7 +61,7 @@
     const e = F.porId[V1.sel], a = V1.ano, h = e.h[a], i = ord.indexOf(e);
     $("ficha").innerHTML = `<p class="f-pos">${i + 1}ª de ${ord.length} em ${a}</p><h3>${esc(e.nome)}</h3><p class="f-bairro">${esc(e.bairro)}</p>
       <dl>${F.anos.map((x) => `<div class="${x === a ? "on" : ""}"><dt>${x}</dt><dd class="num">${e.h[x] ? N(e.h[x].v) : "–"}</dd></div>`).join("")}</dl>
-      <p class="f-txt">${h ? `<b>${P(h.p)}</b> dos votos válidos para a Câmara nesta escola em ${a}.` : `Não recebeu urna em ${a}.`}${a === "2024" && e.pos ? ` Foi o ${e.pos}º mais votado aqui.` : ""}${a === "2024" && e.dif !== null && e.dif !== 0 ? ` <span class="${e.dif < 0 ? "menos" : "mais"}">${S(e.dif)} em relação a 2020.</span>` : ""}</p>`;
+      <p class="f-txt">${h ? `<b>${P(h.p)}</b> dos votos válidos para a Câmara nesta escola em ${a}.` : `Não recebeu urna em ${a}.`}${a === "2024" && e.pos ? ` Foi o ${e.pos}º mais votado aqui.` : ""}${a === "2024" && e.dif !== null && e.dif !== 0 ? ` <span class="${e.dif < 0 ? "menos" : "mais"}">${S(e.dif)} em relação a 2020.</span>` : ""}${a === "2024" ? somaUrnas(e) : ""}</p>`;
     $("m-nome").textContent = `${i + 1} de ${ord.length}`;
     V1.ordem = ord.map((x) => x.id);
   }
@@ -132,7 +134,7 @@
   $("tabela").innerHTML = `<caption class="sr">Votos de Francelino Amaro por local de votação</caption><thead><tr><th scope="col">Local</th><th scope="col">2016</th><th scope="col">2020</th><th scope="col">2024</th><th scope="col">2020 → 2024</th><th scope="col">Posição em 2024</th></tr></thead><tbody>${F.escolas.map((e) => `<tr><th scope="row"><button type="button" data-ir="${e.id}">${esc(e.nome)}</button><small>${esc(e.bairro)}</small></th><td class="num">${par(e.h["2016"])}</td><td class="num">${par(e.h["2020"])}</td><td class="num">${par(e.h["2024"])}</td><td class="num ${e.dif < 0 ? "menos" : "mais"}">${e.dif === null ? "–" : e.dif === 0 ? "0" : S(e.dif)}</td><td class="num">${e.pos ? `${e.pos}º` : "–"}</td></tr>`).join("")}</tbody>
     <tfoot><tr><th scope="row">Cidade</th>${F.anos.map((a) => `<td class="num"><b>${N(E[a].votos)}</b></td>`).join("")}<td class="num menos">${S(E["2024"].votos - E["2020"].votos)}</td><td class="num">${E["2024"].posicao}º</td></tr></tfoot>`;
   $("tabela").onclick = (e) => { const b = e.target.closest("[data-ir]"); if (!b) return; V1.ano = "2024"; V1.escolhe(b.dataset.ir); vai((M.explora + M.moldura) / 2); if (sem3d()) $("explora").scrollIntoView(); };
-  $("nota-2012").textContent = F.notas.porEscola2012;
+  $("nota-2012").textContent = `${F.notas.porEscola2012} Parte das urnas de ${dividiu.map((g) => g.nomes[0]).join(" e ")} mudou de endereço em 2024: na tabela, cada local aparece sozinho.`;
 
   /* ---------- Trajetória e rodapé ---------- */
   $("traj").innerHTML = F.trajetoria.map((t) => `<li><p><b>${esc(t.forte)}</b>${esc(t.resto)}</p><a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.fonte)}</a></li>`).join("");
