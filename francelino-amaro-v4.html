@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f1e7">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="PULSO: a votação de Francelino Amaro em União dos Palmares (AL), de 2012 a 2024, no mapa da cidade e escola por escola. Dados oficiais do TSE.">
+  <title>PULSO · Francelino Amaro em União dos Palmares</title>
+  <link rel="icon" href="assets/pulso-mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/pulso-app-icon-180.png">
+  <link rel="preload" href="assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/francelino-v4/v4.css">
+</head>
+<body>
+  <a class="pular" href="#escolas">Pular para as escolas</a>
+  <header class="topo" id="topo">
+    <a class="marca" href="./" aria-label="PULSO, página inicial"><img class="m-claro" src="assets/pulso-mark.svg" alt="" width="30" height="30"><img class="m-escuro" src="assets/pulso-mark-inverse.svg" alt="" width="30" height="30"><b>PULSO</b></a>
+    <button type="button" class="abre-menu" aria-expanded="false" aria-controls="menu">Seções</button>
+    <nav id="menu" aria-label="Seções da página">
+      <a href="#historia">História</a><a href="#escolas">Escola por escola</a><a href="#cadeira">A cadeira</a><a href="#mudou">Onde mudou</a><a href="#votos">Votos por escola</a><a href="#tabela">Tabela</a><a href="#mural">Mural</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1 class="so-leitor">Francelino Amaro: a votação em União dos Palmares, de 2012 a 2024</h1>
+    <section id="historia" data-tom="claro" aria-label="A votação de 2012 a 2024 no mapa da cidade">
+      <div id="palco">
+        <div class="mapa" id="mapa-h"></div>
+        <div class="cenas" id="cenas"></div>
+        <div class="legenda" id="leg-h"></div>
+        <ol class="anos" id="anos" aria-label="Eleições"></ol>
+      </div>
+    </section>
+
+    <section id="escolas" data-tom="claro" aria-labelledby="t-escolas">
+      <div class="cab">
+        <div><h2 id="t-escolas">Escola por escola</h2><p class="lede">Escolha uma bolinha do mapa ou um nome da lista: o quadro mostra se a votação cresceu ou diminuiu ali.</p></div>
+        <div class="segm" id="segm" role="group" aria-label="Ano da eleição"></div>
+      </div>
+      <div class="tres">
+        <ol id="lista" aria-label="Escolas, da maior para a menor votação no ano"></ol>
+        <div class="quadro-mapa">
+          <div class="mapa" id="mapa-e"></div>
+          <div class="segm zoom" id="zoom" role="group" aria-label="Enquadramento do mapa"><button type="button" data-q="cidade" aria-pressed="true">Cidade</button><button type="button" data-q="centro" aria-pressed="false">Centro</button></div>
+          <div class="legenda" id="leg-e"></div>
+        </div>
+        <aside class="lado">
+          <div id="ficha" aria-live="polite"></div>
+          <div class="passo"><button type="button" id="ant" aria-label="Escola anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span>Trocar de escola</span><button type="button" id="prox" aria-label="Próxima escola"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+        </aside>
+      </div>
+      <p class="miudo" id="nota-mapa"></p>
+    </section>
+
+    <section id="cadeira" class="sala" data-tom="escuro" aria-labelledby="t-cadeira"></section>
+
+    <section id="mudou" data-tom="claro" aria-labelledby="t-mudou">
+      <div class="m-texto"><h2 id="t-mudou">Onde a votação mudou</h2><p class="lede" id="mudou-lede"></p><p class="chave"><span><i class="a"></i>2020</span><span><i class="b"></i>2024</span></p><p class="nota" id="nota-urnas"></p></div>
+      <ol id="mudanca"></ol>
+    </section>
+
+    <section id="votos" data-tom="escuro" aria-labelledby="t-votos">
+      <div class="v-cab"><h2 id="t-votos">Votos por escola</h2><p class="lede" id="votos-p"></p></div>
+      <div class="duas"><ol class="riscos" id="riscos"></ol><div id="ao-lado"><div id="detalhe" aria-live="polite"></div></div></div>
+    </section>
+
+    <section id="tabela" class="sala" data-tom="escuro" aria-labelledby="t-tabela"></section>
+
+    <section id="mural" data-tom="claro" aria-labelledby="t-mural"></section>
+
+    <section id="saida" data-tom="escuro" aria-labelledby="t-saida"></section>
+  </main>
+  <footer id="rodape" data-tom="escuro"></footer>
+  <noscript><p class="sem-js">Esta leitura precisa de JavaScript. Os mesmos números estão em <a href="francelino-amaro">francelino-amaro</a>.</p></noscript>
+
+  <script src="uniao-dos-palmares-data.js"></script>
+  <script src="cidade.js"></script>
+  <script src="francelino-amaro-dados.js"></script>
+  <script src="assets/francelino-v4/mapa-dados.js"></script>
+  <script src="assets/francelino-v4/mapa.js"></script>
+  <script src="assets/francelino-v4/pagina.js"></script>
+  <script src="assets/francelino-v4/mural.js"></script>
+</body>
+</html>
