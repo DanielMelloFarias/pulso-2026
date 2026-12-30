@@ -7,6 +7,17 @@
   <meta name="robots" content="noindex">
   <meta name="description" content="PULSO: a votação de Francelino Amaro em União dos Palmares (AL), de 2012 a 2024, no mapa da cidade e escola por escola. Dados oficiais do TSE.">
   <title>PULSO · Francelino Amaro em União dos Palmares</title>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="PULSO">
+  <meta property="og:url" content="https://pulso-2026.vercel.app/francelino-amaro-v4">
+  <meta property="og:title" content="Francelino Amaro: quatro eleições no mapa de União dos Palmares">
+  <meta property="og:description" content="Votos de 2012 a 2024 escola por escola, o que mudou e o que faltou para a cadeira. Leitura do PULSO com dados do TSE.">
+  <meta property="og:image" content="https://pulso-2026.vercel.app/assets/francelino-v4/previa.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mapa de União dos Palmares com os votos de Francelino Amaro em cada escola em 2024">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/pulso-mark.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/pulso-app-icon-180.png">
   <link rel="preload" href="assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,7 +30,7 @@
     <a class="marca" href="./" aria-label="PULSO, página inicial"><img class="m-claro" src="assets/pulso-mark.svg" alt="" width="30" height="30"><img class="m-escuro" src="assets/pulso-mark-inverse.svg" alt="" width="30" height="30"><b>PULSO</b></a>
     <button type="button" class="abre-menu" aria-expanded="false" aria-controls="menu">Seções</button>
     <nav id="menu" aria-label="Seções da página">
-      <a href="#historia">História</a><a href="#escolas">Escola por escola</a><a href="#cadeira">A cadeira</a><a href="#mudou">Onde mudou</a><a href="#votos">Votos por escola</a><a href="#tabela">Tabela</a><a href="#mural">Mural</a>
+      <a href="#historia">História</a><a href="#escolas">Escola por escola</a><a href="#mudou">Onde mudou</a><a href="#cadeira">A cadeira</a><a href="#mural">Trajetória</a><a href="#votos">Votos por escola</a><a href="#tabela">Tabela</a>
     </nav>
   </header>
 
@@ -44,7 +55,7 @@
         <div class="quadro-mapa">
           <div class="mapa" id="mapa-e"></div>
           <div class="segm zoom" id="zoom" role="group" aria-label="Enquadramento do mapa"><button type="button" data-q="cidade" aria-pressed="true">Cidade</button><button type="button" data-q="centro" aria-pressed="false">Centro</button></div>
-          <div class="legenda" id="leg-e"></div>
+          <div class="legenda" id="leg-e"></div><p class="sem-n" id="sem-n"></p>
         </div>
         <aside class="lado">
           <div id="ficha" aria-live="polite"></div>
@@ -54,12 +65,14 @@
       <p class="miudo" id="nota-mapa"></p>
     </section>
 
-    <section id="cadeira" class="sala" data-tom="escuro" aria-labelledby="t-cadeira"></section>
-
     <section id="mudou" data-tom="claro" aria-labelledby="t-mudou">
       <div class="m-texto"><h2 id="t-mudou">Onde a votação mudou</h2><p class="lede" id="mudou-lede"></p><p class="chave"><span><i class="a"></i>2020</span><span><i class="b"></i>2024</span></p><p class="nota" id="nota-urnas"></p></div>
       <ol id="mudanca"></ol>
     </section>
+
+    <section id="cadeira" class="sala" data-tom="escuro" aria-labelledby="t-cadeira"></section>
+
+    <section id="mural" data-tom="claro" aria-labelledby="t-mural"></section>
 
     <section id="votos" data-tom="escuro" aria-labelledby="t-votos">
       <div class="v-cab"><h2 id="t-votos">Votos por escola</h2><p class="lede" id="votos-p"></p></div>
@@ -67,8 +80,6 @@
     </section>
 
     <section id="tabela" class="sala" data-tom="escuro" aria-labelledby="t-tabela"></section>
-
-    <section id="mural" data-tom="claro" aria-labelledby="t-mural"></section>
 
     <section id="saida" data-tom="escuro" aria-labelledby="t-saida"></section>
   </main>

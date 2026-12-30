@@ -35,6 +35,11 @@ NOMES = {  # nome do cadastro do Censo -> como aparece no mapa
     "COHAB VELHA": "Cohab Velha", "COHAB NOVA": "Cohab Nova", "LOTEAMENTO ZUMBI DOS PALMARES": "Zumbi dos Palmares", "ALTO DA BOA VISTA": "Alto da Boa Vista",
 }
 
+def curva(cs, voltas=2):  # corta os cantos (Chaikin): a linha vira curva sem sair do lugar
+    for _ in range(voltas): cs = [q for (a, b), (c, d) in zip(cs, cs[1:] + cs[:1]) for q in ((a * .75 + c * .25, b * .75 + d * .25), (a * .25 + c * .75, b * .25 + d * .75))]
+    return cs
+def liso(p): p = p.simplify(9); return Polygon(curva(list(p.exterior.coords[:-1])), [curva(list(h.coords[:-1])) for h in p.interiors]).simplify(.9)
+
 # ---------- bairros ----------
 z = zipfile.ZipFile(A.cnefe)
 pts, rot = [], []
@@ -56,11 +61,11 @@ for g, dd, v in zip(G[perto], d[perto], viz[perto]):
 bairros = []
 for n, cs in cel.items():
     if not n: continue
-    g = unary_union(cs).buffer(16, quad_segs=4).buffer(-30, quad_segs=4).buffer(13, quad_segs=4)
+    g = unary_union(cs).buffer(26).buffer(-52).buffer(26)  # fecha frestas e corta pontas finas: o contorno fica limpo
     partes = [p for p in (g.geoms if hasattr(g, "geoms") else [g]) if p.area > 12000]
     if not partes: print("sem forma:", n); continue
     maior = max(p.area for p in partes)
-    partes = [Polygon(p.exterior, [h for h in p.interiors if Polygon(h).area > 9000]).simplify(3.5) for p in partes if p.area > maior * .12]
+    partes = [liso(Polygon(p.exterior, [h for h in p.interiors if Polygon(h).area > 40000])) for p in partes if p.area > maior * .12]
     m = max(partes, key=lambda p: p.area); c = m.representative_point() if not m.contains(m.centroid) else m.centroid
     bairros.append({"n": n, "g": partes, "c": (c.x, c.y), "end": rot.count(n), "ha": sum(p.area for p in partes) / 1e4})
 bairros.sort(key=lambda b: -b["ha"])
