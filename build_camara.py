@@ -1,8 +1,8 @@
-"""Gera a Câmara virtual de uma cidade: camara-uniao-dados.js e assets/camara-uniao/fotos/*.webp.
+"""Gera a Câmara virtual de uma cidade: camara-CIDADE-dados.js e assets/camara-CIDADE/fotos/*.webp.
 
-uso: python build_camara_uniao.py PASTA_DE_CACHE
+uso: python build_camara.py CIDADE PASTA_DE_CACHE     (cada cidade precisa da sua pasta de cache)
 
-Entra: camara-uniao-registros.json (Mesas, comissões e listas antigas, anotadas à mão com a fonte)
+Entra: camara-CIDADE-registros.json (Mesas, comissões e listas antigas, anotadas à mão com a fonte)
        + eleitos e fotos oficiais de candidatura, lidos direto dos dados abertos do TSE.
 O TSE publica zips grandes: a leitura é por faixa (HTTP Range), só o arquivo do estado. O que for lido fica na pasta de cache.
 Nada passa sem conferência: quem aparece em Mesa ou comissão precisa estar no plenário daquele mandato, e toda anotação precisa de fonte.
@@ -10,8 +10,8 @@ Nada passa sem conferência: quem aparece em Mesa ou comissão precisa estar no 
 import collections, csv, io, json, os, sys, urllib.request, zipfile
 from PIL import Image
 
-AQUI = os.path.dirname(os.path.abspath(__file__)); CACHE = sys.argv[1]; FOTOS = os.path.join(AQUI, "assets", "camara-uniao", "fotos")
-REG = json.load(open(os.path.join(AQUI, "camara-uniao-registros.json"), encoding="utf-8")); CID = REG["cidade"]; CDN = "https://cdn.tse.jus.br/estatistica/sead/"
+AQUI = os.path.dirname(os.path.abspath(__file__)); QUAL, CACHE = sys.argv[1:3]; PASTA = f"assets/camara-{QUAL}/fotos/"; FOTOS = os.path.join(AQUI, *PASTA.split("/")[:-1])
+REG = json.load(open(os.path.join(AQUI, f"camara-{QUAL}-registros.json"), encoding="utf-8")); CID = REG["cidade"]; CDN = "https://cdn.tse.jus.br/estatistica/sead/"
 os.makedirs(CACHE, exist_ok=True); os.makedirs(FOTOS, exist_ok=True)
 
 
@@ -73,8 +73,9 @@ for a, d in REG["plenarios"].items():
     if "lista" in d:
         L = []
         for k, (nome, part, *v) in enumerate(d["lista"]): i = f"a{a}-{k}"; P[i] = {"n": nome}; L.append({"i": i, "p": part, **({"v": v[0]} if v else {})})
+    elif "ids" in d: L = [{"i": quem[f"{a}:{n}"]} for n in d["ids"]]  # Câmara conhecida por documento, sem votação nem partido
     else: L = [{"i": quem[f"{a}:{n}"], "p": p, "v": v, "f": f"{a}-{n}"} for n, p, v in d["nrs"]]
-    plen[int(a)] = {"fonte": d["fonte"], "l": L}
+    plen[int(a)] = {"fonte": d["fonte"], "l": L, **({"rot": d["rot"]} if "rot" in d else {})}
 for a in CID["anosTSE"]:
     L = eleitos(a); plen[a] = {"fonte": "tse", "l": [{"i": quem[f"{a}:{x['nr']}"], "p": x["p"], **({} if a in CID["semVotos"] else {"v": x["v"]}), **({"f": f"{a}-{x['nr']}"} if a >= 2004 else {})} for x in L]}
 for a, d in plen.items():
@@ -86,7 +87,7 @@ for a, d in plen.items():
 erros, esta = [], {a: {x["i"] for x in d["l"]} for a, d in plen.items()}
 for m in REG["mesas"] + REG["comissoes"]:
     for i in m.get("mesa", []) + [i for s in m.get("salas", {}).values() for i in s]:
-        if i and i not in esta[m["leg"]]: erros.append(f"{i} fora do plenário de {m['leg']} ({m['rot']})")
+        if i and (i not in P if m["leg"] is None else i not in esta[m["leg"]]): erros.append(f"{i} fora do plenário de {m['leg']} ({m['rot']})")
     if (m.get("mesa") or m.get("salas")) and not set([m["fonte"]] if isinstance(m["fonte"], str) else m["fonte"] or [None]) <= set(REG["fontes"]): erros.append(f"sem fonte: {m['rot']}")
     if "mesa" in m and len({i for i in m["mesa"] if i}) != len([i for i in m["mesa"] if i]): erros.append(f"nome repetido na Mesa: {m['rot']}")
 for c in REG["comissoes"]:
@@ -98,7 +99,7 @@ if sobra: erros.append(f"anotados sem mandato: {sobra}")
 if erros: raise SystemExit("\n".join(erros))
 
 fora = {"leia", "cidade", "pessoas", "plenarios"}
-D = {"cidade": CID["nome"], "plenarios": [{"ano": a, "fonte": plen[a]["fonte"], "l": plen[a]["l"]} for a in sorted(plen)], "pessoas": P, **{k: v for k, v in REG.items() if k not in fora}}
-with open(os.path.join(AQUI, "camara-uniao-dados.js"), "w", encoding="utf-8", newline="\n") as f: f.write("/* gerado por build_camara_uniao.py: não editar à mão */\nwindow.CAMARA = " + json.dumps(D, ensure_ascii=False, separators=(",", ":")) + ";\n")
-voltas = collections.Counter(x["i"] for a in CID["anosTSE"] + [2020] for x in plen[a]["l"])
-print("plenários", {a: len(d["l"]) for a, d in sorted(plen.items())}, "| cadeiras desde 1996", sum(voltas.values()), "| pessoas", len(voltas), "| duas ou mais vezes", sum(v > 1 for v in voltas.values()), "| cinco vezes", [i for i, v in voltas.items() if v == 5])
+D = {"cidade": CID["nome"], "fotos": PASTA, "pagina": CID["pagina"], "museu": CID["museu"], "plenarios": [{"ano": a, **plen[a]} for a in sorted(plen)], "pessoas": P, **{k: v for k, v in REG.items() if k not in fora}}
+with open(os.path.join(AQUI, f"camara-{QUAL}-dados.js"), "w", encoding="utf-8", newline="\n") as f: f.write("/* gerado por build_camara.py: não editar à mão */\nwindow.CAMARA = " + json.dumps(D, ensure_ascii=False, separators=(",", ":")) + ";\n")
+voltas = collections.Counter(x["i"] for a in plen if a >= 1996 for x in plen[a]["l"])
+print("plenários", {a: len(d["l"]) for a, d in sorted(plen.items())}, "| cadeiras desde 1996", sum(voltas.values()), "| pessoas", len(voltas), "| duas ou mais vezes", sum(v > 1 for v in voltas.values()), "| mais vezes", [(i, v) for i, v in voltas.items() if v == max(voltas.values())])

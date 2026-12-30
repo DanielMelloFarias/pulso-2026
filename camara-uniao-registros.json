@@ -1,6 +1,7 @@
 {
-  "leia": "Registros da Câmara de União dos Palmares anotados à mão, cada um com a sua fonte. build_camara_uniao.py junta este arquivo aos eleitos do TSE e gera camara-uniao-dados.js. Para outra cidade: copie os dois arquivos, troque o bloco 'cidade' e preencha os registros.",
-  "cidade": { "nome": "União dos Palmares", "uf": "AL", "ue": "28851", "anosTSE": [1996, 2000, 2004, 2008, 2012, 2016, 2024], "semVotos": [2000] },
+  "leia": "Registros da Câmara de União dos Palmares anotados à mão, cada um com a sua fonte. `python build_camara.py uniao PASTA_DE_CACHE` junta este arquivo aos eleitos do TSE e gera camara-uniao-dados.js. Para outra cidade: copie este arquivo como camara-CIDADE-registros.json, troque o bloco cidade e preencha os registros e os textos.",
+  "cidade": { "nome": "União dos Palmares", "uf": "AL", "ue": "28851", "anosTSE": [1996, 2000, 2004, 2008, 2012, 2016, 2024], "semVotos": [2000], "pagina": "camara-uniao-dos-palmares", "museu": "camara-uniao-dos-palmares-museu" },
+  "cortes": { "2012-43456": 1.1 },
   "fontes": {
     "rl1948": { "n": "Registros Legislativos, abril de 2020", "u": "https://www.registroslegislativos.com.br/2020/04/em-11011948-foi-realizada-primeira.html" },
     "rl1953": { "n": "Registros Legislativos, setembro de 2020", "u": "https://www.registroslegislativos.com.br/2020/09/o-movimento-externo-para-homenagear.html" },
@@ -92,5 +93,108 @@
     { "leg": 2020, "rot": "2021 e 2022", "ini": 2021, "fim": 2023, "fonte": "c2021", "salas": { "leg": ["wellington", "jailson", "messias"], "fin": ["de", "nenzinha", "almir"], "edu": ["macarrao", "neto", "ricardo"], "obr": ["preguinho", "marcos", "thor"], "ass": ["leonardo", "nenzinha", "milton"] } },
     { "leg": 2020, "rot": "2023 e 2024", "ini": 2023, "fim": 2025, "fonte": null, "salas": {} },
     { "leg": 2024, "rot": "2025 e 2026", "ini": 2025, "fim": 2027, "fonte": "c2025", "salas": { "fin": ["sandro", "almir", "mirian"], "leg": ["macarrao", "wellington", "messias"] } }
-  ]
+  ],
+  "textos": {
+    "museu": {
+      "salas": [[1948, 1982], [1996, 2000, 2004], [2008, 2012], [2016, 2020, 2024]],
+      "soltos": { "1982": [{ "i": "caldas", "linha": "Presidência em fevereiro de 1953" }] },
+      "presidencia": { "1996": "Presidência: Adelson Andrade, em ano incerto entre 1997 e 2002." }
+    },
+    "saltos": {
+      "1982": "1948 e 1982",
+      "1996": "1982 e 1996"
+    },
+    "plenario": {
+      "2000": {
+        "nota": "O arquivo do TSE não traz os votos desse ano. "
+      },
+      "2020": {
+        "lista": ", lista proclamada em novembro de 2020"
+      }
+    },
+    "galeria": {
+      "anos": "de 1953 a 2028",
+      "nota": "Parede ilustrativa. As fotos são as da candidatura do mandato correspondente; a de Fabian Holanda é de 2008."
+    },
+    "arquivo": {
+      "eixo": [
+        1948,
+        2029
+      ],
+      "marcos": [
+        1948,
+        1970,
+        1990,
+        2010,
+        2028
+      ],
+      "faltas": [
+        {
+          "n": "Presidentes",
+          "t": "Faltam 1948 a 1952, 1954 a 1996, 2003 a 2008 e 2010, além das datas exatas de Adelson Andrade e Fabian Holanda.",
+          "fx": [
+            [
+              1953.1
+            ],
+            [
+              1997,
+              2002.2,
+              "m"
+            ],
+            [
+              2002.21
+            ],
+            [
+              2009.08
+            ],
+            [
+              2011,
+              2029
+            ]
+          ]
+        },
+        {
+          "n": "Mesas completas",
+          "t": "Faltam vice-presidência e secretarias antes de 2013.",
+          "fx": "mesas"
+        },
+        {
+          "n": "Comissões",
+          "t": "Falta tudo antes de 2011, parte dos nomes de 2011 a 2016, 2023 e 2024 inteiros e três salas de 2025 e 2026.",
+          "fx": "comissoes"
+        },
+        {
+          "n": "Pessoas eleitas",
+          "t": "Faltam as listas das eleições entre 1948 e 1982 e entre 1982 e 1996.",
+          "fx": [
+            [
+              1948
+            ],
+            [
+              1983,
+              1989
+            ],
+            [
+              1997,
+              2029
+            ]
+          ]
+        }
+      ],
+      "onde": [
+        "Atas de posse e de eleição da Mesa, guardadas pela Câmara.",
+        "Portarias e atas que nomearam as comissões em cada biênio.",
+        "O livro <cite>Registros Legislativos: Subsídios à História de União dos Palmares (1948-2022)</cite>, organizado por Bruno César Monteiro, que reúne as composições da Câmara.",
+        "O TRE-AL, para as listas de pessoas eleitas entre 1948 e 1996.",
+        "Fotos e recortes guardados pelas famílias de quem passou pela Câmara, com data e origem."
+      ],
+      "como": [
+        "As pessoas eleitas de 1996 a 2016 e em 2024 vêm dos arquivos do TSE. As de 2020 vêm do resultado proclamado pelo TRE-AL em novembro daquele ano, porque o arquivo atual do TSE já traz mudanças posteriores. As de [[rl1948|1948]] e [[rl1982|1982]] vêm do site Registros Legislativos.",
+        "A mesma pessoa foi ligada de uma eleição a outra pela data de nascimento no registro de candidatura. Em 1996 essa data não existe no arquivo, e a ligação foi pelo nome completo. José Lourenço (1996) e Zé Lourenço (2016) ficaram separados, porque nada confirma que sejam a mesma pessoa.",
+        "O período de Adelson Andrade é uma aproximação: a fonte cita o governo de Afrânio Vergeti, sem dizer o ano, e o TSE mostra Adelson entre as pessoas eleitas em 1996 e em 2000.",
+        "Três grafias foram interpretadas. Na Mesa de 2013, a notícia escreve “Cícero Aurélio”; o único Cícero eleito em 2012 foi Tita, Cícero Aureliano. Na Mesa de 2019 e 2020, a notícia escreve “Maria de Bastos”; a única Maria eleita em 2016 foi Maria de Tutu. Na comissão de Finanças de 2017 e 2018, a notícia escreve “Emanoel Gomes da Silva”; o único Emanuel eleito em 2016 foi Dé Moto Táxi.",
+        "As comissões são as da data de cada fonte e podem ter mudado durante o biênio. A composição e o prazo dos pareceres seguem o [[regimento]]."
+      ]
+    }
+  }
 }

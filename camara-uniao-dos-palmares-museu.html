@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06111D">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Um museu para andar: quem se elegeu para a Câmara de União dos Palmares (AL) em cada eleição, de 1948 a 2024, com quem presidiu a Casa em destaque.">
+  <title>PULSO · Museu da Câmara de União dos Palmares</title>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="PULSO">
+  <meta property="og:url" content="https://pulso-2026.vercel.app/camara-uniao-dos-palmares-museu">
+  <meta property="og:title" content="Museu da Câmara de União dos Palmares">
+  <meta property="og:description" content="Ande pelo corredor e encontre quem se elegeu em cada eleição, de 1948 a 2024.">
+  <meta property="og:image" content="https://pulso-2026.vercel.app/assets/camara-uniao/previa-museu.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Corredor ilustrativo de museu, com quadros de pessoas eleitas para a Câmara de União dos Palmares">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/pulso-mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/pulso-app-icon-180.png">
+  <link rel="preload" href="assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/museu/museu.css">
+  <script type="importmap">{ "imports": { "three": "./assets/vendor/three-0.187.0/three.module.js", "three/addons/": "./assets/vendor/three-0.187.0/addons/" } }</script>
+</head>
+<body>
+  <a class="pular" href="#saida">Pular a caminhada</a>
+  <main>
+    <h1 class="so-leitor">Museu da Câmara de União dos Palmares</h1>
+    <section id="caminhada" aria-label="Corredor do museu">
+      <div id="palco">
+        <picture class="poster"><source media="(max-width:819px)" srcset="assets/museu/entrada-celular.webp"><img src="assets/museu/entrada.webp" alt="" fetchpriority="high"></picture>
+        <canvas id="tela" role="img" tabindex="-1" aria-label="Corredor ilustrativo de museu. Em cada parede, os quadros das pessoas eleitas em uma eleição; os maiores são de quem presidiu a Câmara. No fim, o plenário. O botão Ver as pessoas abre a mesma lista em texto."></canvas>
+        <div class="veu" aria-hidden="true"></div>
+        <header class="alto">
+          <a class="marca" href="/" aria-label="PULSO, início"><img src="assets/pulso-mark-inverse.svg" alt="" width="30" height="30"><b>PULSO</b></a>
+          <nav aria-label="Opções"><button type="button" id="calmo" class="so-3d" aria-pressed="false">Sem movimento<i aria-hidden="true"></i></button><a class="salta" href="camara-uniao-dos-palmares">Ver a planta da Câmara</a></nav>
+        </header>
+        <article class="legenda entrada" id="entrada"><div>
+          <p class="titulo" aria-hidden="true">Museu da Câmara</p>
+          <p class="papel">União dos Palmares, de 1948 a 2024</p>
+          <p>Ande pelo corredor e encontre quem se elegeu em cada eleição. Quem presidiu a Casa está nos quadros maiores.</p>
+          <a class="botao so-3d" href="#a1948" data-vai="1">Entrar</a>
+          <p class="aviso">Espaço ilustrativo: não reproduz o prédio.</p>
+        </div></article>
+        <div id="legendas"></div>
+        <div id="folha" role="dialog" aria-label="Detalhe" hidden></div>
+        <nav class="passos" aria-label="Paradas do museu"><button type="button" id="antes" aria-label="Parada anterior" disabled><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div id="passos"></div><button type="button" id="depois" aria-label="Próxima parada"><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></nav>
+      </div>
+    </section>
+    <div id="saida" class="depois" tabindex="-1">
+      <section class="sala" aria-labelledby="t-saida">
+        <h2 id="t-saida">A mesma Câmara, vista de cima</h2>
+        <p>Na planta estão também as comissões, as trajetórias ano a ano e o que ainda falta no arquivo, com a fonte de cada registro.</p>
+        <nav class="portas" aria-label="Salas da planta"><a href="camara-uniao-dos-palmares#plenario"><b>Plenário</b><span>Eleição por eleição</span></a><a href="camara-uniao-dos-palmares#presidentes"><b>Presidentes</b><span>A galeria, com as votações</span></a><a href="camara-uniao-dos-palmares#comissoes"><b>Comissões</b><span>Quem compôs cada uma</span></a><a href="camara-uniao-dos-palmares#arquivo"><b>Arquivo</b><span>O que falta e as fontes</span></a></nav>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <p>Leitura do PULSO com dados públicos, atualizada em 30 de dezembro de 2026. Não é página oficial da Câmara.</p>
+    <p>Fotos: retratos oficiais de candidatura de 2004 a 2024, do <a href="https://dadosabertos.tse.jus.br/" target="_blank" rel="noopener">Portal de Dados Abertos do TSE</a> (CC BY), sem retoque. Pessoas eleitas: TSE e TRE-AL. As demais fontes estão no <a href="camara-uniao-dos-palmares#arquivo">arquivo da Câmara</a>.</p>
+  </footer>
+  <noscript><p class="sem-js">Este museu precisa de JavaScript para mostrar as pessoas.</p></noscript>
+  <script src="camara-uniao-dados.js"></script>
+  <script type="module" src="assets/museu/museu.js"></script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+{
+  "leia": "Registros da Câmara de Murici anotados à mão, cada um com a sua fonte. `python build_camara.py murici PASTA_DE_CACHE` junta este arquivo aos eleitos do TSE e gera camara-murici-dados.js.",
+  "cidade": { "nome": "Murici", "uf": "AL", "ue": "28096", "anosTSE": [1996, 2000, 2004, 2008, 2012, 2016, 2020, 2024], "semVotos": [2000], "pagina": "camara-murici", "museu": "camara-murici-museu" },
+  "fontes": {
+    "lo": { "n": "Lei Orgânica de Murici, páginas 51 a 58", "u": "https://www.murici.al.leg.br/pages/docs/lei-organica.pdf" },
+    "tse": { "n": "TSE, Portal de Dados Abertos", "u": "https://dadosabertos.tse.jus.br/" },
+    "tre2020": { "n": "TRE-AL, resultado da totalização de 2020", "u": "https://static.tre-al.jus.br/portal/eleicoes/2020/resultados/resultadostotalizacao/tre-al-eleicoes-2020-MURICI.pdf" },
+    "ama2021": { "n": "Associação dos Municípios Alagoanos, 04/01/2021", "u": "https://ama-al.com.br/prefeito-olavo-neto-vice-e-vereadores-tomam-posse-em-murici/" },
+    "palavra2023": { "n": "Blog A Palavra, 26/03/2023", "u": "https://www.blogapalavra.com/materia/11168" },
+    "palavra2024": { "n": "Blog A Palavra, 14/04/2024", "u": "https://www.blogapalavra.com/materia/11989" },
+    "br2024": { "n": "BR104, 06/08/2024", "u": "https://www.br104.com.br/murici/mdb-oficializa-candidatura-de-remi-filho-a-prefeitura-de-murici/" },
+    "pref2025": { "n": "Prefeitura de Murici, 01/01/2025", "u": "https://www.murici.al.gov.br/Site/Noticias/noticia-010120251348122594-Prefeito-eleito-Remi-Filho-vice-e-vereadores-tomam-posse-em-Murici" },
+    "ama2025": { "n": "Associação dos Municípios Alagoanos, 24/02/2025", "u": "https://ama-al.com.br/camara-de-murici-realiza-sessao-de-abertura-dos-trabalhos-legislativos-de-2025/" },
+    "do58": { "n": "Diário Oficial da Câmara, 26/09/2026", "u": "https://diof.io.org.br/api/diario-oficial/download/2026_09_2658110371.pdf" },
+    "do61": { "n": "Diário Oficial da Câmara, 29/10/2026", "u": "https://diof.io.org.br/api/diario-oficial/download/2026_10_2961110371.pdf" },
+    "painel": { "n": "Câmara de Murici, painel das comissões, visto em 30/12/2026", "u": "https://cmv.camaraweb.app/legislativo-murici/public/api.php?v=comissoes" },
+    "ri": { "n": "Regimento Interno da Câmara", "u": "https://www.murici.al.leg.br/pages/docs/regimento.pdf" }
+  },
+  "pessoas": {
+    "fabio-gaia": ["Fábio Gaia", "1996:15611 2000:15555 2004:15555 2008:15555 2012:15555 2016:11111 2020:45555 2024:15555"],
+    "toinho": ["Toinho Dentista", "1996:14666 2000:15666 2004:15666 2008:15666 2012:15666 2016:15666 2020:15666 2024:15666", "Antônio Lourenço Neto"],
+    "cardoso": ["Cardoso", "1996:14614 2008:17777 2016:55555 2020:15000 2024:15000", "Fausto Batista"],
+    "antonio-morais": ["Antônio Morais", "1996:45610 2000:12345"], "geraldo": ["Geraldo Anízio", "1996:15610"], "rubens": ["Rubens Ferraz", "1996:12666"],
+    "marcos": ["Marcos Tenório", "1996:45601 2000:45555 2008:15111 2012:15111"], "nieta": ["Nieta", "1996:17611 2000:41111", "Anieta Alves Martins"],
+    "eurides": ["Eurides Oliveira", "1990:10 1996:17666 2000:45666 2004:15000 2008:15000 2012:15000"], "marlene": ["Marlene Galdino", "1996:33611 2000:12222"],
+    "jose-lins": ["José Lins Pinheiro", "1990:6 1996:11601"], "caubi": ["Caubi de Freitas", "2000:15222 2004:44444"], "silvio": ["Silvio Costa", "2000:28123"],
+    "luiz": ["Luiz Tolentino Neto", "2000:41444 2004:33666", "na urna de 2004, Luiz Neto"], "plininho": ["Plininho", "2000:12333 2004:14777", "Plínio Batista Júnior"],
+    "anizao": ["Anizão", "1990:11 2004:65000 2008:33111 2012:33111 2016:15555", "José Anízio de Amorim"], "deivinho": ["Deivinho Vasconcelos", "2004:11111 2012:33333 2020:15456"],
+    "fernando": ["Fernando Teixeira", "2004:14555"], "raphael": ["Raphael Medeiros", "2008:15999 2012:15999"],
+    "buneco": ["Buneco", "2008:33000 2012:33000 2016:15333 2020:15333 2024:15333", "Edinaldo Lino da Silva"], "tina": ["Tina", "2008:10000", "Maria Cristina Pessoa"],
+    "anderson": ["Anderson Morais", "2012:33654 2020:15999 2024:15999", "na urna, Morais"], "plinio": ["Plínio Batista", "1990:4 2012:11111"], "luciano": ["Luciano Pessoa", "2012:19111"],
+    "eduardo": ["Eduardo Oliveira", "2016:15000"], "renildo": ["Renildo Calheiros", "2016:15456", "Renildo Vasconcelos Calheiros Sobrinho"], "janine": ["Janine Tenório", "2016:15444 2020:15444 2024:15444"],
+    "macio": ["Mácio Tenório", "2016:15111 2020:15111 2024:15111"], "deca": ["Irmão Deca", "2016:15123 2020:15123 2024:15123", "Edécio Fernandes"],
+    "fernandinho": ["Fernandinho", "2016:40444 2024:11000", "Fernando Tenório Cavalcante"], "vanuzia": ["Vanuzia", "2020:15777", "Vanuzia Maria da Silva Santos"], "abimael": ["Abimael Pessoa", "2020:45777"],
+    "maria-miguel": ["Maria Miguel", "2024:13456"], "igor": ["Igor do Anizão", "2024:43333", "Igor Frederico Olinda"],
+    "jose-marcelo": ["José Marcelo de Araújo", "1990:1", "José Marcelo Vieira de Araújo"], "osman": ["Osman Fernandes", "1990:2", "Osman Fernandes da Silva"], "jose-gomes": ["José Gomes de Freitas", "1990:3", "José Gomes de Freitas Neto"], "wilson": ["Wilson Alves", "1990:5", "Wilson Alves dos Santos"],
+    "odilon": ["Odilon Marques Luz", "1990:7", "Odilon Raimundo Maciel Marques Luz"], "adaias": ["Adaias Ferraz", "1990:8", "Adaias Juvêncio Ferraz"], "maria-jose": ["Maria José Calheiros", "1990:9", "Maria José Calheiros de Araújo"]
+  },
+  "plenarios": {
+    "1990": { "rot": "Câmara de 1990", "fonte": "lo", "ids": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] }
+  },
+  "mesas": [
+    { "leg": 1990, "rot": "Abril de 1990", "ini": 1990.25, "fim": 1990.33, "marco": true, "mesa": ["jose-marcelo", "osman", "plinio", "jose-gomes"], "quando": "Mesa que assinou a Lei Orgânica, em 5 de abril de 1990.", "fonte": "lo" },
+    { "leg": null, "rot": "Dezembro de 1995", "ini": 1995.98, "fim": 1996, "marco": true, "mesa": ["nieta", null, "cardoso", "marcos"], "quando": "Assinou, na presidência, a emenda à Lei Orgânica de 28 de dezembro de 1995.", "fonte": "lo" },
+    { "leg": 2012, "rot": "Junho de 2013", "ini": 2013.45, "fim": 2013.55, "marco": true, "mesa": ["marcos", "raphael", "eurides", "toinho"], "quando": "Mesa que assinou a emenda à Lei Orgânica de 18 de junho de 2013.", "fonte": "lo" },
+    { "leg": 2020, "rot": "2021 e 2022", "ini": 2021, "fim": 2023, "mesa": ["cardoso", "buneco", "macio", "deca"], "quando": "Mesa eleita na posse, em 1º de janeiro de 2021.", "fonte": "ama2021" },
+    { "leg": 2020, "rot": "2023 e 2024", "ini": 2023, "fim": 2025, "mesa": ["deivinho", null, null, null], "quando": "Registros de março de 2023 e de abril e agosto de 2024.", "fonte": ["palavra2023", "palavra2024", "br2024"] },
+    { "leg": 2024, "rot": "2025 e 2026", "ini": 2025, "fim": 2027, "mesa": ["anderson", "fabio-gaia", "janine", "toinho"], "quando": "Mesa eleita na posse, em 1º de janeiro de 2025.", "fonte": ["pref2025", "do61"] },
+    { "leg": 2024, "rot": "2027 e 2028", "ini": 2027, "fim": 2029, "mesa": ["fabio-gaia", "janine", "toinho", "anderson"], "votos": [7, 11], "quando": "Mesa eleita em 1º de outubro de 2026, com 7 votos e 1 em branco; 8 das 11 pessoas estavam presentes. Posse em 1º de janeiro de 2027.", "fonte": "do61" }
+  ],
+  "galeria": [
+    { "mesa": 0 }, { "vago": "1991 a 1994" }, { "mesa": 1 }, { "vago": "1996 a 2012" }, { "mesa": 2 }, { "vago": "2014 a 2020" }, { "mesa": 3 }, { "mesa": 4 }, { "mesa": 5 }, { "mesa": 6 }
+  ],
+  "salas": [
+    { "id": "jus", "n": "Justiça e Redação", "c": "Justiça e Redação", "faz": "Diz se o projeto respeita a Constituição e as leis, e confere o texto." },
+    { "id": "fin", "n": "Finanças e Orçamento", "c": "Finanças e Orçamento", "faz": "Analisa orçamento, impostos, empréstimos e as contas da prefeitura." },
+    { "id": "edu", "n": "Educação e Saúde", "c": "Educação e Saúde", "faz": "Cuida de ensino, bolsas de estudo, merenda escolar e saúde." },
+    { "id": "obr", "n": "Obras, Transporte e Serviços Urbanos", "c": "Obras e Transporte", "faz": "Examina obras, concessões, habitação, transporte e o Plano Diretor." },
+    { "id": "eti", "n": "Ética e Decoro", "c": "Ética e Decoro", "faz": "Dá parecer sobre a conduta de quem ocupa cargo nos poderes locais." },
+    { "id": "dir", "n": "Direitos Humanos e Assistência Social", "c": "Direitos Humanos", "faz": "Acompanha as políticas para crianças, pessoas idosas e mulheres." },
+    { "id": "amb", "n": "Meio Ambiente e Animais", "c": "Meio Ambiente", "faz": "Trata de poluição, impacto ambiental, zoonoses e defesa dos animais." },
+    { "id": "ind", "n": "Indústria, Comércio, Turismo, Cultura e Esporte", "c": "Cultura e Esporte", "faz": "Dessas cinco áreas, o Regimento só detalha as tarefas de esporte." },
+    { "id": "seg", "n": "Segurança Pública", "c": "Segurança Pública", "faz": "Estuda os problemas de segurança da cidade e sugere ações." }
+  ],
+  "comissoes": [
+    { "leg": 2024, "rot": "2025", "ini": 2025.1, "fim": 2026, "fonte": "ama2025", "resto": "A notícia traz cinco comissões, todas completas.", "fora": "Não aparece na notícia de 2025. Está no Regimento que vale desde 1º de janeiro de 2026.",
+      "papeis": { "jus": [null, "Vice-presidência"], "fin": [null, "Vice-presidência"], "edu": [null, "Vice-presidência"], "obr": [null, "Vice-presidência"], "eti": [null, "Vice-presidência"] },
+      "salas": { "jus": ["macio", "fabio-gaia", "deca"], "fin": ["fabio-gaia", "cardoso", "toinho"], "edu": ["janine", "macio", "maria-miguel"], "obr": ["toinho", "macio", "igor"], "eti": ["toinho", "fabio-gaia", "buneco"] } },
+    { "leg": 2024, "rot": "2026", "ini": 2026, "fim": 2027, "fonte": "painel",
+      "papeis": { "edu": [null, "Vice-presidência"], "obr": [null, "Vice-presidência"] },
+      "salas": { "jus": ["macio", "fabio-gaia", "deca"], "fin": ["fabio-gaia", "cardoso", "toinho"], "edu": ["janine", "macio", "maria-miguel"], "obr": ["toinho", "macio", "igor"], "eti": ["toinho", "fabio-gaia", "buneco"], "dir": ["janine", "maria-miguel", "fernandinho"], "amb": ["deca", "fernandinho", "maria-miguel"], "ind": ["toinho", "janine", "igor"], "seg": ["janine", "deca", "buneco"] } }
+  ],
+  "textos": {
+    "primeira": "São as pessoas que assinaram a Lei Orgânica de Murici, em 5 de abril de 1990.",
+    "museu": {
+      "salas": [[1990, 1996], [2000, 2004], [2008, 2012], [2016, 2020, 2024]],
+      "soltos": { "1996": [{ "i": "nieta", "linha": "Presidência em dezembro de 1995" }] }
+    },
+    "saltos": { "1996": "1990 e 1996" },
+    "plenario": {
+      "1990": { "nota": "O documento não informa partido nem votação. " },
+      "2000": { "nota": "O arquivo do TSE não traz os votos desse ano. " }
+    },
+    "galeria": { "anos": "de 1990 a 2028", "nota": "Parede ilustrativa. As fotos são as da candidatura do mandato correspondente." },
+    "arquivo": {
+      "eixo": [1970, 2029],
+      "marcos": [1970, 1990, 2010, 2028],
+      "faltas": [
+        { "n": "Presidentes", "t": "Faltam os nomes anteriores a 1990, os de 1991 a 1994, de 1996 a 2012 e de 2014 a 2020.", "fx": [[1990.26], [1995.99], [2013.46], [2021, 2029]] },
+        { "n": "Mesas completas", "t": "Em 1995 falta a vice-presidência. Em 2023 e 2024 faltam a vice-presidência e as secretarias.", "fx": [[1990.26], [1995.99, 0, "m"], [2013.46], [2021, 2023], [2023, 2025, "m"], [2025, 2029]] },
+        { "n": "Comissões", "t": "Falta tudo entre 1991 e 2024. De 1990, só se conhecem as quatro que prepararam a Lei Orgânica.", "fx": [[1990.26, 0, "m"], [2025.1, 2027]] },
+        { "n": "Pessoas eleitas", "t": "Faltam as listas das eleições até 1992. Os nomes de 1990 são os das assinaturas da Lei Orgânica.", "fx": [[1990.26], [1997, 2029]] }
+      ],
+      "onde": [
+        "Livros de posse e atas de eleição da Mesa, guardados pela Câmara.",
+        "Portarias e atas que formaram as comissões antes de 2025.",
+        "O TRE-AL, para as listas de pessoas eleitas até 1992.",
+        "Fotos e recortes guardados pelas famílias de quem passou pela Câmara, com data e origem."
+      ],
+      "como": [
+        "As pessoas eleitas de 1996 a 2024 vêm dos arquivos do TSE. A lista de 2020 foi conferida com o resultado proclamado pelo [[tre2020|TRE-AL]]. A Câmara de 1990 vem das assinaturas da [[lo|Lei Orgânica]], que não diz quando cada pessoa foi eleita nem se alguém ocupava a cadeira como suplente. No desenho, os nomes de 1990 foram encurtados; o nome completo está na ficha de cada pessoa.",
+        "A mesma pessoa foi ligada de uma eleição a outra pela data de nascimento no registro de candidatura. Em 1990 e em 1996 essa data não existe nos documentos, e a ligação foi pelo nome completo. Cardoso (Fausto Batista) e Raphael Medeiros aparecem no TSE com datas diferentes de um ano para outro; como o nome completo é igual, cada um foi contado como uma pessoa só. Plínio Batista e Plininho (Plínio Batista Júnior) são pessoas diferentes.",
+        "A [[lo|Lei Orgânica]] dá dois anos de mandato à Mesa. Por isso a que foi eleita em janeiro de 2021 aparece como a de 2021 e 2022. As de 1990, 1995 e 2013 ficaram só com a data do documento.",
+        "A notícia da [[ama2021|posse de 2021]] escreve “Fausto Cardoso” e “Ednaldo Lino”. Entre os nomes eleitos em 2020, correspondem a Cardoso (Fausto Batista) e a Buneco (Edinaldo Lino da Silva).",
+        "A Mesa de 2027 e 2028 já tinha sido escolhida em 1º de janeiro de 2025. A Câmara [[do58|anulou essa eleição]] em setembro de 2026 e votou de novo em [[do61|1º de outubro]]. Os nomes são os mesmos.",
+        "Alguns nomes de comissões foram encurtados. A comissão que aparece como Direitos Humanos e Assistência Social cuida também, no nome oficial, de criança, adolescente, idoso, mulher e cidadania. As nove comissões e os prazos seguem o [[ri|Regimento]], em vigor desde 1º de janeiro de 2026."
+      ]
+    }
+  }
+}
