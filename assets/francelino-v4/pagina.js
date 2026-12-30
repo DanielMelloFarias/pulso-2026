@@ -18,7 +18,7 @@ window.PAGINA_V4 = (async () => {
   /* ---------- 1. história no mapa ---------- */
   const [p12, s12] = porAno("2012"), t16 = porAno("2016")[0], t20 = porAno("2020")[0], fora12 = Object.entries(MAPA.posicao["2012"]).filter(([id]) => !F.porId[id]).map(([, h]) => h.v);
   const cena = (a, frase) => `<div class="cena"><h2><span class="ano">${a}</span><span class="total">${N(V[a])}</span> <span class="un">votos</span></h2><p class="pos">${EL[a].posicao}º mais votado da cidade</p><p>${frase}</p></div>`;
-  $("cenas").innerHTML = `<div class="cena capa"><p class="nome">${esc(F.nome).replace(" ", " <br>")}</p><p class="pos">${esc(F.papel.replace("na Câmara", "para a Câmara"))}</p><p>Quatro eleições para vereador, escola por escola, até o que faltou para a cadeira. Leitura do PULSO com dados do TSE. <b class="so-larga">No mapa, os votos de 2024.</b></p><p class="acoes"><button type="button" class="botao" data-ir="1">Começar por 2012${seta}</button><a class="texto" href="#escolas">Ir para as escolas</a></p></div>` +
+  $("cenas").innerHTML = `<div class="cena capa"><p class="nome">${esc(F.nome).replace(" ", " <br>")}</p><p class="pos">${esc(F.papel.replace("na Câmara", "para a Câmara"))}</p><p>Leitura do PULSO: em 2024, faltaram ${N(C.falta)} votos próprios para a cadeira. Veja, escola por escola, onde a votação mudou. <b class="so-larga">No mapa, 2024.</b></p><p class="acoes"><button type="button" class="botao" data-ir="1">Começar por 2012${seta}</button><a class="texto" href="#escolas">Ir para as escolas</a></p></div>` +
     cena("2012", `A primeira disputa. ${esc(p12.nome)}, com ${N(p12.h["2012"].v)}, e ${esc(s12.nome)}, com ${N(s12.h["2012"].v)}, já eram as escolas mais fortes: juntas, deram ${Math.round(((p12.h["2012"].v + s12.h["2012"].v) / V[2012]) * 100)}% dos votos.`) +
     cena("2016", `A maior votação das quatro, quase o dobro de 2012. A escola mais forte foi ${esc(t16.nome)}, com ${N(t16.h["2016"].v)}, e ${acima("2016", 70)} escolas passaram de 70 votos; em 2012, nenhuma tinha chegado a 60.`) +
     cena("2020", `Quase a mesma votação e a mesma colocação, com ${N(V[2016] - V[2020])} votos a menos. ${esc(t20.nome)} cresceu e chegou a ${N(t20.h["2020"].v)}, a maior marca de uma escola em toda a série.`) +
@@ -27,7 +27,7 @@ window.PAGINA_V4 = (async () => {
   $("anos").innerHTML = F.eleicoes.map((e, i) => `<li><button type="button" data-ir="${i + 1}"><b>${e.ano}</b><i>${N(e.votos)}</i></button></li>`).join("") + `<li><button type="button" data-escolas><b>Escolas</b><i>uma a uma</i></button></li>`;
   const QUADROS = [{ ano: "2024", rotula: [F.forte.id] }, { ano: "2012", rotula: porAno("2012").slice(0, 3).map((e) => e.id) }, { ano: "2016", rotula: porAno("2016").slice(0, 3).map((e) => e.id) }, { ano: "2020", rotula: porAno("2020").slice(0, 3).map((e) => e.id) }, { ano: "2024", rotula: [F.forte.id, ...F.escolas.filter((e) => !e.h["2020"]).map((e) => e.id)] }];
   // em pé, o mapa fica em cima e o texto embaixo; deitado, texto à esquerda e mapa à direita
-  const folgaH = (w, h) => (empe.matches ? { l: 14, r: 14, t: h < 720 ? 56 : 68, b: h * (h < 720 ? 0.6 : 0.52), piso: h * (h < 720 ? 0.57 : 0.5) + 12 } : h < 500 ? { l: w * 0.47, r: 14, t: 50, b: 60, piso: 56 } : { l: w * (w > 1500 ? 0.37 : 0.395), r: Math.max(24, w * 0.025), t: Math.max(66, h * 0.09), b: Math.max(88, h * 0.12), piso: Math.max(64, h * 0.086) });
+  const folgaH = (w, h) => (empe.matches ? { l: 14, r: 14, t: h < 720 ? 50 : 66, b: h < 720 ? h * 0.57 + 28 : h * 0.5 + 46, piso: h < 720 ? h * 0.57 + 26 : h * 0.5 + 42 } : h < 500 ? { l: w * 0.47, r: 14, t: 50, b: 60, piso: 56 } : { l: w * (w > 1500 ? 0.37 : 0.395), r: Math.max(24, w * 0.025), t: Math.max(66, h * 0.09), b: Math.max(88, h * 0.12), piso: Math.max(64, h * 0.086) });
   const vaiEscola = (id, a) => { if (a) est.ano = a; escolhe(id); desce(pilha.matches ? topoDe(document.querySelector(".quadro-mapa")) - 10 : topoDe($("escolas"))); };
   const mapaH = criaMapa($("mapa-h"), { titulo: "Mapa de União dos Palmares com os votos de cada escola no ano da história", folga: folgaH, veu: true, tapa: [$("anos"), $("leg-h")], aoEscolher: vaiEscola });
   let atual = -1;
@@ -47,7 +47,7 @@ window.PAGINA_V4 = (async () => {
     const r = (v) => m.raio(v), d = r(100) * 2, ps = d > 50 ? [100, 50, 10] : [100, 20];
     el.innerHTML = `<div class="l-votos"><svg width="${d + 38}" height="${d + 12}" aria-hidden="true">${ps.map((v) => `<circle cx="${d / 2 + 2}" cy="${d + 10 - r(v)}" r="${r(v)}"/><line x1="${d / 2 + 2}" x2="${d + 8}" y1="${d + 10 - 2 * r(v)}" y2="${d + 10 - 2 * r(v)}"/><text x="${d + 11}" y="${d + 14.5 - 2 * r(v)}">${v}</text>`).join("")}</svg><span>votos na escola em ${ano}</span></div>
       <div class="l-cor"><i style="background:linear-gradient(90deg, ${m.cor(0)}, ${m.cor(m.topo / 2)}, ${m.cor(m.topo)})"></i><span><em>0%</em><em>${P(m.topo)}</em></span><span>dos válidos no bairro</span></div>
-      <div class="l-cinza"><i></i><span>sem local de votação</span></div><p class="l-frase"><b>Votos em ${ano}.</b> Cor: % dos válidos. Cinza: sem urna.</p>`;
+      <div class="l-cinza"><i></i><span>sem local de votação</span></div><p class="l-frase"><span class="alta"><b>Bolinha:</b> votos em ${ano}. <b>Cinza:</b> bairro sem urna.<br><b>Cor forte:</b> fatia maior dos votos do bairro.</span><span class="baixa"><b>Cor forte:</b> fatia maior dos votos. <b>Cinza:</b> sem urna.</span></p>`;
   }
   mapaH.aoMedir = () => legenda($("leg-h"), mapaH, QUADROS[Math.max(0, atual)].ano);
 
@@ -57,10 +57,9 @@ window.PAGINA_V4 = (async () => {
   $("segm").innerHTML = F.anos.map((a) => `<button type="button" data-ano="${a}">${a}</button>`).join("");
   $("lista").innerHTML = F.escolas.map((e) => `<li data-id="${e.id}"><button type="button" data-id="${e.id}"><span class="n" title="${esc(e.nome)}">${esc(e.nome.replace(" Augusta dos Santos", " Augusta"))}</span><b></b><i></i></button></li>`).join("");
   // o que a etiqueta do mapa diz da escola escolhida: quem toca numa bolinha tem a resposta ali mesmo
-  const resumo = (id, a) => { const e = F.porId[id], v = val(e, a), a0 = ANTES[a], v0 = a0 ? val(e, a0) : null, d = v - v0; return `${N(v)} ${plural(v)}` + (!a0 ? "" : v0 === null ? ", local novo" : d ? `, <b class="${d < 0 ? "cai" : "sobe"}">${N(Math.abs(d))} a ${d < 0 ? "menos" : "mais"}</b><span class="que"> que em ${a0}</span>` : `, igual a ${a0}`); };
+  const resumo = (id, a) => { const e = F.porId[id], v = val(e, a), a0 = ANTES[a], v0 = a0 ? val(e, a0) : null, d = v - v0; return `${N(v)} ${plural(v)}` + (!a0 ? "" : v0 === null ? ", local novo" : d ? `, <br class="quebra"><b class="${d < 0 ? "cai" : "sobe"}">${N(Math.abs(d))} a ${d < 0 ? "menos" : "mais"}</b> que em ${a0}` : `, igual a ${a0}`); };
   const maxTudo = Math.max(...F.escolas.flatMap((e) => F.anos.map((a) => val(e, a) ?? 0)));
   const mapaE = criaMapa($("mapa-e"), { titulo: "Mapa de União dos Palmares com as escolas; a lista ao lado traz os mesmos números", folga: (w, h) => (w < 620 ? { l: 10, r: 10, t: 60, b: 14 } : { l: 24, r: 24, t: h < 460 ? 40 : 64, b: 20 }), tapa: [$("zoom")], adia: true, detalhe: resumo, aoEscolher: (id) => escolhe(id) });
-  mapaE.aoPintar = (n) => { $("sem-n").textContent = n ? `Bolinha sem número: ${n === 1 ? "1 voto" : `até ${N(n)} votos`}. ${matchMedia("(pointer: coarse)").matches ? "Toque" : "Clique"} para ver.` : ""; };
   mapaE.aoMedir = () => legenda($("leg-e"), mapaE, est.ano);
   const lista = $("lista"), ficha = $("ficha"), lado = document.querySelector(".lado"), linha = (id) => lista.querySelector(`li[data-id="${id}"]`), enquadra = (q) => { est.quadro = q; $("zoom").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.q === q)); };
   let ordem = [];
@@ -94,7 +93,7 @@ window.PAGINA_V4 = (async () => {
   // ao aproximar do Centro, a escola escolhida precisa estar à vista: se não estiver, entra a mais forte dali
   $("zoom").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; est.quer = b.dataset.q; enquadra(b.dataset.q); if (est.quadro === "centro" && !mapaE.cabe(est.sel, "centro")) { est.sel = ordem.find((id) => mapaE.cabe(id, "centro")); poeFicha(null, $("mapa-e")); } quadro(); };
   quadro();
-  $("nota-mapa").innerHTML = `O voto é contado onde a pessoa vota, não onde mora: a cor do bairro soma só as escolas que ficam nele, e o bairro em cinza não tem local de votação. No Centro as escolas são vizinhas, então as bolinhas se afastam um pouco e um traço leva ao lugar exato. A cidade não tem limite oficial de bairro no IBGE: o contorno é aproximado, feito com os endereços do Censo 2022.`;
+  $("nota-mapa").innerHTML = `O voto é contado onde a pessoa vota, não onde mora: a cor do bairro soma só as escolas que ficam nele, e o bairro em cinza não tem local de votação. No Centro as escolas são vizinhas, então as bolinhas se afastam um pouco e, onde há espaço, um traço leva ao lugar exato. A cidade não tem limite oficial de bairro no IBGE: o contorno é aproximado, feito com os endereços do Censo 2022.`;
 
   await respira();
   /* ---------- 3. a conta da cadeira ---------- */
@@ -134,7 +133,7 @@ window.PAGINA_V4 = (async () => {
   const tot = (a) => Object.values(MAPA.posicao[a]).reduce((s, h) => s + h.val, 0), tres = (a, h, p) => h ? `<td class="v" data-a="${a}">${N(h.v)}</td><td data-a="${a}">${P(h.p)}</td><td class="q" data-a="${a}">${p ? p + "º" : "–"}</td>` : `<td class="v nada" data-a="${a}" colspan="3">sem urna</td>`;
   const resto = F.escolas.slice(8);
   $("tabela").innerHTML = `<h2 id="t-tabela">As ${F.escolas.length} escolas, da mais forte para a mais fraca</h2><p class="lede">Em cada ano: votos, porcentagem dos válidos e posição entre os candidatos a vereador naquela escola. A ordem é a de 2024.</p>
-    <div class="segm escuro so-cel" id="segm-t" role="group" aria-label="Ano da tabela">${F.anos.map((a) => `<button type="button" data-ano="${a}" aria-pressed="${a === "2024"}">${a}</button>`).join("")}</div>
+    <div class="segm so-cel" id="segm-t" role="group" aria-label="Ano da tabela">${F.anos.map((a) => `<button type="button" data-ano="${a}" aria-pressed="${a === "2024"}">${a}</button>`).join("")}</div>
     <table class="grade curta" id="grade" data-ano="2024"><caption class="so-leitor">Votação de ${esc(F.nome)} por escola em 2012, 2016, 2020 e 2024</caption>
       <thead><tr><th scope="col" rowspan="2">Escola</th>${F.anos.map((a) => `<th scope="colgroup" colspan="3" data-a="${a}" class="g">${a}</th>`).join("")}</tr><tr>${F.anos.map((a) => `<th scope="col" class="v" data-a="${a}">Votos</th><th scope="col" data-a="${a}">% dos válidos</th><th scope="col" class="q" data-a="${a}">Posição</th>`).join("")}</tr></thead>
       <tbody>${F.escolas.map((e) => `<tr><th scope="row"><button type="button" data-ver="${e.id}">${esc(e.nome)}</button><small>${esc(br(e.id))}</small></th>${F.anos.map((a) => tres(a, e.h[a], pos(e.id, a))).join("")}</tr>`).join("")}<tr class="resto"><th scope="row">Outras ${resto.length} escolas</th>${F.anos.map((a) => { const h = resto.map((e) => e.h[a]).filter(Boolean), v = h.reduce((s, x) => s + x.v, 0), t = h.reduce((s, x) => s + x.val, 0); return tres(a, h.length && { v, p: (v / t) * 100 }); }).join("")}</tr></tbody>
@@ -160,5 +159,5 @@ window.PAGINA_V4 = (async () => {
   // sobre o mapa da história o topo é transparente; assim que o palco começa a subir, ele sai de cena
   const elos = [...$("menu").querySelectorAll("a")], partes = elos.map((a) => $(a.hash.slice(1)));
   const cabeca = () => { const y = scrollY, t = tons.findLast((x) => noTopo(x) <= 30), preso = historia.getBoundingClientRect().bottom >= innerHeight - 2; topo.dataset.tom = t?.dataset.tom ?? "claro"; topo.classList.toggle("solto", preso); const ja = partes.findLastIndex((x) => noTopo(x) <= innerHeight * 0.4); elos.forEach((a, i) => (i === ja && noTopo($("saida")) > innerHeight * 0.4 ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"))); if (Math.abs(y - yA) > 6) { topo.classList.toggle("some", y > yA && !preso && !topo.classList.contains("aberto")); yA = y; } };
-  addEventListener("scroll", cabeca, { passive: true }); cabeca();
+  addEventListener("scroll", cabeca, { passive: true }); new ResizeObserver(cabeca).observe(document.body); // o mural termina de se montar depois: a posição das seções muda sem rolagem
 })();
