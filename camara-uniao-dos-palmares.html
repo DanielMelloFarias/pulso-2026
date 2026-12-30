@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f1e7">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Ambiente virtual da Câmara de União dos Palmares (AL): o plenário de 1948 a 2024, os presidentes e as cinco comissões ao longo dos anos, com a fonte de cada registro.">
+  <title>PULSO · A Câmara de União dos Palmares, por dentro</title>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="PULSO">
+  <meta property="og:url" content="https://pulso-2026.vercel.app/camara-uniao-dos-palmares">
+  <meta property="og:title" content="A Câmara de União dos Palmares, por dentro">
+  <meta property="og:description" content="Entre pela planta: plenário, galeria dos presidentes e salas das comissões ao longo dos anos, com a fonte de cada registro.">
+  <meta property="og:image" content="https://pulso-2026.vercel.app/assets/camara-uniao/previa.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Planta ilustrativa da Câmara de União dos Palmares, com o plenário ao centro">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/pulso-mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/pulso-app-icon-180.png">
+  <link rel="preload" href="assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/camara-uniao/camara.css">
+</head>
+<body>
+  <a class="pular" href="#plenario">Pular para o plenário</a>
+  <header class="topo" id="topo">
+    <a class="marca" href="./" aria-label="PULSO, página inicial"><img src="assets/pulso-mark.svg" alt="" width="30" height="30"><b>PULSO</b></a>
+    <button type="button" class="abre-menu" aria-expanded="false" aria-controls="menu">Salas</button>
+    <nav id="menu" aria-label="Salas da Câmara">
+      <a href="#planta">Planta</a><a href="#plenario">Plenário</a><a href="#presidentes">Presidentes</a><a href="#comissoes">Comissões</a><a href="#trajetorias">Trajetórias</a><a href="#arquivo">Arquivo</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="planta" aria-labelledby="t-planta">
+      <div class="abre">
+        <h1 id="t-planta">A Câmara de União dos Palmares, por dentro</h1>
+        <p class="lede">Entre pela planta. Cada sala guarda quem ocupou as cadeiras, quem presidiu a Casa e quem formou as comissões ao longo dos anos.</p>
+        <a class="entra" href="#plenario">Entrar no plenário</a>
+        <p class="miudo">Planta ilustrativa: não reproduz o prédio.</p>
+      </div>
+      <nav class="planta" id="casa" aria-label="Planta da Câmara"></nav>
+    </section>
+
+    <section id="plenario" aria-labelledby="t-plenario">
+      <div class="cab"><h2 id="t-plenario">O plenário, eleição por eleição</h2><p class="lede">Escolha o ano e veja quem se sentou aqui. Toque numa pessoa para abrir a trajetória dela na Casa.</p></div>
+      <div class="regua" id="regua" role="group" aria-label="Ano da eleição"></div>
+      <div class="pl">
+        <div class="pl-sala">
+          <div class="pl-guia"><p id="pl-frase" aria-live="polite"></p><div class="pl-mesa"><span id="r-mesa">Mesa de</span><div class="segm" id="pl-mesas" role="group" aria-labelledby="r-mesa"></div></div></div>
+          <div class="palco" id="palco"></div>
+        </div>
+        <aside class="ficha" id="ficha" aria-live="polite" aria-label="Pessoa escolhida"></aside>
+      </div>
+      <p class="miudo" id="pl-nota"></p>
+    </section>
+
+    <section id="presidentes" aria-labelledby="t-presidentes"></section>
+
+    <section id="comissoes" data-tom="escuro" aria-labelledby="t-comissoes">
+      <div class="cab"><h2 id="t-comissoes">As cinco salas das comissões</h2><p class="lede">É aqui que um projeto passa antes do plenário. Luz acesa quer dizer que há registro público de quem compunha a comissão naquele período.</p></div>
+      <div class="regua" id="periodos" role="group" aria-label="Período"></div>
+      <p class="frase" id="co-frase" aria-live="polite"></p>
+      <ol class="salas" id="salas"></ol>
+      <h3 class="cam-t">O caminho de um projeto</h3>
+      <ol class="caminho">
+        <li><b>A presidência distribui</b><p>Quem preside a Câmara envia o projeto à comissão em até 2 dias.</p></li>
+        <li><b>A comissão analisa</b><p>Uma pessoa vira relatora. O parecer sai em até 14 dias, ou 7 quando há urgência ou prioridade.</p></li>
+        <li><b>O plenário vota</b><p>Com o parecer, o projeto entra na pauta. Se o prazo acabar antes, ele segue mesmo assim, com relatoria especial.</p></li>
+      </ol>
+      <p class="miudo">Prazos do <a href="https://uniaodospalmares.al.leg.br/wp-content/uploads/2025/05/REGIMENTO-INTERNO-DA-CAMARA-DE-UNIAO-DOS-PALMARES.pdf" target="_blank" rel="noopener">Regimento Interno</a> (Resolução nº 02/2008), artigos 43 e 50.</p>
+    </section>
+
+    <section id="trajetorias" aria-labelledby="t-trajetorias"></section>
+
+    <section id="arquivo" aria-labelledby="t-arquivo"></section>
+  </main>
+
+  <footer>
+    <p>Leitura do PULSO com dados públicos, atualizada em 30 de dezembro de 2026. Não é página oficial da Câmara.</p>
+    <p>Fotos: retratos oficiais de candidatura de 2004 a 2024, do <a href="https://dadosabertos.tse.jus.br/" target="_blank" rel="noopener">Portal de Dados Abertos do TSE</a> (CC BY), sem retoque, enquadrados em círculo no plenário e nas comissões.</p>
+  </footer>
+  <noscript><p class="sem-js">Este ambiente precisa de JavaScript para abrir as salas.</p></noscript>
+  <script src="camara-uniao-dados.js" defer></script>
+  <script src="assets/camara-uniao/camara.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f1e7">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="O roteiro das páginas do PULSO: seis cenas, uma pergunta por cena e a lista do que pedir para começar, para lideranças e para Câmaras municipais.">
+  <title>PULSO · O roteiro de uma página</title>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="PULSO">
+  <meta property="og:url" content="https://pulso-2026.vercel.app/roteiro-pulso">
+  <meta property="og:title" content="O roteiro de uma página do PULSO">
+  <meta property="og:description" content="Seis cenas, uma pergunta por cena e a lista do que pedir para começar.">
+  <meta property="og:image" content="https://pulso-2026.vercel.app/assets/roteiro/previa.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="As seis cenas de uma página do PULSO lado a lado">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/pulso-mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/pulso-app-icon-180.png">
+  <link rel="preload" href="assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/roteiro/roteiro.css">
+</head>
+<body>
+  <a class="pular" href="#cenas">Pular para as cenas</a>
+  <header class="topo"><a class="marca" href="./" aria-label="PULSO, página inicial"><img src="assets/pulso-mark.svg" alt="" width="30" height="30"><b>PULSO</b></a><nav id="menu" aria-label="Seções da página"><a href="#cenas">Cenas</a><a href="#regras">Regras</a><a href="#pedir">O que pedir</a></nav></header>
+  <main>
+    <section id="abre">
+      <div><h1>O roteiro de uma página do PULSO</h1><p class="lede">Toda página conta uma história em seis cenas. Cada cena responde a uma pergunta com um desenho que se entende antes de ler. Muda a pessoa, muda a cidade, e a ordem continua a mesma.</p></div>
+      <div class="segm" role="group" aria-label="Formato da página"><button type="button" data-f="lideranca" aria-pressed="true">Liderança</button><button type="button" data-f="camara" aria-pressed="false">Câmara municipal</button></div>
+    </section>
+    <section id="cenas" aria-label="As seis cenas"><p class="fio" id="fio"></p><ol id="lista"></ol><p class="ver"><a id="ver" href="francelino-amaro-v4">Ver a página inteira</a></p></section>
+    <section id="regras" data-tom="escuro" aria-labelledby="t-regras">
+      <h2 id="t-regras">O que não muda de uma página para outra</h2>
+      <ul class="regras">
+        <li><h3>Uma pergunta por cena</h3><p>Duas perguntas pedem duas cenas.</p></li>
+        <li><h3>O desenho vem antes do texto</h3><p>Quem só olhar já entende o principal.</p></li>
+        <li><h3>Quem lê comanda o movimento</h3><p>A tela anda quando a pessoa rola ou toca. Nada gira, pisca ou corre sozinho.</p></li>
+        <li><h3>Todo número tem fonte</h3><p>O que não tem registro aparece como espaço vazio, nunca como palpite.</p></li>
+        <li><h3>É leitura, não campanha</h3><p>Sem pedido de voto, sem promessa e sem elogio inventado.</p></li>
+        <li><h3>Conferido antes de ir ao ar</h3><p>Rapidez, leitura fácil, números e desenho passam por revisão no celular e no computador.</p></li>
+      </ul>
+    </section>
+    <section id="pedir" aria-labelledby="t-pedir">
+      <div class="duas">
+        <div><h2 id="t-pedir">O que pedir para começar</h2><p class="lede" id="p-lede"></p>
+          <ol class="itens" id="itens"></ol>
+          <button type="button" class="copia" id="copia">Copiar a lista para o WhatsApp</button><p class="aviso" id="aviso" role="status"></p></div>
+        <div class="etapas"><h3>Da conversa ao ar</h3><ol>
+          <li><b>Conversa</b><p>Formato, cidade e dúvidas sobre a lista.</p></li>
+          <li><b>Dados</b><p>Reunimos o que é público e marcamos o que falta.</p></li>
+          <li><b>Montagem</b><p>As seis cenas, com a cara da pessoa ou da Casa.</p></li>
+          <li><b>Conferência</b><p>Cada número conferido na fonte e a página testada no celular e no computador.</p></li>
+          <li><b>No ar</b><p>Cada versão ganha um endereço próprio, para comparar e escolher.</p></li>
+        </ol></div>
+      </div>
+    </section>
+  </main>
+  <footer><p>PULSO, leitura de cidades com dados públicos. Os dois exemplos desta página estão no ar: <a href="francelino-amaro-v4">Francelino Amaro em União dos Palmares</a> e <a href="camara-uniao-dos-palmares">A Câmara de União dos Palmares</a>.</p></footer>
+  <noscript><p class="sem-js">As cenas precisam de JavaScript para aparecer.</p></noscript>
+  <script src="assets/roteiro/roteiro.js" defer></script>
+</body>
+</html>
