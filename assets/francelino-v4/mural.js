@@ -56,7 +56,7 @@
   const arte = (o, perto) => { if (!o.img) return o.arte(); const m = perto && ((innerWidth >= 700 && o.larga) || perto === "cheio") ? o : (o.parede ?? o); return `<span class="papel"><img src="${m.img}" width="${m.w}" height="${m.h}" alt="${perto ? esc(o.alt) : ""}" loading="lazy" decoding="async" draggable="false">${m.marca ? `<i class="marca-texto" style="top:${m.marca[0]}%;height:${m.marca[1]}%"></i>` : ""}</span>`; };
   const quando = (o) => `<b>${o.ano}</b>${o.mes ? ` <i>${o.mes}</i>` : ""}${o.arte ? ` <em>Desenho</em>` : ""}`, capDe = P.map((o) => OBRAS.slice(0, OBRAS.indexOf(o)).findLast((x) => x.cap).cap);
 
-  sec.innerHTML = `<div class="mu-cab"><h2 id="t-mural">O mural da vida pública</h2><p class="lede">Candidaturas, cargos e agendas, com data e fonte. Escolha um quadro.</p></div>
+  sec.innerHTML = `<div class="mu-cab"><h2 id="t-mural">O mural da vida pública</h2><p class="lede">Candidaturas, cargos e agendas, com data e fonte, numa parede ilustrativa. Escolha um quadro.</p></div>
     <div class="mu-guia"><div class="mu-anos" id="mu-anos" role="group" aria-label="Ir para o ano">${anos.map((a) => `<button type="button" data-ano="${a}">${a}</button>`).join("")}</div>
       <div class="mu-anda"><button type="button" id="mu-ant" aria-label="Quadro anterior">${ESQ}</button><span class="mu-onde"><b id="mu-cap"></b><span id="mu-n"></span></span><button type="button" id="mu-prox" aria-label="Próximo quadro">${DIR}</button></div></div>
     <div class="sala-m" id="sala-m" tabindex="0" role="region" aria-label="Parede do mural; role para o lado"><div class="parede">${OBRAS.map((o) => o.cap ? `<div class="painel"><h3>${o.cap}</h3><p class="sub">${o.sub}</p><p>${o.txt}</p></div>`
@@ -67,18 +67,19 @@
 
   /* ---------- andar pela parede ---------- */
   const sala = $("sala-m"), botoes = [...sala.querySelectorAll("button.moldura")], pecas = botoes.map((b) => b.closest(".peca")), bAnos = [...$("mu-anos").children]; let at = 0, alvo = null;
-  const centro = (p) => p.offsetLeft + p.offsetWidth / 2, estreita = () => sala.clientWidth < 700, sobra = () => Math.max(1, sala.scrollWidth - sala.clientWidth);
+  const centro = (p) => p.offsetLeft + p.offsetWidth / 2, estreita = () => sala.clientWidth < 700, sobra = () => Math.max(1, sala.scrollWidth - sala.clientWidth), noFim = () => sala.scrollLeft >= sobra() - 24;
   // o ponto de leitura corre da borda esquerda à direita junto com a rolagem: o primeiro e o último quadro sempre ficam alcançáveis
   const leitura = () => sala.scrollLeft + sala.clientWidth * (estreita() ? 0.5 : sala.scrollLeft / sobra());
   const marca = () => {
-    const x = leitura(); let m = 0; pecas.forEach((p, i) => { if (Math.abs(centro(p) - x) < Math.abs(centro(pecas[m]) - x)) m = i; }); if (alvo !== null) m = alvo; at = m; $("mu-n").textContent = `${m + 1} de ${P.length}`; $("mu-cap").textContent = capDe[m]; pecas.forEach((p, i) => p.classList.toggle("atual", i === m)); $("mu-ant").disabled = m === 0; $("mu-prox").disabled = m === P.length - 1;
+    const x = leitura(); let m = 0; pecas.forEach((p, i) => { if (Math.abs(centro(p) - x) < Math.abs(centro(pecas[m]) - x)) m = i; }); if (alvo !== null) m = alvo; at = m; $("mu-n").textContent = `${m + 1} de ${P.length}`; $("mu-cap").textContent = capDe[m]; pecas.forEach((p, i) => p.classList.toggle("atual", i === m)); $("mu-ant").disabled = m === 0; $("mu-prox").disabled = m === P.length - 1 && noFim();
     bAnos.forEach((b) => { const on = +b.dataset.ano === P[m].ano; if (on && !b.hasAttribute("aria-current")) { const c = b.parentElement; c.scrollTo({ left: b.offsetLeft - c.offsetLeft - (c.clientWidth - b.offsetWidth) / 2, behavior: calmo.matches ? "instant" : "smooth" }); } on ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"); });
   };
   const titulos = [...sala.querySelectorAll(".painel")], margem = () => parseFloat(getComputedStyle(sala.firstElementChild).paddingLeft);
   // nas pontas a parede encosta: o primeiro quadro mostra o texto de abertura, e o último, o lugar vago
   const vai = (i) => { alvo = Math.max(0, Math.min(P.length - 1, i)); const c = centro(pecas[alvo]), W = sala.clientWidth; let x = estreita() ? c - W / 2 : alvo === 0 ? 0 : alvo === P.length - 1 ? sobra() : c / (1 + W / sobra()); if (!estreita() && alvo && alvo < P.length - 1) { const t = titulos.find((p) => p.offsetLeft - x < margem() && p.offsetLeft + p.offsetWidth > x); if (t) x = Math.min(sobra(), t.offsetLeft - margem()); } sala.scrollTo({ left: x, behavior: calmo.matches ? "instant" : "smooth" }); marca(); };
-  let fim; const solta = () => { alvo = null; }; sala.addEventListener("scroll", () => { marca(); clearTimeout(fim); fim = setTimeout(solta, 160); }, { passive: true }); addEventListener("resize", marca);
-  $("mu-ant").onclick = () => vai(at - 1); $("mu-prox").onclick = () => vai(at + 1); $("mu-anos").onclick = (e) => { const b = e.target.closest("button"); if (b) vai(P.findIndex((o) => o.ano === +b.dataset.ano)); };
+  let fim; const solta = () => { alvo = null; marca(); }; sala.addEventListener("scroll", () => { marca(); clearTimeout(fim); fim = setTimeout(solta, 160); }, { passive: true }); addEventListener("resize", marca);
+  $("mu-ant").onclick = () => vai(at - 1); // depois do último quadro, a seta ainda leva ao lugar vago
+  $("mu-prox").onclick = () => (at < P.length - 1 ? vai(at + 1) : sala.scrollTo({ left: sobra(), behavior: calmo.matches ? "instant" : "smooth" })); $("mu-anos").onclick = (e) => { const b = e.target.closest("button"); if (b) vai(P.findIndex((o) => o.ano === +b.dataset.ano)); };
   sala.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const f = botoes.indexOf(document.activeElement), i = Math.max(0, Math.min(P.length - 1, (f < 0 ? at : f) + d)); if (f >= 0) botoes[i].focus({ preventScroll: true }); vai(i); });
   // arrastar com o mouse; no toque, a rolagem é a do próprio aparelho
   let puxa = null, andou = false;
@@ -100,7 +101,7 @@
   addEventListener("popstate", () => { if (dlg.open) dlg.close(); });
   dlg.addEventListener("close", () => { if (history.state?.quadro) history.back(); raiz.classList.remove("preso"); botoes[vendo].focus({ preventScroll: true }); vai(vendo); });
   // a parede fica longe do começo da página: a primeira medida espera a pessoa se aproximar
-  const io = new IntersectionObserver((v) => { if (v.some((x) => x.isIntersecting)) { io.disconnect(); marca(); document.fonts?.ready.then(marca); } }, { rootMargin: "1400px 0px" }); io.observe(sala);
+  const io = new IntersectionObserver((v) => { if (v.some((x) => x.isIntersecting)) { io.disconnect(); sala.querySelectorAll("img").forEach((i) => (i.loading = "eager")); marca(); document.fonts?.ready.then(marca); } }, { rootMargin: "1400px 0px" }); io.observe(sala);
   // a página agora tem o tamanho final: quem recarrega ou volta retoma o ponto em que estava; quem abre um endereço com # chega à seção
   const volta = performance.getEntriesByType("navigation")[0]?.type !== "navigate"; let onde = null; try { onde = sessionStorage.getItem("v4-ponto"); } catch {}
   if (volta && onde) scrollTo({ top: +onde, behavior: "instant" }); else if (location.hash.length > 1) $(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
